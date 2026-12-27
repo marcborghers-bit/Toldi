@@ -4,6 +4,33 @@
    Hulp staat bij de vraag: het grondwoord, de persoon of een getal. Zonder hulp, of met ! ervoor, blijft het een keuzevraag;
    gebruik dat ook als er meer dan één juiste vorm bestaat. De volledige zin is de sleutel van de voortgang: wijzig hem niet. */
 const CHAPTERS=[
+{n:1,topics:[
+{id:'hang',name:['Klinkers: diep, hoog, gemengd','Voyelles : graves, aiguës, mixtes','Vowels: back, front, mixed','Vokale: dunkel, hell, gemischt'],
+rule:['Mély (diep): a, á, o, ó, u, ú. Magas (hoog): e, é, i, í, ö, ő, ü, ű. Vegyes: allebei. Daarnaar richten de uitgangen zich.','Mély (graves) : a, á, o, ó, u, ú. Magas (aiguës) : e, é, i, í, ö, ő, ü, ű. Vegyes : les deux. Les terminaisons en dépendent.','Mély (back): a, á, o, ó, u, ú. Magas (front): e, é, i, í, ö, ő, ü, ű. Vegyes: both. The endings depend on this.','Mély (dunkel): a, á, o, ó, u, ú. Magas (hell): e, é, i, í, ö, ő, ü, ű. Vegyes: beides. Danach richten sich die Endungen.'],
+tab:[['mély','ablak','autó'],['magas','kert','szék'],['vegyes','telefon','gitár']],items:[
+['ablak: [mély|magas|vegyes] hangrendű','','Welke klinkers heeft ablak (raam)?','Quelles voyelles dans ablak (fenêtre) ?','Which vowels does ablak (window) have?','Welche Vokale hat ablak (Fenster)?'],
+['kert: [magas|mély|vegyes] hangrendű','','Welke klinkers heeft kert (tuin)?','Quelles voyelles dans kert (jardin) ?','Which vowels does kert (garden) have?','Welche Vokale hat kert (Garten)?'],
+['telefon: [vegyes|mély|magas] hangrendű','','Welke klinkers heeft telefon (telefoon)?','Quelles voyelles dans telefon (téléphone) ?','Which vowels does telefon (telephone) have?','Welche Vokale hat telefon (Telefon)?'],
+['autó: [mély|magas|vegyes] hangrendű','','Welke klinkers heeft autó (auto)?','Quelles voyelles dans autó (voiture) ?','Which vowels does autó (car) have?','Welche Vokale hat autó (Auto)?'],
+['gyümölcs: [magas|mély|vegyes] hangrendű','','Welke klinkers heeft gyümölcs (fruit)?','Quelles voyelles dans gyümölcs (fruit) ?','Which vowels does gyümölcs (fruit) have?','Welche Vokale hat gyümölcs (Obst)?'],
+['gitár: [vegyes|mély|magas] hangrendű','','Welke klinkers heeft gitár (gitaar)?','Quelles voyelles dans gitár (guitare) ?','Which vowels does gitár (guitar) have?','Welche Vokale hat gitár (Gitarre)?']]},
+{id:'aaz',name:['De of het: a, az','Le, la : a, az','The: a, az','Der, die, das: a, az'],
+rule:['A staat voor een medeklinker, az voor een klinker. Er is geen verschil tussen de en het.','A devant une consonne, az devant une voyelle. Il n’y a ni masculin ni féminin.','A before a consonant, az before a vowel. Hungarian has no grammatical gender.','A vor einem Konsonanten, az vor einem Vokal. Es gibt kein grammatisches Geschlecht.'],items:[
+['[az|a] ablak','','het raam','la fenêtre','the window','das Fenster'],
+['[a|az] busz','','de bus','le bus','the bus','der Bus'],
+['[az|a] újság','','de krant','le journal','the newspaper','die Zeitung'],
+['[a|az] lámpa','','de lamp','la lampe','the lamp','die Lampe'],
+['[az|a] óra','','het uurwerk','la montre','the watch','die Uhr'],
+['[a|az] gyerek','','het kind','l’enfant','the child','das Kind']]},
+{id:'orai',name:['Je redden in het Hongaars','Se débrouiller en hongrois','Getting by in Hungarian','Sich auf Ungarisch behelfen'],
+rule:['Deze zinnen leer je het best als één geheel. De grammatica erachter volgt in latere hoofdstukken.','Apprenez ces phrases d’un seul bloc. Leur grammaire viendra dans les chapitres suivants.','Learn these sentences as a whole. The grammar behind them comes in later chapters.','Lernen Sie diese Sätze als Ganzes. Die Grammatik dazu folgt in späteren Kapiteln.'],items:[
+['Mit [jelent|mondok|értek] az, hogy „kert”?','','Wat betekent ‘kert’?','Que signifie « kert » ?','What does ‘kert’ mean?','Was bedeutet „kert“?'],
+['Hogy mondják [magyarul|magyar|a magyar]?','','Hoe zeg je dat in het Hongaars?','Comment dit-on cela en hongrois ?','How do you say that in Hungarian?','Wie sagt man das auf Ungarisch?'],
+['Sajnos nem [értem|kérem|vagyok].','','Ik begrijp het helaas niet.','Désolé, je ne comprends pas.','I’m afraid I don’t understand.','Leider verstehe ich das nicht.'],
+['Lassabban, [legyen szíves|jó étvágyat|jó napot]!','','Langzamer, alstublieft!','Plus lentement, s’il vous plaît !','More slowly, please!','Langsamer, bitte!'],
+['Nem [beszélek|vagyok|értem] jól magyarul.','','Ik spreek niet goed Hongaars.','Je ne parle pas bien hongrois.','I don’t speak Hungarian well.','Ich spreche nicht gut Ungarisch.'],
+['[Elnézést|Szívesen|Egészségére], hol van a bank?','','Pardon, waar is de bank?','Excusez-moi, où est la banque ?','Excuse me, where is the bank?','Entschuldigung, wo ist die Bank?']]}
+]},
 {n:2,topics:[
 {id:'van',name:['Zijn: vagyok, vagy','Être : vagyok, vagy','To be: vagyok, vagy','Sein: vagyok, vagy'],
 rule:['‘Zijn’ is van. Zeg je wie of wat iemand is, dan valt het weg bij ő, Ön, ők en Önök.','« Être » se dit van. Pour dire qui ou ce qu’est quelqu’un, on l’omet avec ő, Ön, ők et Önök.','‘To be’ is van. When saying who or what someone is, it is dropped with ő, Ön, ők and Önök.','„Sein“ heißt van. Sagt man, wer oder was jemand ist, entfällt es bei ő, Ön, ők und Önök.'],
@@ -68,7 +95,30 @@ rule:['De belangrijkste informatie staat vlak voor het werkwoord. Dat geldt ook 
 ['[Milyen nyelven beszélsz|Beszélsz milyen nyelven|Milyen beszélsz nyelven]?','','Welke taal spreek je?','Quelle langue parles-tu ?','What language do you speak?','Welche Sprache sprichst du?'],
 ['Péter [hol él|él hol]?','','Waar woont Péter?','Où habite Péter ?','Where does Péter live?','Wo lebt Péter?'],
 ['– Ki tud oroszul? – [Éva tud|Tud Éva].','','– Wie kent Russisch? – Éva.','– Qui parle russe ? – Éva.','– Who speaks Russian? – Éva does.','– Wer kann Russisch? – Éva.'],
-['Otthon [magyarul beszélünk|beszélünk magyarul], nem angolul.','','Thuis spreken we Hongaars, geen Engels.','À la maison, nous parlons hongrois, pas anglais.','At home we speak Hungarian, not English.','Zu Hause sprechen wir Ungarisch, nicht Englisch.']]}
+['Otthon [magyarul beszélünk|beszélünk magyarul], nem angolul.','','Thuis spreken we Hongaars, geen Engels.','À la maison, nous parlons hongrois, pas anglais.','At home we speak Hungarian, not English.','Zu Hause sprechen wir Ungarisch, nicht Englisch.']]},
+{id:'szamok',name:['Getallen','Les nombres','Numbers','Zahlen'],
+rule:['11 tot 19 is tizen- plus cijfer, 21 tot 29 huszon- plus cijfer. Voor een woord wordt kettő meestal két.','De 11 à 19 : tizen- plus chiffre, de 21 à 29 : huszon- plus chiffre. Devant un nom, kettő devient en général két.','11 to 19 is tizen- plus digit, 21 to 29 huszon- plus digit. Before a noun kettő usually becomes két.','11 bis 19: tizen- plus Ziffer, 21 bis 29: huszon- plus Ziffer. Vor einem Wort wird kettő meist zu két.'],
+tab:[['10','tíz','11','tizenegy'],['20','húsz','21','huszonegy'],['30','harminc','40','negyven'],['50','ötven','60','hatvan'],['70','hetven','80','nyolcvan'],['90','kilencven','100','száz']],items:[
+['Anna [tizenöt|tizöt|ötven] éves.','15','Anna is vijftien.','Anna a quinze ans.','Anna is fifteen.','Anna ist fünfzehn.'],
+['Péter [huszonegy|húszegy|tizenkettő] éves.','21','Péter is eenentwintig.','Péter a vingt et un ans.','Péter is twenty-one.','Péter ist einundzwanzig.'],
+['Ez [negyvenöt|négyvenöt|ötvennégy] euró.','45','Dit kost vijfenveertig euro.','Cela fait quarante-cinq euros.','That is forty-five euros.','Das macht fünfundvierzig Euro.'],
+['Éva [hatvan|hatven|hetven] éves.','60','Éva is zestig.','Éva a soixante ans.','Éva is sixty.','Éva ist sechzig.'],
+['– Hány gyerek? – [Kettő|Két].','','– Hoeveel kinderen? – Twee.','– Combien d’enfants ? – Deux.','– How many children? – Two.','– Wie viele Kinder? – Zwei.'],
+['Ez [száz|tíz|ezer] forint.','100','Dit kost honderd forint.','Cela fait cent forints.','That is one hundred forints.','Das macht hundert Forint.']]},
+{id:'szerint',name:['Volgens mij: szerintem','À mon avis : szerintem','In my opinion: szerintem','Meiner Meinung nach: szerintem'],
+rule:['Volgens mij szerintem, volgens jou szerinted, volgens ons szerintünk. Na een naam of Ön staat szerint apart.','À mon avis szerintem, à ton avis szerinted, à notre avis szerintünk. Après un nom ou Ön, szerint est séparé.','I think szerintem, you think szerinted, we think szerintünk. After a name or Ön, szerint is a separate word.','Meiner Meinung nach szerintem, deiner szerinted, unserer szerintünk. Nach Namen oder Ön steht szerint getrennt.'],items:[
+['[Szerintem|Én szerint|Szerinted] ez érdekes.','én','Volgens mij is dit interessant.','À mon avis, c’est intéressant.','I think this is interesting.','Meiner Meinung nach ist das interessant.'],
+['[Szerinted|Te szerint|Szerintem] ez drága?','te','Is dit volgens jou duur?','À ton avis, c’est cher ?','Do you think this is expensive?','Ist das deiner Meinung nach teuer?'],
+['[Ön szerint|Szerinted|Önnek szerint] ez jó?','!Ön','Is dit volgens u goed?','À votre avis, c’est bien ?','Do you think this is good?','Ist das Ihrer Meinung nach gut?'],
+['Anna [szerint|szerintem|szerinted] ez szép.','','Volgens Anna is dit mooi.','Selon Anna, c’est beau.','Anna thinks this is beautiful.','Laut Anna ist das schön.'],
+['[Szerintünk|Mi szerint|Szerintem] ez unalmas.','mi','Volgens ons is dit saai.','À notre avis, c’est ennuyeux.','We think this is boring.','Unserer Meinung nach ist das langweilig.']]},
+{id:'is',name:['Ook en ook niet: is, sem','Aussi et non plus : is, sem','Also and neither: is, sem','Auch und auch nicht: is, sem'],
+rule:['Is (ook) staat achter het woord waar het bij hoort. In een ontkenning wordt het sem.','Is (aussi) suit le mot auquel il se rapporte. Dans une négation, on emploie sem.','Is (also) follows the word it belongs to. In a negative sentence it becomes sem.','Is (auch) steht hinter dem Wort, zu dem es gehört. In der Verneinung wird es zu sem.'],items:[
+['– Belga vagyok. – Én [is|sem|nem].','','– Ik ben Belg. – Ik ook.','– Je suis belge. – Moi aussi.','– I’m Belgian. – Me too.','– Ich bin Belgier. – Ich auch.'],
+['– Nem tudok oroszul. – Én [sem|is|nem].','','– Ik ken geen Russisch. – Ik ook niet.','– Je ne parle pas russe. – Moi non plus.','– I don’t speak Russian. – Neither do I.','– Ich kann kein Russisch. – Ich auch nicht.'],
+['Anna orvos, és [Péter is|is Péter|Péter sem] orvos.','','Anna is arts, en Péter ook.','Anna est médecin, et Péter aussi.','Anna is a doctor, and so is Péter.','Anna ist Ärztin, und Péter ist auch Arzt.'],
+['[Angolul is|Is angolul|Angolul sem] beszélek.','','Ik spreek ook Engels.','Je parle aussi anglais.','I speak English too.','Ich spreche auch Englisch.'],
+['Én nem tanulok, és Éva [sem|is] tanul.','','Ik studeer niet, en Éva ook niet.','Je n’étudie pas, et Éva non plus.','I’m not studying, and neither is Éva.','Ich lerne nicht, und Éva auch nicht.']]}
 ]},
 {n:3,topics:[
 {id:'vannak',name:['Van, vannak of niets','Van, vannak ou rien','Van, vannak or nothing','Van, vannak oder nichts'],
@@ -147,7 +197,22 @@ rule:['Nem staat vlak voor wat je ontkent. Verbeter je dat met iets anders, dan 
 ['A ház szép, [de|hanem|mert] drága.','','Het huis is mooi, maar duur.','La maison est belle, mais chère.','The house is beautiful but expensive.','Das Haus ist schön, aber teuer.'],
 ['Péter [nem beszél|beszél nem] angolul.','','Péter spreekt geen Engels.','Péter ne parle pas anglais.','Péter doesn’t speak English.','Péter spricht kein Englisch.'],
 ['[Nem Éva|Éva nem] tanul, hanem Anna.','','Niet Éva studeert, maar Anna.','Ce n’est pas Éva qui étudie, mais Anna.','It’s not Éva who is studying but Anna.','Nicht Éva lernt, sondern Anna.'],
-['Ez nem szék, [hanem|de|vagy] asztal.','','Dit is geen stoel, maar een tafel.','Ce n’est pas une chaise, mais une table.','This is not a chair but a table.','Das ist kein Stuhl, sondern ein Tisch.']]}
+['Ez nem szék, [hanem|de|vagy] asztal.','','Dit is geen stoel, maar een tafel.','Ce n’est pas une chaise, mais une table.','This is not a chair but a table.','Das ist kein Stuhl, sondern ein Tisch.']]},
+{id:'enyem',name:['Van mij, van jou: enyém, tiéd','À moi, à toi : enyém, tiéd','Mine, yours: enyém, tiéd','Meins, deins: enyém, tiéd'],
+rule:['Zonder het voorwerp te noemen zeg je az enyém (van mij), a tiéd (van jou), az övé (van hem of haar), az Öné (van u).','Sans nommer l’objet : az enyém (à moi), a tiéd (à toi), az övé (à lui, à elle), az Öné (à vous).','Without naming the thing: az enyém (mine), a tiéd (yours), az övé (his, hers), az Öné (yours, formal).','Ohne den Gegenstand zu nennen: az enyém (meins), a tiéd (deins), az övé (seins, ihrs), az Öné (Ihres).'],
+tab:[['én','az enyém'],['te','a tiéd'],['ő','az övé'],['Ön','az Öné'],['mi','a miénk'],['ti','a tiétek'],['ők','az övék'],['Önök','az Önöké']],items:[
+['Ez a toll [az enyém|a tiéd|az övé].','!én','Deze pen is van mij.','Ce stylo est à moi.','This pen is mine.','Dieser Stift gehört mir.'],
+['Ez a táska [a tiéd|az enyém|az Öné]?','!te','Is deze tas van jou?','Ce sac est à toi ?','Is this bag yours?','Gehört diese Tasche dir?'],
+['Ez az autó [az Öné|a tiéd|az övék]?','!Ön','Is deze auto van u?','Cette voiture est à vous ?','Is this car yours?','Gehört dieses Auto Ihnen?'],
+['Ez a könyv [az övé|az enyém|a miénk].','!ő','Dit boek is van haar.','Ce livre est à elle.','This book is hers.','Dieses Buch gehört ihr.'],
+['Az a ház [a miénk|a tiétek|az övék].','!mi','Dat huis is van ons.','Cette maison-là est à nous.','That house is ours.','Das Haus dort gehört uns.']]},
+{id:'tetszik',name:['Mooi vinden: tetszik','Plaire : tetszik','To like: tetszik','Gefallen: tetszik'],
+rule:['Wat je mooi vindt, is het onderwerp: tetszik bij één ding, tetszenek bij meer. Wie het mooi vindt: nekem, neked.','Ce qui plaît est le sujet : tetszik au singulier, tetszenek au pluriel. La personne : nekem, neked.','The thing you like is the subject: tetszik for one, tetszenek for more. The person is nekem, neked.','Was gefällt, ist das Subjekt: tetszik bei einem Ding, tetszenek bei mehreren. Die Person: nekem, neked.'],items:[
+['Tetszik [ez a lámpa|ezt a lámpát|ez lámpa]?','','Vind je deze lamp mooi?','Cette lampe te plaît ?','Do you like this lamp?','Gefällt dir diese Lampe?'],
+['Nekem nagyon [tetszik|tetszenek|tetszem] a ház.','tetszik','Ik vind het huis heel mooi.','La maison me plaît beaucoup.','I like the house very much.','Das Haus gefällt mir sehr.'],
+['[Tetszenek|Tetszik|Tetszel] a képek?','tetszik','Vind je de foto’s mooi?','Les photos te plaisent ?','Do you like the pictures?','Gefallen dir die Bilder?'],
+['[Neked|Te|Téged] is tetszik ez a szék?','te','Vind jij deze stoel ook mooi?','Cette chaise te plaît aussi ?','Do you like this chair too?','Gefällt dir dieser Stuhl auch?'],
+['Az iroda [nem tetszik|tetszik nem|nincs tetszik].','','Ik vind het kantoor niet mooi.','Le bureau ne me plaît pas.','I don’t like the office.','Das Büro gefällt mir nicht.']]}
 ]},
 {n:4,topics:[
 {id:'mikor',name:['Wanneer? Uren en dagen','Quand ? Heures et jours','When? Times and days','Wann? Uhrzeiten und Tage'],
@@ -253,7 +318,45 @@ rule:['Wat bij het werkwoord hoort, staat er meestal vlak voor. Een vraagwoord o
 ['Anna [az iskolában van|van az iskolában], nem otthon.','','Anna is op school, niet thuis.','Anna est à l’école, pas à la maison.','Anna is at school, not at home.','Anna ist in der Schule, nicht zu Hause.'],
 ['[Nem busszal|Busszal nem] megyek, hanem autóval.','','Ik ga niet met de bus, maar met de auto.','Je n’y vais pas en bus, mais en voiture.','I’m not going by bus but by car.','Ich fahre nicht mit dem Bus, sondern mit dem Auto.'],
 ['– Kivel beszélsz? – [Évával beszélek|Beszélek Évával].','','– Met wie praat je? – Met Éva.','– Avec qui parles-tu ? – Avec Éva.','– Who are you talking to? – Éva.','– Mit wem sprichst du? – Mit Éva.'],
-['Péter [hova megy|megy hova] ma este?','','Waar gaat Péter vanavond heen?','Où va Péter ce soir ?','Where is Péter going tonight?','Wohin geht Péter heute Abend?']]}
+['Péter [hova megy|megy hova] ma este?','','Waar gaat Péter vanavond heen?','Où va Péter ce soir ?','Where is Péter going tonight?','Wohin geht Péter heute Abend?']]},
+{id:'ora',name:['Hoe laat is het?','Quelle heure est-il ?','What time is it?','Wie spät ist es?'],
+rule:['Het Hongaars telt naar het volgende uur toe: negyed hat is 5.15, fél hat 5.30 en háromnegyed hat 5.45.','Le hongrois compte vers l’heure suivante : negyed hat = 5 h 15, fél hat = 5 h 30, háromnegyed hat = 5 h 45.','Hungarian counts towards the next hour: negyed hat is 5.15, fél hat 5.30 and háromnegyed hat 5.45.','Das Ungarische zählt zur nächsten Stunde hin: negyed hat ist 5.15, fél hat 5.30, háromnegyed hat 5.45 Uhr.'],items:[
+['Most [negyed hat|negyed öt|háromnegyed hat] van.','5.15','Het is nu kwart over vijf.','Il est cinq heures et quart.','It’s a quarter past five now.','Es ist jetzt Viertel nach fünf.'],
+['Most [fél kettő|fél egy|egy és fél] van.','1.30','Het is nu half twee.','Il est une heure et demie.','It’s half past one now.','Es ist jetzt halb zwei.'],
+['Most [háromnegyed hét|negyed hét|háromnegyed hat] van.','6.45','Het is nu kwart voor zeven.','Il est sept heures moins le quart.','It’s a quarter to seven now.','Es ist jetzt Viertel vor sieben.'],
+['A film [fél nyolckor|fél hétkor|nyolc félkor] kezdődik.','7.30','De film begint om half acht.','Le film commence à sept heures et demie.','The film starts at half past seven.','Der Film beginnt um halb acht.'],
+['A busz [negyed tízkor|negyed kilenckor|tíz negyedkor] indul.','9.15','De bus vertrekt om kwart over negen.','Le bus part à neuf heures et quart.','The bus leaves at a quarter past nine.','Der Bus fährt um Viertel nach neun ab.']]},
+{id:'piacon',name:['In: -ban, -ben of -n, -on, -en','Dans, à : -ban, -ben ou -n, -on, -en','In, at: -ban, -ben or -n, -on, -en','In, auf: -ban, -ben oder -n, -on, -en'],
+rule:['Gebouwen krijgen meestal -ban of -ben. Open plekken en evenementen krijgen -n, -on of -en, net als egyetem en posta.','Les bâtiments : en général -ban ou -ben. Les lieux ouverts et événements : -n, -on ou -en, comme egyetem et posta.','Buildings usually take -ban or -ben. Open spaces and events take -n, -on or -en, and so do egyetem and posta.','Gebäude bekommen meist -ban oder -ben. Offene Orte und Ereignisse -n, -on oder -en, ebenso egyetem und posta.'],items:[
+['A [piacon|piacban|piacen] vagyok.','piac','Ik ben op de markt.','Je suis au marché.','I’m at the market.','Ich bin auf dem Markt.'],
+['Az [utcán|utcen|utcon] várok.','utca','Ik wacht op straat.','J’attends dans la rue.','I’m waiting in the street.','Ich warte auf der Straße.'],
+['A [pályaudvaron|pályaudvarban|pályaudvaren] vagyunk.','pályaudvar','We zijn op het station.','Nous sommes à la gare.','We are at the station.','Wir sind am Bahnhof.'],
+['Ma este [koncerten|koncertben|koncerton] vagyok.','koncert','Vanavond ben ik op een concert.','Ce soir, je suis à un concert.','Tonight I’m at a concert.','Heute Abend bin ich auf einem Konzert.'],
+['A [moziban|mozin|moziben] vagyunk.','mozi','We zijn in de bioscoop.','Nous sommes au cinéma.','We are at the cinema.','Wir sind im Kino.'],
+['Anna a [kórházban|kórházon|kórházben] van.','kórház','Anna is in het ziekenhuis.','Anna est à l’hôpital.','Anna is in hospital.','Anna ist im Krankenhaus.']]},
+{id:'balra',name:['De weg wijzen','Indiquer le chemin','Giving directions','Den Weg beschreiben'],
+rule:['Jobbra is naar rechts, balra naar links, egyenesen rechtdoor. ‘Tot aan’ is -ig: a sarokig, a templomig.','Jobbra : à droite, balra : à gauche, egyenesen : tout droit. « Jusqu’à » se dit -ig : a sarokig, a templomig.','Jobbra is right, balra left, egyenesen straight on. ‘As far as’ is -ig: a sarokig, a templomig.','Jobbra heißt nach rechts, balra nach links, egyenesen geradeaus. „Bis zu“ heißt -ig: a sarokig, a templomig.'],items:[
+['Itt [jobbra|balra|egyenesen] fordul.','','Hier slaat u rechts af.','Ici, vous tournez à droite.','You turn right here.','Hier biegen Sie rechts ab.'],
+['Ott [balra|jobbra|egyenesen] fordul.','','Daar slaat u links af.','Là, vous tournez à gauche.','You turn left there.','Dort biegen Sie links ab.'],
+['[Egyenesen|Jobbra|Balra] megy tovább.','','U gaat verder rechtdoor.','Vous continuez tout droit.','You go straight on.','Sie gehen geradeaus weiter.'],
+['Egyenesen megy a [templomig|templomon|templomtól].','templom','U gaat rechtdoor tot aan de kerk.','Vous allez tout droit jusqu’à l’église.','You go straight on as far as the church.','Sie gehen geradeaus bis zur Kirche.'],
+['A bolt a [sarkon|sarokon|sarkban] van.','','De winkel is op de hoek.','Le magasin est au coin de la rue.','The shop is on the corner.','Der Laden ist an der Ecke.'],
+['A bank a bal [oldalon|oldalban|oldalen] van.','oldal','De bank is aan de linkerkant.','La banque est du côté gauche.','The bank is on the left-hand side.','Die Bank ist auf der linken Seite.']]},
+{id:'jar',name:['Eén keer of vaak: megy, jár','Une fois ou souvent : megy, jár','Once or often: megy, jár','Einmal oder oft: megy, jár'],
+rule:['Megy gebruik je voor één keer, nu of straks. Jár zegt dat je ergens regelmatig heen gaat.','Megy s’emploie pour une seule fois, maintenant ou bientôt. Jár indique que l’on y va régulièrement.','Use megy for a single time, now or soon. Jár says that you go somewhere regularly.','Megy steht für ein einziges Mal, jetzt oder bald. Jár sagt, dass man regelmäßig irgendwohin geht.'],items:[
+['Most moziba [megyünk|járunk].','','We gaan nu naar de bioscoop.','Nous allons au cinéma maintenant.','We are going to the cinema now.','Wir gehen jetzt ins Kino.'],
+['Általában busszal [járok|megyek].','','Meestal neem ik de bus.','En général, je prends le bus.','I usually go by bus.','Normalerweise fahre ich mit dem Bus.'],
+['Ma kivételesen taxival [megyek|járok].','','Vandaag neem ik uitzonderlijk een taxi.','Aujourd’hui, exceptionnellement, je prends un taxi.','Today, for once, I’m taking a taxi.','Heute nehme ich ausnahmsweise ein Taxi.'],
+['Rendszeresen uszodába [járunk|megyünk].','','We gaan regelmatig zwemmen.','Nous allons régulièrement à la piscine.','We go to the swimming pool regularly.','Wir gehen regelmäßig ins Schwimmbad.'],
+['A lányom már iskolába [jár|megy].','','Mijn dochter gaat al naar school.','Ma fille va déjà à l’école.','My daughter already goes to school.','Meine Tochter geht schon zur Schule.']]},
+{id:'sehol',name:['Ergens, overal, nergens','Quelque part, partout, nulle part','Somewhere, everywhere, nowhere','Irgendwo, überall, nirgends'],
+rule:['Vala- is ergens, minden- overal, se- nergens. Daarna komt -hova (heen), -hol (daar) of -honnan (vandaan).','Vala- : quelque part, minden- : partout, se- : nulle part. Puis -hova (vers), -hol (là) ou -honnan (de).','Vala- is some-, minden- every-, se- no-. Then comes -hova (to), -hol (at) or -honnan (from).','Vala- heißt irgend-, minden- überall, se- nirgends. Dann folgt -hova (hin), -hol (dort) oder -honnan (her).'],
+tab:[['hova?','valahova','sehova'],['hol?','valahol','sehol'],['honnan?','valahonnan','sehonnan']],items:[
+['Hétvégén nem megyek [sehova|valahova|sehol].','','In het weekend ga ik nergens heen.','Le week-end, je ne vais nulle part.','I’m not going anywhere at the weekend.','Am Wochenende gehe ich nirgendwohin.'],
+['Itt [mindenhol|mindenhova|sehol] vannak virágok.','','Hier staan overal bloemen.','Il y a des fleurs partout ici.','There are flowers everywhere here.','Hier sind überall Blumen.'],
+['A kulcs itt van [valahol|valahova|sehol].','','De sleutel ligt hier ergens.','La clé est quelque part ici.','The key is somewhere here.','Der Schlüssel ist hier irgendwo.'],
+['Megyünk ma este [valahova|valahol|sehova]?','','Gaan we vanavond ergens heen?','On va quelque part ce soir ?','Are we going somewhere tonight?','Gehen wir heute Abend irgendwohin?'],
+['A turisták [mindenhonnan|mindenhol|mindenhova] jönnek.','','De toeristen komen overal vandaan.','Les touristes viennent de partout.','The tourists come from everywhere.','Die Touristen kommen von überall her.']]}
 ]},
 {n:5,topics:[
 {id:'mennyi',name:['Hoeveel: hány of mennyi','Combien : hány ou mennyi','How many, how much: hány, mennyi','Wie viele, wie viel: hány, mennyi'],
@@ -335,7 +438,29 @@ rule:['Een lijdend voorwerp zonder lidwoord staat meestal vlak voor het werkwoor
 ['– Mit veszel? – [Tejet veszek|Veszek tejet].','','– Wat koop je? – Melk.','– Qu’est-ce que tu achètes ? – Du lait.','– What are you buying? – Milk.','– Was kaufst du? – Milch.'],
 ['Zoli [autóval megy|megy autóval] a városba.','','Zoli gaat met de auto naar de stad.','Zoli va en ville en voiture.','Zoli goes to town by car.','Zoli fährt mit dem Auto in die Stadt.'],
 ['Mit [eszik Péter|Péter eszik] ebédre?','','Wat eet Péter als middagmaal?','Que mange Péter à midi ?','What is Péter having for lunch?','Was isst Péter zu Mittag?'],
-['Anna [nem kávét iszik|kávét nem iszik], hanem teát.','','Anna drinkt geen koffie, maar thee.','Anna ne boit pas du café, mais du thé.','Anna is not drinking coffee but tea.','Anna trinkt keinen Kaffee, sondern Tee.']]}
+['Anna [nem kávét iszik|kávét nem iszik], hanem teát.','','Anna drinkt geen koffie, maar thee.','Anna ne boit pas du café, mais du thé.','Anna is not drinking coffee but tea.','Anna trinkt keinen Kaffee, sondern Tee.']]},
+{id:'liter',name:['Hoeveelheden: egy liter tej','Quantités : egy liter tej','Quantities: egy liter tej','Mengen: egy liter tej'],
+rule:['Tussen de maat en het product staat niets: egy liter tej. Alleen het laatste woord krijgt -t.','Rien entre la mesure et le produit : egy liter tej. Seul le dernier mot prend -t.','Nothing comes between the measure and the product: egy liter tej. Only the last word takes -t.','Zwischen Maß und Produkt steht nichts: egy liter tej. Nur das letzte Wort bekommt -t.'],items:[
+['Egy liter [tejet|tej|tejeket] kérek.','tej','Een liter melk, alsjeblieft.','Un litre de lait, s’il vous plaît.','A litre of milk, please.','Einen Liter Milch, bitte.'],
+['Két szelet [kenyeret|kenyér|kenyereket] eszem.','kenyér','Ik eet twee sneetjes brood.','Je mange deux tranches de pain.','I’m eating two slices of bread.','Ich esse zwei Scheiben Brot.'],
+['Három üveg [bort|bor|borokat] veszünk.','bor','We kopen drie flessen wijn.','Nous achetons trois bouteilles de vin.','We are buying three bottles of wine.','Wir kaufen drei Flaschen Wein.'],
+['Húsz deka [sonkát|sonka|sonkat] kérek.','sonka','Tweehonderd gram ham, alsjeblieft.','Deux cents grammes de jambon, s’il vous plaît.','Two hundred grams of ham, please.','Zweihundert Gramm Schinken, bitte.'],
+['Fél [kiló|kilót] almát kérek.','','Een halve kilo appels, alsjeblieft.','Un demi-kilo de pommes, s’il vous plaît.','Half a kilo of apples, please.','Ein halbes Kilo Äpfel, bitte.'],
+['Kell még egy csomag [vaj|vajat|vajak].','','We hebben nog een pakje boter nodig.','Il faut encore un paquet de beurre.','We need another packet of butter.','Wir brauchen noch ein Paket Butter.']]},
+{id:'ezek',name:['Deze en die in het meervoud: ezek, azok','Ces …-ci, ces …-là : ezek, azok','These and those: ezek, azok','Diese und jene: ezek, azok'],
+rule:['In het meervoud wordt ez ezek en az azok, met daarna a of az. Ook hier komt de uitgang op beide woorden.','Au pluriel, ez devient ezek et az devient azok, suivis de a ou az. Les deux mots prennent la terminaison.','In the plural ez becomes ezek and az becomes azok, followed by a or az. Both words take the ending.','In der Mehrzahl wird ez zu ezek und az zu azok, danach a oder az. Beide Wörter bekommen die Endung.'],items:[
+['[Ezek a|Ez a|Ezek] cipők drágák.','','Deze schoenen zijn duur.','Ces chaussures-ci sont chères.','These shoes are expensive.','Diese Schuhe sind teuer.'],
+['[Azok az|Azok a|Az az] almák szépek.','','Die appels daar zijn mooi.','Ces pommes-là sont belles.','Those apples are beautiful.','Die Äpfel dort sind schön.'],
+['[Ezek|Ezek a|Ez] nagyon jó könyvek.','','Dit zijn heel goede boeken.','Ce sont de très bons livres.','These are very good books.','Das sind sehr gute Bücher.'],
+['[Ezeket|Ezek|Ezt] a képeket kérem.','ezek','Ik wil graag deze foto’s.','Je voudrais ces photos-ci.','I’d like these pictures.','Ich möchte diese Bilder.'],
+['[Azokban|Abban|Azokben] a boltokban minden olcsó.','azok','In die winkels is alles goedkoop.','Dans ces magasins-là, tout est bon marché.','Everything is cheap in those shops.','In jenen Läden ist alles billig.']]},
+{id:'ra',name:['Voor zeven uur, voor twee: -ra, -re','Pour sept heures, pour deux : -ra, -re','For seven o’clock, for two: -ra, -re','Für sieben Uhr, für zwei: -ra, -re'],
+rule:['Bij reserveren gebruik je -ra of -re voor het uur en het aantal personen. Ook bij maaltijden: ebédre.','Pour réserver, -ra ou -re indique l’heure et le nombre de personnes. De même pour les repas : ebédre.','When booking, use -ra or -re for the time and the number of people. Also with meals: ebédre.','Beim Reservieren steht -ra oder -re für Uhrzeit und Personenzahl. Auch bei Mahlzeiten: ebédre.'],items:[
+['Két [személyre|személyra|személyben] kérek asztalt.','személy','Ik wil graag een tafel voor twee.','Je voudrais une table pour deux personnes.','I’d like a table for two.','Ich möchte einen Tisch für zwei Personen.'],
+['– Hány órára? – Hét [órára|órakor|óráre].','óra','– Voor hoe laat? – Voor zeven uur.','– Pour quelle heure ? – Pour sept heures.','– For what time? – For seven o’clock.','– Für wie viel Uhr? – Für sieben Uhr.'],
+['Mit eszünk [ebédre|ebédra|ebédben]?','ebéd','Wat eten we als middagmaal?','Que mange-t-on à midi ?','What are we having for lunch?','Was essen wir zu Mittag?'],
+['Holnap [estére|estéra|estében] kérek asztalt.','este','Ik wil graag een tafel voor morgenavond.','Je voudrais une table pour demain soir.','I’d like a table for tomorrow evening.','Ich möchte einen Tisch für morgen Abend.'],
+['[Vacsorára|Vacsoráre|Vacsorában] halat eszünk.','vacsora','Als avondeten eten we vis.','Au dîner, nous mangeons du poisson.','We are having fish for dinner.','Zum Abendessen essen wir Fisch.']]}
 ]},
 {n:6,topics:[
 {id:'kell',name:['Moeten: kell','Devoir : kell','Must: kell','Müssen: kell'],
@@ -426,7 +551,37 @@ rule:['Na een vraagwoord of nem volgt het vervoegde werkwoord meteen. Een tegens
 ['Hol [lehet parkolni|parkolni lehet]?','','Waar kun je parkeren?','Où peut-on se garer ?','Where can you park?','Wo kann man parken?'],
 ['– Futni akarsz? – Nem, [úszni akarok|akarok úszni].','','– Wil je hardlopen? – Nee, zwemmen.','– Tu veux courir ? – Non, nager.','– Do you want to run? – No, to swim.','– Willst du laufen? – Nein, schwimmen.'],
 ['Miért [kell várni|várni kell]?','','Waarom moeten we wachten?','Pourquoi faut-il attendre ?','Why do we have to wait?','Warum muss man warten?'],
-['Ma [nem tudok főzni|főzni nem tudok|tudok nem főzni].','','Ik kan vandaag niet koken.','Je ne peux pas cuisiner aujourd’hui.','I can’t cook today.','Ich kann heute nicht kochen.']]}
+['Ma [nem tudok főzni|főzni nem tudok|tudok nem főzni].','','Ik kan vandaag niet koken.','Je ne peux pas cuisiner aujourd’hui.','I can’t cook today.','Ich kann heute nicht kochen.']]},
+{id:'zik',name:['Werkwoorden maken: -zik','Former des verbes : -zik','Making verbs: -zik','Verben bilden: -zik'],
+rule:['Met -zik maak je van een voorwerp een bezigheid. Na een medeklinker is het -ozik, -ezik of -özik: gitározik.','Avec -zik, un objet devient une activité. Après une consonne : -ozik, -ezik ou -özik (gitározik).','Add -zik to turn a thing into an activity. After a consonant it is -ozik, -ezik or -özik: gitározik.','Mit -zik wird aus einer Sache eine Tätigkeit. Nach einem Konsonanten -ozik, -ezik oder -özik: gitározik.'],
+tab:[['tévé','tévézik'],['bicikli','biciklizik'],['gitár','gitározik'],['internet','internetezik'],['sör','sörözik']],items:[
+['Péter jól [gitározik|gitárezik|gitárzik].','gitár','Péter speelt goed gitaar.','Péter joue bien de la guitare.','Péter plays the guitar well.','Péter spielt gut Gitarre.'],
+['Anna sokat [internetezik|internetozik|internetzik].','internet','Anna zit veel op internet.','Anna passe beaucoup de temps sur Internet.','Anna spends a lot of time online.','Anna ist viel im Internet.'],
+['Mi hétvégén [biciklizünk|biciklizunk|biciklünk].','bicikli','In het weekend fietsen wij.','Le week-end, nous faisons du vélo.','We go cycling at the weekend.','Am Wochenende fahren wir Rad.'],
+['Te gyakran [teniszezel|teniszezsz|teniszozol]?','tenisz','Tennis jij vaak?','Tu joues souvent au tennis ?','Do you often play tennis?','Spielst du oft Tennis?'],
+['Ők a kertben [söröznek|söreznek|söröznak].','sör','Zij drinken bier in de tuin.','Ils boivent de la bière dans le jardin.','They are having a beer in the garden.','Sie trinken im Garten Bier.']]},
+{id:'kedv',name:['Zin hebben: van kedvem','Avoir envie : van kedvem','To feel like: van kedvem','Lust haben: van kedvem'],
+rule:['Zin hebben is van kedvem, van kedved, van kedve, met daarna een infinitief. Geen zin: nincs kedvem.','Avoir envie : van kedvem, van kedved, van kedve, suivi de l’infinitif. Pas envie : nincs kedvem.','To feel like: van kedvem, van kedved, van kedve, followed by an infinitive. Not feel like: nincs kedvem.','Lust haben: van kedvem, van kedved, van kedve, danach ein Infinitiv. Keine Lust: nincs kedvem.'],items:[
+['Van [kedved|kedvem|kedv] moziba menni?','te, kedv','Heb je zin om naar de bioscoop te gaan?','Tu as envie d’aller au cinéma ?','Do you feel like going to the cinema?','Hast du Lust, ins Kino zu gehen?'],
+['Ma nincs [kedvem|kedved|kedvet] főzni.','én, kedv','Vandaag heb ik geen zin om te koken.','Aujourd’hui, je n’ai pas envie de cuisiner.','I don’t feel like cooking today.','Heute habe ich keine Lust zu kochen.'],
+['Van kedved [sétálni|sétál|sétálsz]?','sétál','Heb je zin om te wandelen?','Tu as envie de te promener ?','Do you feel like going for a walk?','Hast du Lust, spazieren zu gehen?'],
+['Önnek van [kedve|kedved|kedvem] táncolni?','Ön, kedv','Hebt u zin om te dansen?','Vous avez envie de danser ?','Do you feel like dancing?','Haben Sie Lust zu tanzen?'],
+['Péternek [nincs|nem van|nem] kedve tanulni.','','Péter heeft geen zin om te studeren.','Péter n’a pas envie d’étudier.','Péter doesn’t feel like studying.','Péter hat keine Lust zu lernen.']]},
+{id:'soha',name:['Nooit, niemand, niets + nem','Jamais, personne, rien + nem','Never, nobody, nothing + nem','Nie, niemand, nichts + nem'],
+rule:['Bij soha (nooit), senki (niemand) en semmi (niets) staat er toch nog nem of nincs in de zin.','Avec soha (jamais), senki (personne) et semmi (rien), il faut encore nem ou nincs.','With soha (never), senki (nobody) and semmi (nothing) you still need nem or nincs.','Bei soha (nie), senki (niemand) und semmi (nichts) steht trotzdem noch nem oder nincs.'],items:[
+['Soha [nem iszom|iszom] kávét.','','Ik drink nooit koffie.','Je ne bois jamais de café.','I never drink coffee.','Ich trinke nie Kaffee.'],
+['Itt senki [nem beszél|beszél] angolul.','','Hier spreekt niemand Engels.','Personne ne parle anglais ici.','Nobody speaks English here.','Hier spricht niemand Englisch.'],
+['Köszönöm, [nem kérek|kérek] semmit.','','Dank je, ik hoef niets.','Merci, je ne veux rien.','Thank you, I don’t want anything.','Danke, ich möchte nichts.'],
+['A hűtőben [nincs|van|nem van] semmi.','','Er ligt niets in de koelkast.','Il n’y a rien dans le frigo.','There is nothing in the fridge.','Im Kühlschrank ist nichts.'],
+['[Soha|Mindig|Gyakran] nem késik a vonat.','','De trein is nooit te laat.','Le train n’est jamais en retard.','The train is never late.','Der Zug hat nie Verspätung.']]},
+{id:'esik',name:['Het weer','Le temps qu’il fait','The weather','Das Wetter'],
+rule:['Esik gebruik je voor regen en sneeuw, süt voor de zon, fúj voor de wind. Warm of koud: meleg van, hideg van.','Esik pour la pluie et la neige, süt pour le soleil, fúj pour le vent. Chaud ou froid : meleg van, hideg van.','Esik is for rain and snow, süt for the sun, fúj for the wind. Warm or cold: meleg van, hideg van.','Esik steht bei Regen und Schnee, süt bei der Sonne, fúj beim Wind. Warm oder kalt: meleg van, hideg van.'],items:[
+['Ma [esik|süt|fúj] az eső.','','Het regent vandaag.','Il pleut aujourd’hui.','It’s raining today.','Heute regnet es.'],
+['Szépen [süt|esik|fúj] a nap.','','De zon schijnt mooi.','Il y a un beau soleil.','The sun is shining nicely.','Die Sonne scheint schön.'],
+['Nagyon [fúj|süt|esik] a szél.','','Het waait hard.','Il y a beaucoup de vent.','It’s very windy.','Es ist sehr windig.'],
+['Kint [esik|süt|fúj] a hó.','','Buiten sneeuwt het.','Il neige dehors.','It’s snowing outside.','Draußen schneit es.'],
+['Ma nagyon hideg [van|–|vagy].','','Het is vandaag heel koud.','Il fait très froid aujourd’hui.','It’s very cold today.','Heute ist es sehr kalt.'],
+['Harminc fok [van|vannak|–].','','Het is dertig graden.','Il fait trente degrés.','It’s thirty degrees.','Es sind dreißig Grad.']]}
 ]},
 {n:7,topics:[
 {id:'be',name:['Richting: fel-, le-, be-, ki-','Direction : fel-, le-, be-, ki-','Direction: fel-, le-, be-, ki-','Richtung: fel-, le-, be-, ki-'],
@@ -467,7 +622,29 @@ rule:['Ligt de nadruk op iets anders, of is er een vraagwoord of nem, dan komt f
 ['Péter [nem megy fel|nem felmegy|felmegy nem] az emeletre.','','Péter gaat niet naar boven.','Péter ne monte pas à l’étage.','Péter is not going upstairs.','Péter geht nicht hinauf.'],
 ['– Ki megy le? – [Anna megy le|Anna lemegy].','','– Wie gaat er naar beneden? – Anna.','– Qui descend ? – Anna.','– Who is going down? – Anna is.','– Wer geht hinunter? – Anna.'],
 ['Mikor [jössz le|lejössz]?','','Wanneer kom je naar beneden?','Quand descends-tu ?','When are you coming down?','Wann kommst du herunter?'],
-['Nem ma, hanem holnap [megyek be|bemegyek].','','Niet vandaag, maar morgen ga ik binnen.','Ce n’est pas aujourd’hui, mais demain que j’entre.','I’m going in tomorrow, not today.','Nicht heute, sondern morgen gehe ich hinein.']]}
+['Nem ma, hanem holnap [megyek be|bemegyek].','','Niet vandaag, maar morgen ga ik binnen.','Ce n’est pas aujourd’hui, mais demain que j’entre.','I’m going in tomorrow, not today.','Nicht heute, sondern morgen gehe ich hinein.']]},
+{id:'felkel',name:['Opstaan, gaan zitten, instappen','Se lever, s’asseoir, monter','Get up, sit down, get in','Aufstehen, sich setzen, einsteigen'],
+rule:['Felkel en lefekszik: opstaan en gaan slapen. Leül en feláll: zitten en staan. Beszáll en kiszáll: in- en uitstappen.','Felkel, lefekszik : se lever, se coucher. Leül, feláll : s’asseoir, se mettre debout. Beszáll, kiszáll : monter, descendre.','Felkel and lefekszik: get up, go to bed. Leül and feláll: sit down, stand up. Beszáll and kiszáll: get in, get out.','Felkel, lefekszik: aufstehen, schlafen gehen. Leül, feláll: sich setzen, aufstehen. Beszáll, kiszáll: ein-, aussteigen.'],items:[
+['Reggel hétkor [felkelek|lefekszem|leülök].','','’s Ochtends sta ik om zeven uur op.','Le matin, je me lève à sept heures.','I get up at seven in the morning.','Morgens stehe ich um sieben auf.'],
+['Este tízkor [lefekszem|felkelek|felállok].','','’s Avonds ga ik om tien uur slapen.','Le soir, je me couche à dix heures.','I go to bed at ten in the evening.','Abends gehe ich um zehn schlafen.'],
+['[Leülök|Felállok|Felkelek] a székre.','','Ik ga op de stoel zitten.','Je m’assieds sur la chaise.','I sit down on the chair.','Ich setze mich auf den Stuhl.'],
+['[Beszállunk|Kiszállunk|Felállunk] az autóba.','','We stappen in de auto.','Nous montons dans la voiture.','We get into the car.','Wir steigen ins Auto ein.'],
+['[Kiszállunk|Beszállunk|Leülünk] az autóból.','','We stappen uit de auto.','Nous descendons de la voiture.','We get out of the car.','Wir steigen aus dem Auto aus.'],
+['– Felmész? – [Fel|Be|Le].','','– Ga je naar boven? – Ja.','– Tu montes ? – Oui.','– Are you going up? – Yes.','– Gehst du hinauf? – Ja.']]},
+{id:'hianyzik',name:['Missen: hiányzik','Manquer : hiányzik','To miss: hiányzik','Vermissen: hiányzik'],
+rule:['Wat je mist, is het onderwerp. Wie het mist, krijgt -nak of -nek: Annának hiányzik a tenger.','Ce qui manque est le sujet. La personne prend -nak ou -nek : Annának hiányzik a tenger.','What you miss is the subject. The person who misses it takes -nak or -nek: Annának hiányzik a tenger.','Was fehlt, ist das Subjekt. Wem es fehlt, der bekommt -nak oder -nek: Annának hiányzik a tenger.'],items:[
+['[Nekem|Én|Engem] hiányzik a tenger.','én','Ik mis de zee.','La mer me manque.','I miss the sea.','Mir fehlt das Meer.'],
+['[Péternek|Péter|Pétert] hiányzik a magyar kenyér.','Péter','Péter mist het Hongaarse brood.','Le pain hongrois manque à Péter.','Péter misses Hungarian bread.','Péter fehlt das ungarische Brot.'],
+['Nagyon [hiányzol|hiányzom|hiányzik] nekem.','te, hiányzik','Ik mis je erg.','Tu me manques beaucoup.','I miss you very much.','Du fehlst mir sehr.'],
+['Annának [hiányoznak|hiányzik|hiányzol] a barátok.','hiányzik','Anna mist de vrienden.','Les amis manquent à Anna.','Anna misses her friends.','Anna fehlen die Freunde.'],
+['Mi [hiányzik|hiányzol|hiányoznak] a levesből?','hiányzik','Wat ontbreekt er in de soep?','Que manque-t-il dans la soupe ?','What is missing from the soup?','Was fehlt in der Suppe?']]},
+{id:'hogy',name:['Dat, wanneer, waar: hogy, amikor, hol','Que, quand, où : hogy, amikor, hol','That, when, where: hogy, amikor, hol','Dass, wenn, wo: hogy, amikor, hol'],
+rule:['Hogy is ‘dat’, amikor ‘wanneer’. Een vraagwoord kan ook een bijzin beginnen. Er staat altijd een komma voor.','Hogy = « que », amikor = « quand ». Un mot interrogatif peut aussi ouvrir la subordonnée. Toujours une virgule avant.','Hogy is ‘that’, amikor ‘when’. A question word can also start the clause. There is always a comma before it.','Hogy heißt „dass“, amikor „wenn“. Auch ein Fragewort kann den Nebensatz einleiten. Davor steht immer ein Komma.'],items:[
+['Tudom, [hogy|ha|mert] Anna beteg.','','Ik weet dat Anna ziek is.','Je sais qu’Anna est malade.','I know that Anna is ill.','Ich weiß, dass Anna krank ist.'],
+['Azt hiszem, [hogy|mert|ha] Péter otthon van.','','Ik denk dat Péter thuis is.','Je crois que Péter est à la maison.','I think that Péter is at home.','Ich glaube, dass Péter zu Hause ist.'],
+['Örülök, [hogy|de|ezért] itt vagy.','','Ik ben blij dat je er bent.','Je suis content que tu sois là.','I’m glad that you are here.','Ich freue mich, dass du da bist.'],
+['[Amikor|Hogy|Ezért] esik az eső, olvasok.','','Wanneer het regent, lees ik.','Quand il pleut, je lis.','When it rains, I read.','Wenn es regnet, lese ich.'],
+['Nem tudom, [hol|mert|de] van a kulcs.','','Ik weet niet waar de sleutel is.','Je ne sais pas où est la clé.','I don’t know where the key is.','Ich weiß nicht, wo der Schlüssel ist.']]}
 ]},
 {n:8,topics:[
 {id:'birtok',name:['Bezit: alle personen','Possession : toutes les personnes','Possessives: all persons','Besitz: alle Personen'],
@@ -558,6 +735,23 @@ rule:['Wat je benadrukt, staat vlak voor van: macskám van, nekem van, két gyer
 ['– Kinek van ideje? – [Nekem van|Van nekem].','','– Wie heeft er tijd? – Ik.','– Qui a le temps ? – Moi.','– Who has time? – I do.','– Wer hat Zeit? – Ich.'],
 ['Hány [gyereked van|van gyereked]?','','Hoeveel kinderen heb je?','Combien d’enfants as-tu ?','How many children do you have?','Wie viele Kinder hast du?'],
 ['Nem Annának, hanem [Évának van|van Évának] kutyája.','','Niet Anna, maar Éva heeft een hond.','Ce n’est pas Anna, mais Éva qui a un chien.','It’s Éva who has a dog, not Anna.','Nicht Anna, sondern Éva hat einen Hund.'],
-['Zolinak [két macskája van|van két macskája], nem három.','','Zoli heeft twee katten, geen drie.','Zoli a deux chats, pas trois.','Zoli has two cats, not three.','Zoli hat zwei Katzen, nicht drei.']]}
+['Zolinak [két macskája van|van két macskája], nem három.','','Zoli heeft twee katten, geen drie.','Zoli a deux chats, pas trois.','Zoli has two cats, not three.','Zoli hat zwei Katzen, nicht drei.']]},
+{id:'kitesz',name:['Opruimen: kiviszem, beteszem','Ranger : kiviszem, beteszem','Tidying up: kiviszem, beteszem','Aufräumen: kiviszem, beteszem'],
+rule:['Visz (brengen) en tesz (leggen) met een richting en een bepaald voorwerp. Bij mi: -sszük, dus kivisszük, betesszük.','Visz (porter) et tesz (mettre) avec une direction et un objet défini. Avec mi : -sszük, donc kivisszük, betesszük.','Visz (take) and tesz (put) with a direction and a definite object. With mi: -sszük, so kivisszük, betesszük.','Visz (bringen) und tesz (legen) mit Richtung und bestimmtem Objekt. Bei mi: -sszük, also kivisszük, betesszük.'],items:[
+['Én a poharat [kiviszem|kiviszek|kivisszük] a konyhába.','kivisz','Ik breng het glas naar de keuken.','J’emporte le verre à la cuisine.','I take the glass out to the kitchen.','Ich bringe das Glas in die Küche.'],
+['Mi a székeket [kivisszük|kiviszjük|kiviszünk] a kertbe.','kivisz','Wij brengen de stoelen naar de tuin.','Nous sortons les chaises au jardin.','We take the chairs out to the garden.','Wir bringen die Stühle in den Garten.'],
+['Én a könyvet [felteszem|felteszek|felteszom] a polcra.','feltesz','Ik zet het boek op de plank.','Je mets le livre sur l’étagère.','I put the book up on the shelf.','Ich stelle das Buch ins Regal.'],
+['Mi a tejet [betesszük|beteszjük|beteszünk] a hűtőbe.','betesz','Wij zetten de melk in de koelkast.','Nous mettons le lait au frigo.','We put the milk in the fridge.','Wir stellen die Milch in den Kühlschrank.'],
+['Én a kulcsot [leteszem|leteszek|letesszük] az asztalra.','letesz','Ik leg de sleutel op de tafel.','Je pose la clé sur la table.','I put the key down on the table.','Ich lege den Schlüssel auf den Tisch.']]},
+{id:'vonzat',name:['Werkwoorden met een vaste uitgang','Verbes à terminaison fixe','Verbs with a fixed ending','Verben mit fester Endung'],
+rule:['Leer bij een werkwoord meteen de uitgang die erbij hoort: találkozik -val, segít -nak, válaszol -ra.','Apprenez chaque verbe avec la terminaison qu’il demande : találkozik -val, segít -nak, válaszol -ra.','Learn each verb together with the ending it needs: találkozik -val, segít -nak, válaszol -ra.','Lernen Sie zu jedem Verb gleich die passende Endung: találkozik -val, segít -nak, válaszol -ra.'],
+tab:[['találkozik','valakivel'],['foglalkozik','valamivel'],['segít','valakinek'],['örül','valaminek'],['telefonál','valakinek'],['válaszol','valamire'],['vár','valakire']],items:[
+['Holnap találkozom [Annával|Annát|Annának].','Anna','Morgen ontmoet ik Anna.','Demain, je rencontre Anna.','I’m meeting Anna tomorrow.','Morgen treffe ich Anna.'],
+['Szívesen segítek [Péternek|Pétert|Péterrel].','Péter','Ik help Péter graag.','J’aide volontiers Péter.','I’m happy to help Péter.','Ich helfe Péter gern.'],
+['Nagyon örülök az [ajándéknak|ajándékot|ajándékkal].','ajándék','Ik ben heel blij met het cadeau.','Je suis très content du cadeau.','I’m very happy with the present.','Ich freue mich sehr über das Geschenk.'],
+['Válaszolok a [kérdésre|kérdést|kérdéssel].','kérdés','Ik antwoord op de vraag.','Je réponds à la question.','I’m answering the question.','Ich antworte auf die Frage.'],
+['Este telefonálok [Évának|Évát|Évával].','Éva','Vanavond bel ik Éva.','Ce soir, je téléphone à Éva.','I’ll phone Éva this evening.','Heute Abend rufe ich Éva an.'],
+['Tíz perce várunk a [buszra|buszt|busznak].','busz','We wachten al tien minuten op de bus.','Nous attendons le bus depuis dix minutes.','We’ve been waiting for the bus for ten minutes.','Wir warten seit zehn Minuten auf den Bus.'],
+['Anna [zenével|zenét|zenének] foglalkozik.','zene','Anna houdt zich bezig met muziek.','Anna s’occupe de musique.','Anna works with music.','Anna beschäftigt sich mit Musik.']]}
 ]}
 ];
