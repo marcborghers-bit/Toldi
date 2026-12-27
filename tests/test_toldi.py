@@ -27,12 +27,20 @@ if(!ty&&!opties.length){uit.push({nieuw:1,zin});$('#go').click();continue}if(!a|
 const k=$('#card'),h=$('#go').getBoundingClientRect().bottom;uit.push({zin,a,ty,ok:$('#fb').className==='ok',vol:$('#card u')?.textContent,past:k.scrollHeight<=k.clientHeight&&k.scrollWidth<=k.clientWidth&&document.documentElement.scrollWidth<=innerWidth,h:Math.round(h)});$('#go').click()}return uit}"""
 
 
+def venster(b, rondleiding=False, **opties):
+    """Een nieuw toestel; de rondleiding van de eerste start is al gezien, tenzij de test die zelf nakijkt."""
+    c = b.new_context(**opties)
+    if not rondleiding:
+        c.add_init_script("""if(!localStorage.toldi1)localStorage.toldi1='{"tour":1}'""")
+    return c
+
+
 def grammatica(url, taal):
     """Elke zin uit grammar.js in één taal, en alleen grammatica tot en met het gekozen onderdeel. Draait per taal in een eigen proces."""
     i, fouten = ["nl", "fr", "en", "de"].index(taal), []
     with sync_playwright() as p:
         b = p.chromium.launch()
-        g = b.new_context(viewport={"width": 375, "height": 700}, locale=taal, service_workers="block").new_page()
+        g = venster(b, viewport={"width": 375, "height": 700}, locale=taal, service_workers="block").new_page()
         g.on("pageerror", lambda e: fouten.append(str(e)))
         g.goto(url)
         ruw = g.evaluate("fetch('grammar.js').then(r=>r.text()).then(x=>new Function(x+';return CHAPTERS')())")
@@ -131,7 +139,7 @@ def main():
     with sync_playwright() as p:
         b = p.chromium.launch()
         for taal in ["nl", "fr", "en", "de"]:
-            g = b.new_context(viewport={"width": 375, "height": 700}, locale=taal).new_page()
+            g = venster(b, viewport={"width": 375, "height": 700}, locale=taal).new_page()
             g.on("pageerror", lambda e: fouten.append(str(e)))
             g.on("request", lambda r: None if r.url.startswith(url) else fouten.append("extern: " + r.url))
             g.goto(url)
@@ -211,7 +219,7 @@ def main():
             g.keyboard.press("Escape")
             assert not g.is_visible("#dlg")
             # fout, juist en herhalen: van nul met de begroetingen
-            g.evaluate("d=>localStorage.toldi1=JSON.stringify({lang:d,w:{},g:{},p:{}})", taal)
+            g.evaluate("d=>localStorage.toldi1=JSON.stringify({lang:d,w:{},g:{},p:{},tour:1})", taal)
             g.reload()
             g.click("[data-go=zero]")
             n = 0
@@ -251,7 +259,7 @@ def main():
             assert len(plaats) == 1, f"knop verspringt: {plaats}"
         # nieuwe woorden: zeven dagen aangegeven bij hun thema, tot ze geoefend zijn
         for i, taal in enumerate(["nl", "fr", "en", "de"]):
-            g = b.new_context(viewport={"width": 320, "height": 640}, locale=taal, service_workers="block").new_page()
+            g = venster(b, viewport={"width": 320, "height": 640}, locale=taal, service_workers="block").new_page()
             g.on("pageerror", lambda e: fouten.append(str(e)))
             laatste = datetime.date.fromisoformat(max(w[6] for w in woorden if len(w) > 6))
             g.clock.set_fixed_time(datetime.datetime.combine(laatste, datetime.time(12)))
@@ -280,10 +288,60 @@ def main():
             g.reload()
             g.click("[data-go=words]")
             assert g.locator("#dlg .th").count() == len(themes) and g.locator(".th em").count() == 0
+        # rondleiding: vanzelf bij de eerste start, daarna alleen nog via de instellingen
+        for breedte, hoogte in ((320, 568), (375, 700), (1280, 800), (740, 360)):
+            for i, taal in enumerate(["nl", "fr", "en", "de"]):
+                g = venster(b, True, viewport={"width": breedte, "height": hoogte}, locale=taal, service_workers="block", reduced_motion="reduce").new_page()
+                g.on("pageerror", lambda e: fouten.append(str(e)))
+                g.goto(url)
+
+                def loop(doelen):
+                    knop = set()
+                    for n, doel in enumerate(doelen, 1):
+                        assert g.inner_text("#tn") == f"{n} / {len(doelen)}"
+                        knop.add(round(g.evaluate("document.querySelector('#tnext').getBoundingClientRect().bottom")))
+                        assert g.evaluate("(()=>{const k=document.querySelector('#tcard');return k.scrollHeight<=k.clientHeight&&k.scrollWidth<=k.clientWidth&&document.documentElement.scrollWidth<=innerWidth})()"), (taal, breedte, n)
+                        if doel:  # het onderdeel is uitgelicht en staat niet achter de kaart
+                            a, s = (g.locator(x).first.bounding_box() for x in (doel, "#spot"))
+                            assert s["y"] <= a["y"] and s["y"] + s["height"] >= a["y"] + a["height"] and s["x"] <= a["x"] and s["x"] + s["width"] >= a["x"] + a["width"] - 1, (doel, a, s)
+                            assert a["y"] >= 0 and (hoogte < 500 or a["y"] + a["height"] <= g.locator("#tcard").bounding_box()["y"]), (taal, breedte, doel)
+                        g.click("#tnext")
+                    assert len(knop) == 1, f"knop verspringt: {knop}"
+                    g.wait_for_function("!document.querySelector('#tour').open&&JSON.parse(localStorage.toldi1).tour===1")
+
+                thuis = ["", "[data-go=all]", ".day", ".sb", "#lists", "#cog"]
+                ander = "de" if taal == "nl" else "nl"
+                g.select_option("#tl select", ander)
+                assert g.evaluate("document.documentElement.lang") == ander and g.inner_text("#tcard h2") == {"nl": "Welkom bij Toldi", "de": "Willkommen bei Toldi"}[ander]
+                g.select_option("#tl select", taal)
+                g.click("#tnext")
+                g.click("#tprev")
+                loop(thuis + ["#app .acts"])
+                assert g.is_visible("[data-go=test]") and g.is_visible("#lang") and not g.is_visible("#cog")
+                g.reload()
+                assert not g.is_visible("#tour")
+                g.click("[data-go=zero]")
+                g.click("#home")
+                voor = g.evaluate("localStorage.toldi1")
+                g.click("#cog")
+                g.click("[data-go=tour]")
+                loop(thuis)
+                assert g.evaluate("localStorage.toldi1") == voor and g.is_visible("[data-go=all]")
+        for weg in ("toets", "knop"):  # overslaan geldt als gezien
+            g = venster(b, True, locale="nl", service_workers="block").new_page()
+            g.goto(url)
+            g.keyboard.press("Escape") if weg == "toets" else g.click("#tskip")
+            g.wait_for_function("JSON.parse(localStorage.toldi1).tour===1")
+            g.reload()
+            assert not g.is_visible("#tour") and g.is_visible("[data-go=zero]")
+        # wie al oefende voor er een rondleiding was, krijgt ze niet vanzelf
+        g.evaluate("localStorage.toldi1=JSON.stringify({lang:'nl',level:'a',w:{},g:{},p:{}})")
+        g.reload()
+        assert not g.is_visible("#tour")
         # installeren als app: uitleg volgens het systeem
         for ua, vingers, stappen, woord in SYSTEMEN.values():
             for i, taal in enumerate(["nl", "fr", "en", "de"]):
-                c = b.new_context(viewport={"width": 320, "height": 640}, locale=taal, user_agent=ua, service_workers="block")
+                c = venster(b, viewport={"width": 320, "height": 640}, locale=taal, user_agent=ua, service_workers="block")
                 c.add_init_script(f"Object.defineProperty(navigator,'maxTouchPoints',{{get:()=>{vingers}}});addEventListener('beforeinstallprompt',e=>{{if(e.isTrusted)e.stopImmediatePropagation()}})")
                 g = c.new_page()
                 g.on("pageerror", lambda e: fouten.append(str(e)))
@@ -295,7 +353,7 @@ def main():
                 assert not g.is_visible("#dlg")
                 c.close()
         # de browser biedt installeren zelf aan; in de geïnstalleerde app is de knop weg
-        g = b.new_context(locale="nl").new_page()
+        g = venster(b, locale="nl").new_page()
         g.on("pageerror", lambda e: fouten.append(str(e)))
         g.goto(url)
         g.click("[data-go=install]")
@@ -313,7 +371,7 @@ def main():
         assert g.locator("[data-go=test]").count() == 1 and g.locator(".inst").count() == 0
         # dagtellers: een toestel telt één keer, een beurt na een half uur pauze opnieuw; een mislukte melding komt terug
         for app in (False, True):
-            c = b.new_context(locale="nl", service_workers="block")
+            c = venster(b, locale="nl", service_workers="block")
             c.add_init_script("self.DIENST='https://dienst.test'" + (";Object.defineProperty(navigator,'standalone',{get:()=>true})" if app else ""))
             g, gemeld, status = c.new_page(), [], [500]
             g.on("pageerror", lambda e: fouten.append(str(e)))
