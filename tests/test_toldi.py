@@ -24,7 +24,7 @@ class Stil(http.server.SimpleHTTPRequestHandler):
 # speelt in de pagina zelf een oefening uit: geeft per vraag de zin, het antwoord en wat niet past
 SPEEL = """goed=>{const uit=[],$=x=>document.querySelector(x);while($('#quiz')){const zin=$('#card .hu').textContent.trim(),ty=!!$('#in'),opties=[...document.querySelectorAll('.o')].map(o=>o.dataset.o),a=goed[zin+'|'+($('#card p')?.textContent||'')]||[goed['<'+zin],goed['>'+zin]].find(x=>ty||opties.includes(x));
 if(!ty&&!opties.length){uit.push({nieuw:1,zin});$('#go').click();continue}if(!a||(!ty&&!opties.includes(a)))return[{fout:'geen antwoord: '+zin}];if(ty){$('#in').value=a;$('#go').click()}else document.querySelector(`.o[data-o="${CSS.escape(a)}"]`).click();
-const k=$('#card'),h=$('#go').getBoundingClientRect().bottom;uit.push({zin,a,ty,ok:$('#fb').className==='ok',vol:$('#card u')?.textContent,past:k.scrollHeight<=k.clientHeight&&k.scrollWidth<=k.clientWidth&&document.documentElement.scrollWidth<=innerWidth,h:Math.round(h)});$('#go').click()}return uit}"""
+const k=$('#card'),h=$('#go').getBoundingClientRect().bottom;uit.push({zin,a,ty,vert:[...document.querySelectorAll('.o small')].map(x=>[x.parentNode.dataset.o,x.textContent]),keus:opties.length,regel:$('#rl p')?.textContent,rijen:document.querySelectorAll('#rl tr').length,uithu:$('#card p')?null:!!$('#card .hu[lang]'),ok:$('#fb').className==='ok',vol:$('#card u')?.textContent,past:k.scrollHeight<=k.clientHeight&&k.scrollWidth<=k.clientWidth&&document.documentElement.scrollWidth<=innerWidth,h:Math.round(h)});$('#go').click()}return uit}"""
 
 
 def venster(b, rondleiding=False, **opties):
@@ -45,7 +45,7 @@ def grammatica(url, taal):
         g.goto(url)
         ruw = g.evaluate("fetch('grammar.js').then(r=>r.text()).then(x=>new Function(x+';return CHAPTERS')())")
         assert [c["n"] for c in ruw] == list(range(1, 17)) and all(len(c["title"]) == 4 and all(c["title"]) for c in ruw)
-        goed, zinnen, ids = {}, {}, []
+        goed, zinnen, ids, regels = {}, {}, [], {}
         for c in ruw:
             for o in c["topics"]:
                 ids.append(o["id"])
@@ -61,6 +61,7 @@ def grammatica(url, taal):
                     vol = voor + opties[0] + na
                     assert vol not in zinnen, "dubbele zin " + vol
                     zinnen[vol] = c["n"]
+                    regels.setdefault((voor + "…" + na, opties[0]), []).append((o["rule"][i], len(o.get("tab", []))))
                     hulp = z[1].replace("!", "")
                     goed[voor + "…" + na + (f" ({hulp})" if hulp else "") + "|" + z[2 + i]] = opties[0]
         assert len(set(ids)) == len(ids)
@@ -99,6 +100,12 @@ def grammatica(url, taal):
                 vragen = [u for u in uit if not u.get("nieuw")]
                 assert len(vragen) == 10 and all(u.get("ok") and u["past"] for u in vragen), (taal, [u for u in vragen if not (u.get("ok") and u.get("past"))])
                 assert all(u["vol"] == u["a"] for u in vragen if "…" in u["zin"])
+                for u in vragen:  # na elke grammaticavraag de volledige regel, met de tabel
+                    if "…" in u["zin"]:
+                        assert (u["regel"], u["rijen"]) in regels[u["zin"].split(" (")[0], u["a"]], u
+                    elif u["uithu"] is not None and not u["ty"]:  # na een woordvraag de vertaling van elk antwoord
+                        assert len(u["vert"]) == u["keus"] >= 2 and all(alles[("<" if u["uithu"] else ">") + x] == y for x, y in u["vert"]), u
+                assert {True, False} <= {u["uithu"] for u in vragen}, "woorden niet in twee richtingen"
                 soort = ["…" in u["zin"] for u in vragen]
                 gemengd += soort != sorted(soort) and soort != sorted(soort, reverse=True)
                 hoogte |= {u["h"] for u in vragen}
@@ -130,6 +137,8 @@ def grammatica(url, taal):
 
 
 def main():
+    nummers = re.findall(r"toldi-v(\d+)", (PUB / "sw.js").read_text()) + re.findall(r"\.js\?v=(\d+)", (PUB / "index.html").read_text())
+    assert len(nummers) == 3 and len(set(nummers)) == 1, f"nummer in sw.js en index.html verschilt: {nummers}"
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Stil, directory=str(PUB)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{srv.server_address[1]}/"
@@ -179,6 +188,9 @@ def main():
                     assert len(set(opties)) == len(opties) and a in opties, (kop, opties)
                     g.click(f'[data-o="{a}"]' if goed else f'[data-o="{next(o for o in opties if o != a)}"]')
                 assert g.get_attribute("#fb", "class") == ("ok" if goed else "no")
+                assert all(o.bounding_box()["height"] == 48 for o in g.query_selector_all(".vt")), "antwoorden verspringen"
+                if g.query_selector("#rl p"):  # bij een fout staat het juiste antwoord bij de regel
+                    assert g.locator("#rl .right").count() == (not goed) and (goed or a in g.inner_text("#rl .right"))
                 plaats.add(round(g.evaluate("document.querySelector('#go').getBoundingClientRect().bottom")))
                 g.click("#go")
 
@@ -234,6 +246,12 @@ def main():
             g.evaluate("p=>{const d=JSON.parse(localStorage.toldi1);d.p=p;localStorage.toldi1=JSON.stringify(d)}", {str(k): n for k, n in punten.items()})
             g.reload()
             assert cijfers() == ["0", "88", "3"]
+            # punten van voor de teller tellen mee in de stand van vandaag
+            g.evaluate("k=>{const d=JSON.parse(localStorage.toldi1);d.p[k]=7;d.q=undefined;d.goal=20;localStorage.toldi1=JSON.stringify(d)}", str(vandaag))
+            g.reload()
+            assert "7" in g.inner_text(".day small")
+            g.evaluate("k=>{const d=JSON.parse(localStorage.toldi1);delete d.p[k];localStorage.toldi1=JSON.stringify(d)}", str(vandaag))
+            g.reload()
             g.click("[data-go=board]")
             assert cijfers() == ["0", "88", "3"]
             assert [c.inner_text() for c in g.query_selector_all(".rule .n")] == ["50", "40", "30", "20", "8", "149"]
@@ -257,6 +275,17 @@ def main():
             g.click("#go")
             assert g.get_attribute("#fb", "class") == "ok"
             assert len(plaats) == 1, f"knop verspringt: {plaats}"
+        # eerste keer: de eerste taal van het toestel die Toldi kent, anders Engels; een gekozen taal blijft
+        for talen, taal in [(["en-US", "nl"], "en"), (["it", "de-AT", "nl"], "de"), (["fr-BE", "nl-BE"], "fr"), (["nl-BE", "en"], "nl"), (["hu", "it"], "en")]:
+            c = venster(b, service_workers="block")
+            c.add_init_script(f"Object.defineProperty(navigator,'languages',{{get:()=>{talen}}})")
+            g = c.new_page()
+            g.goto(url)
+            assert g.input_value("#lang") == g.evaluate("document.documentElement.lang") == taal, talen
+            g.select_option("#lang", "fr")
+            g.reload()
+            assert g.input_value("#lang") == "fr"
+            c.close()
         # nieuwe woorden: zeven dagen aangegeven bij hun thema, tot ze geoefend zijn
         for i, taal in enumerate(["nl", "fr", "en", "de"]):
             g = venster(b, viewport={"width": 320, "height": 640}, locale=taal, service_workers="block").new_page()
