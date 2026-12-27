@@ -10,7 +10,7 @@ Proefversie: 661 woorden in 25 thema’s, één grammaticaregel (-ban/-ben), een
 
 ## Online zetten
 
-Elke wijziging op `main` gaat na een geslaagde test vanzelf online via GitHub Pages (`.github/workflows/online.yml`), op https://marcborghers-bit.github.io/toldi/. Daarvoor moet de repository openbaar zijn en moet bij Settings > Pages de bron op "GitHub Actions" staan.
+Elke wijziging op `main` gaat na een geslaagde test vanzelf online via GitHub Pages (`.github/workflows/online.yml`), op https://marcborghers-bit.github.io/Toldi/ (met hoofdletter T). Daarvoor moet de repository openbaar zijn en moet bij Settings > Pages de bron op "GitHub Actions" staan.
 
 Verander het webadres later liever niet: de voortgang op elk toestel hoort bij dat adres.
 
