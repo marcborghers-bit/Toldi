@@ -70,8 +70,10 @@ def main(bestand, datum=None):
     n = sum(map(len, nieuw.values()))
     assert len(RIJ.findall(bron)) == len(oud) + n
     (PUB / "data.js").write_text(bron, encoding="utf-8")
-    sw = (PUB / "sw.js").read_text(encoding="utf-8")
-    (PUB / "sw.js").write_text(re.sub(r"toldi-v(\d+)", lambda m: f"toldi-v{int(m[1]) + 1}", sw, count=1), encoding="utf-8")
+    # het nummer staat in sw.js en achter ?v= in index.html
+    for naam, patroon in [("sw.js", r"(toldi-v)(\d+)"), ("index.html", r"(\.js\?v=)(\d+)")]:
+        tekst = (PUB / naam).read_text(encoding="utf-8")
+        (PUB / naam).write_text(re.sub(patroon, lambda m: f"{m[1]}{int(m[2]) + 1}", tekst), encoding="utf-8")
     print(f"{n} woorden toegevoegd op {datum}, samen {len(oud) + n}")
 
 

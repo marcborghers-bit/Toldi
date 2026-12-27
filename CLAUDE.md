@@ -2,11 +2,11 @@
 
 App om Hongaars te oefenen. Doelgroep: volwassenen, beginners en gevorderden. Brontalen: nl, fr, en, de. Gewone HTML, CSS en JavaScript, zonder bouwstap.
 
-- `public/data.js`: woorden en thema's. `public/index.html`: teksten (`TX`), oefeningen en schermen. `public/sw.js`: werkt zonder internet; verhoog het nummer bij elke versie.
+- `public/data.js`: woorden en thema's. `public/index.html`: teksten (`TX`), oefeningen en schermen. `public/sw.js`: werkt zonder internet; verhoog bij elke versie het nummer, ook achter `?v=` in `index.html`.
 - `public/grammar.js`: grammatica in zestien onderdelen met een eigen titel, uitleg en zinnen. Neem niets over uit een leerboek en verwijs er in de app niet naar. De volledige zin is de sleutel van de voortgang.
 - `dienst/`: de dagtellers op Cloudflare (Worker met D1-databank). Test: `node tests/test_dienst.mjs`.
 - `tests/test_toldi.py`: draai na elke wijziging.
-- `tools/voeg_woorden_toe.py`: voeg woorden hiermee toe. Het controleert op dubbels en lengte, zet de datum erbij en verhoogt het nummer in `sw.js`.
+- `tools/voeg_woorden_toe.py`: voeg woorden hiermee toe. Het controleert op dubbels en lengte, zet de datum erbij en verhoogt het nummer in `sw.js` en `index.html`.
 - `tools/woordenlijst.py`: maakt een Excel-lijst van alle woorden in alle talen, met de datum waarop ze online kwamen.
 
 ## Afspraken
