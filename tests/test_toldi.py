@@ -36,7 +36,7 @@ def grammatica(url, taal):
         g.on("pageerror", lambda e: fouten.append(str(e)))
         g.goto(url)
         ruw = g.evaluate("fetch('grammar.js').then(r=>r.text()).then(x=>new Function(x+';return CHAPTERS')())")
-        assert [c["n"] for c in ruw] == [2, 3, 4, 5, 6, 7, 8]
+        assert [c["n"] for c in ruw] == [1, 2, 3, 4, 5, 6, 7, 8]
         goed, zinnen, ids = {}, {}, []
         for c in ruw:
             for o in c["topics"]:
@@ -89,7 +89,7 @@ def grammatica(url, taal):
             g.click("[data-go=setup]")
             g.check(f"[name=ch][value='{ch}']")
             g.click("[data-go=setch]")
-            assert g.locator('[data-go^="c:"]').count() == ch - 1
+            assert g.locator('[data-go^="c:"]').count() == ch
             g.evaluate("()=>{const d=JSON.parse(localStorage.toldi1);d.g={};localStorage.toldi1=JSON.stringify(d)}")
             g.reload()
             for _ in range(15):
@@ -98,7 +98,7 @@ def grammatica(url, taal):
                 assert len(uit) == 10 and all(u.get("ok") for u in uit), uit
                 g.click("[data-go=home]")
             gezien = set(json.loads(g.evaluate("localStorage.toldi1"))["g"]) & set(zinnen)
-            assert {zinnen[z] for z in gezien} == set(range(2, ch + 1))
+            assert {zinnen[z] for z in gezien} == set(range(1, ch + 1))
         # zonder boek blijft alles zoals het was
         g.click("[data-go=setup]")
         g.check("[name=ch][value='0']")
@@ -163,7 +163,7 @@ def main():
                 g.click("#go")
 
             g.click("[data-go=test]")
-            assert g.locator("[name=ch]").count() == 8 and g.is_checked("[name=ch][value='0']")
+            assert g.locator("[name=ch]").count() == 9 and g.is_checked("[name=ch][value='0']")
             assert g.evaluate("document.documentElement.scrollWidth") <= 375
             g.click("[data-go=setch]")
             while g.query_selector("#quiz"):
