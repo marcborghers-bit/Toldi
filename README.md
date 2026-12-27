@@ -2,7 +2,7 @@
 
 App waarmee volwassenen Hongaarse woorden en grammatica oefenen, vanuit het Nederlands, Frans, Engels of Duits. Voor beginners en gevorderden.
 
-Proefversie: meer dan 650 woorden in 25 thema’s, grammatica per hoofdstuk (hoofdstuk 2 tot 8 van het werkboek MagyarOK A1+, deel 1, met eigen zinnen), een niveautest en herhaling met groeiende tussenpozen. De voortgang blijft op het toestel; er is geen account of server.
+Proefversie: meer dan 650 woorden in 25 thema’s, grammatica per hoofdstuk (hoofdstuk 2 tot 8 van het werkboek MagyarOK A1+, deel 1, met eigen zinnen), een niveautest en herhaling met groeiende tussenpozen. De voortgang blijft op het toestel; er is geen account. Een kleine dienst telt anoniem het aantal toestellen en oefenbeurten per dag.
 
     python3 -m http.server 8000 --directory public   # uitproberen op http://localhost:8000
     pip install playwright && playwright install chromium
@@ -17,6 +17,16 @@ De opmaak van het bestand staat bovenaan in het script. Bij elk thema toont de a
 ## Grammatica per hoofdstuk
 
 Bij de start kiest de gebruiker een hoofdstuk; Toldi vraagt dan alle grammatica tot en met dat hoofdstuk. De onderwerpen en zinnen staan in `public/grammar.js`; de opmaak staat bovenaan in dat bestand. Schrijf eigen zinnen en neem niets over uit het boek: de repository is openbaar.
+
+## Dagtellers
+
+`dienst/worker.js` draait als Cloudflare Worker `toldi`, met een D1-databank `toldi` onder de naam `DB` (tabellen in `dienst/schema.sql`). Hij bewaart per dag alleen drie aantallen: nieuwe toestellen in de browser, nieuwe toestellen met de app en oefenbeurten. Na een half uur pauze begint een nieuwe beurt. Bekijken kan in Cloudflare, bij de databank `toldi`:
+
+    SELECT * FROM overzicht;
+
+Het adres van de dienst staat bij `DIENST` in `public/index.html`. Is het leeg, dan telt de app niets.
+
+    node tests/test_dienst.mjs                        # testen
 
 ## Online zetten
 

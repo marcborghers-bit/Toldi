@@ -273,6 +273,32 @@ def main():
         g.add_init_script("Object.defineProperty(navigator,'standalone',{get:()=>true})")
         g.reload()
         assert g.locator("[data-go=test]").count() == 1 and g.locator(".inst").count() == 0
+        # dagtellers: een toestel telt één keer, een beurt na een half uur pauze opnieuw; een mislukte melding komt terug
+        for app in (False, True):
+            c = b.new_context(locale="nl", service_workers="block")
+            c.add_init_script("self.DIENST='https://dienst.test'" + (";Object.defineProperty(navigator,'standalone',{get:()=>true})" if app else ""))
+            g, gemeld, status = c.new_page(), [], [500]
+            g.on("pageerror", lambda e: fouten.append(str(e)))
+
+            def dienst(r):
+                gemeld.append(r.request.post_data)
+                r.fulfill(status=status[0], headers={"Access-Control-Allow-Origin": "*"})
+            c.route("https://dienst.test/tel", dienst)
+            soort = "app" if app else "web"
+            g.clock.install()
+            for status[0] in (500, 204, 204):
+                g.goto(url)
+                g.wait_for_timeout(300)
+            assert gemeld == [soort, soort]
+            g.evaluate("localStorage.toldi1=JSON.stringify({...JSON.parse(localStorage.toldi1),level:'a'})")
+            g.reload()
+            for wacht in ("00:01", "10:00", "31:00"):
+                g.clock.fast_forward(wacht)
+                g.click("[data-go=all]")
+                g.click("#home")
+            g.wait_for_timeout(300)
+            assert gemeld == [soort, soort, "beurt", "beurt"], gemeld
+            c.close()
         b.close()
     for taak in grammatica_taken:
         fouten += taak.result()
