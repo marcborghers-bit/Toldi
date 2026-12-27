@@ -2,6 +2,17 @@
 import functools, http.server, json, pathlib, threading, unicodedata
 from playwright.sync_api import sync_playwright
 
+# systeem: (user agent, aantal vingers, aantal stappen, een woord uit de uitleg per taal)
+SYSTEMEN = {
+    "iphone": ("Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1", 5, 3, ["Zet op beginscherm", "Sur l’écran d’accueil", "Add to Home Screen", "Zum Home-Bildschirm"]),
+    "ipad": ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15", 5, 3, ["Zet op beginscherm", "Sur l’écran d’accueil", "Add to Home Screen", "Zum Home-Bildschirm"]),
+    "android": ("Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36", 5, 3, ["startscherm", "écran d’accueil", "Home screen", "Startbildschirm"]),
+    "mac": ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15", 0, 3, ["Dock"] * 4),
+    "windows": ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0", 0, 3, ["adresbalk", "barre d’adresse", "address bar", "Adressleiste"]),
+    "firefox-windows": ("Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:146.0) Gecko/20100101 Firefox/146.0", 0, 2, ["143"] * 4),
+    "firefox-linux": ("Mozilla/5.0 (X11; Linux x86_64; rv:146.0) Gecko/20100101 Firefox/146.0", 0, 0, ["Chrome"] * 4),
+}
+
 PUB = pathlib.Path(__file__).parent.parent / "public"
 
 
@@ -114,6 +125,37 @@ def main():
             g.click("#go")
             assert g.get_attribute("#fb", "class") == "ok"
             assert len(plaats) == 1, f"knop verspringt: {plaats}"
+        # installeren als app: uitleg volgens het systeem
+        for ua, vingers, stappen, woord in SYSTEMEN.values():
+            for i, taal in enumerate(["nl", "fr", "en", "de"]):
+                c = b.new_context(viewport={"width": 320, "height": 640}, locale=taal, user_agent=ua, service_workers="block")
+                c.add_init_script(f"Object.defineProperty(navigator,'maxTouchPoints',{{get:()=>{vingers}}});addEventListener('beforeinstallprompt',e=>{{if(e.isTrusted)e.stopImmediatePropagation()}})")
+                g = c.new_page()
+                g.on("pageerror", lambda e: fouten.append(str(e)))
+                g.goto(url)
+                g.click("[data-go=install]")
+                assert g.locator("#dlg li").count() == stappen and woord[i] in g.inner_text("#dlg"), (ua, taal)
+                assert g.evaluate("document.querySelector('#dlg').scrollWidth<=document.querySelector('#dlg').clientWidth")
+                g.click("[data-go=close]")
+                assert not g.is_visible("#dlg")
+                c.close()
+        # de browser biedt installeren zelf aan; in de geïnstalleerde app is de knop weg
+        g = b.new_context(locale="nl").new_page()
+        g.on("pageerror", lambda e: fouten.append(str(e)))
+        g.goto(url)
+        g.click("[data-go=install]")
+        g.evaluate("()=>{const e=new Event('beforeinstallprompt');e.prompt=()=>{window.gevraagd=1};dispatchEvent(e)}")
+        assert g.locator("#dlg li").count() == 0
+        g.click("[data-go=prompt]")
+        assert g.evaluate("window.gevraagd") == 1 and not g.is_visible("#dlg")
+        g.click("[data-go=install]")
+        g.mouse.click(5, 5)
+        assert not g.is_visible("#dlg")
+        g.evaluate("dispatchEvent(new Event('appinstalled'))")
+        assert g.locator(".inst").count() == 0
+        g.add_init_script("Object.defineProperty(navigator,'standalone',{get:()=>true})")
+        g.reload()
+        assert g.locator("[data-go=test]").count() == 1 and g.locator(".inst").count() == 0
         b.close()
     srv.shutdown()
     assert not fouten, fouten
