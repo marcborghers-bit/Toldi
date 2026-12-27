@@ -2,7 +2,7 @@
 
 App waarmee volwassenen Hongaarse woorden en grammatica oefenen, vanuit het Nederlands, Frans, Engels of Duits. Voor beginners en gevorderden.
 
-Proefversie: meer dan 650 woorden in 25 thema’s, grammatica per hoofdstuk (hoofdstuk 1 tot 8 van MagyarOK A1+, deel 1, tekstboek en werkboek, met eigen zinnen), een niveautest en herhaling met groeiende tussenpozen. De voortgang blijft op het toestel; er is geen account. Een kleine dienst telt anoniem het aantal toestellen en oefenbeurten per dag.
+Proefversie: meer dan 650 woorden in 25 thema’s, grammatica in zestien onderdelen, een niveautest en herhaling met groeiende tussenpozen. De voortgang blijft op het toestel; er is geen account. Een kleine dienst telt anoniem het aantal toestellen en oefenbeurten per dag.
 
     python3 -m http.server 8000 --directory public   # uitproberen op http://localhost:8000
     pip install playwright && playwright install chromium
@@ -12,11 +12,11 @@ Proefversie: meer dan 650 woorden in 25 thema’s, grammatica per hoofdstuk (hoo
 
     python3 tools/voeg_woorden_toe.py nieuw.txt       # controleert de woorden en voegt ze toe met de datum van vandaag
 
-De opmaak van het bestand staat bovenaan in het script. Bij elk thema toont de app zeven dagen lang hoeveel nieuwe woorden er nog te oefenen zijn.
+De opmaak van het bestand staat bovenaan in het script. In het overzicht van de woorden toont de app bij elk thema zeven dagen lang hoeveel nieuwe woorden er nog te oefenen zijn.
 
-## Grammatica per hoofdstuk
+## Grammatica
 
-Bij de start kiest de gebruiker een hoofdstuk; Toldi vraagt dan alle grammatica tot en met dat hoofdstuk. De onderwerpen en zinnen staan in `public/grammar.js`; de opmaak staat bovenaan in dat bestand. Schrijf eigen zinnen en neem niets over uit het boek: de repository is openbaar.
+In de instellingen duidt de gebruiker aan tot welk onderdeel die is; Toldi vraagt dan alles tot en met dat onderdeel, door elkaar met de woorden. De onderwerpen en zinnen staan in `public/grammar.js`; de opmaak staat bovenaan in dat bestand. Schrijf eigen zinnen en neem niets over uit een leerboek: de repository is openbaar.
 
 ## Dagtellers
 
