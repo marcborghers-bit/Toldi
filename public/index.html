@@ -101,7 +101,7 @@ how:['Elk antwoord dat in een oefening meteen juist is, levert één punt op.','
 none:['Nog geen punten. Doe een oefening om te beginnen.','Pas encore de points. Faites un exercice pour commencer.','No points yet. Do an exercise to get started.','Noch keine Punkte. Machen Sie eine Übung, um zu beginnen.'],
 set:['Instellingen','Réglages','Settings','Einstellungen'],level:['Niveau','Niveau','Level','Niveau'],beg:['Beginner','Débutant','Beginner','Anfänger'],adv:['Gevorderd','Avancé','Advanced','Fortgeschritten'],
 retest:['Niveautest opnieuw doen','Refaire le test de niveau','Retake the placement test','Einstufungstest wiederholen'],
-priv:['Je voortgang blijft op dit toestel.','Votre progression reste sur cet appareil.','Your progress stays on this device.','Ihr Fortschritt bleibt auf diesem Gerät.'],
+priv:['Je voortgang blijft op dit toestel. Toldi telt alleen hoeveel toestellen en oefenbeurten er per dag zijn, zonder gegevens over jou.','Votre progression reste sur cet appareil. Toldi compte seulement le nombre d’appareils et de séances par jour, sans données sur vous.','Your progress stays on this device. Toldi only counts the number of devices and practice sessions per day, with no data about you.','Ihr Fortschritt bleibt auf diesem Gerät. Toldi zählt nur die Anzahl der Geräte und Übungssitzungen pro Tag, ohne Daten über Sie.'],
 r1:['Het Hongaars plakt ‘in’ achter het woord. Staat er een a, á, o, ó, u of ú in, dan gebruik je meestal -ban. Met alleen e, é, i, í, ö, ő, ü of ű wordt het meestal -ben.','Le hongrois ajoute « dans » à la fin du mot. Si le mot contient a, á, o, ó, u ou ú, on emploie en général -ban. S’il ne contient que e, é, i, í, ö, ő, ü ou ű, c’est en général -ben.','Hungarian attaches ‘in’ to the end of the word. If the word contains a, á, o, ó, u or ú, you usually use -ban. If it has only e, é, i, í, ö, ő, ü or ű, it is usually -ben.','Das Ungarische hängt „in“ an das Wort an. Enthält es a, á, o, ó, u oder ú, steht meist -ban. Hat es nur e, é, i, í, ö, ő, ü oder ű, steht meist -ben.'],
 r2:['Eindigt het woord op a, dan wordt die á. In een samenstelling telt het laatste deel.','Si le mot se termine par a, ce a devient á. Dans un mot composé, c’est la dernière partie qui compte.','If the word ends in a, it becomes á. In a compound, the last part counts.','Endet das Wort auf a, wird daraus á. Bei Zusammensetzungen zählt der letzte Teil.'],
 inst:['Installeren als app','Installer l’application','Install as an app','Als App installieren'],
@@ -139,7 +139,7 @@ const top=id=>TOP.find(x=>x.id===id),upTo=()=>d.ch?TOP.filter(x=>x.ch<=d.ch).fla
 
 /* bewaard: d. Oefening van dit moment: s */
 const KEY='toldi1',WAIT=[0,1,2,4,8,16],day=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
-let d={lang:'',level:'',w:{},g:{},p:{}},s=null,view='home';
+let d={lang:'',level:'',w:{},g:{},p:{},tel:{}},s=null,view='home';
 try{Object.assign(d,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 if(!LANGS.includes(d.lang))d.lang=LANGS.find(l=>(navigator.languages||[navigator.language]).some(x=>x?.toLowerCase().startsWith(l)))||'en';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch{}};
@@ -187,6 +187,12 @@ const install=()=>{guide();$('dlg').showModal()},closeD=()=>$('dlg').close();
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt=e;if($('dlg').open)guide()});
 addEventListener('appinstalled',()=>{prompt=null;closeD();document.querySelector('.inst')?.remove()});
 
+/* anonieme dagtellers (map dienst/): een toestel meldt één keer dat het nieuw is, en één keer per oefenbeurt dat er geoefend wordt; na een half uur pauze begint een nieuwe beurt. Buiten de echte site of zonder internet telt Toldi niets. */
+const DIENST=self.DIENST??(location.hostname==='marcborghers-bit.github.io'?'https://toldi.getallenstraat.workers.dev':'');
+const meld=wat=>fetch(DIENST+'/tel',{method:'POST',body:wat,keepalive:true,credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>r.ok).catch(()=>false);
+async function telToestel(){const w=isApp()?'app':'web';if(!DIENST||d.tel[w])return;if(await meld(w)){d.tel[w]=1;save()}}
+function telBeurt(){if(!DIENST)return;const nu=Date.now(),nieuw=Math.abs(nu-(d.tel.t||0))>18e5;d.tel.t=nu;save();if(nieuw)meld('beurt')}
+
 /* schermen */
 const row=(go,nm,l,g)=>{const k=known(l,g),f=g?0:l.filter(fresh).length;return`<button class="th" data-go="${go}"><span>${nm}${f?` <em>${t('fresh',{n:f})}</em>`:''}</span><small>${t('known',{n:k,m:l.length})}</small><i><b style="width:${k/l.length*100}%"></b></i></button>`};
 const show=v=>{view=v;$('scene').style.display=v==='home'?'':'none';scrollTo(0,0)};
@@ -205,7 +211,7 @@ function setup(){show('setup');$('app').innerHTML=`<h2 id="chq">${t('chQ')}</h2>
 const first=(a,f)=>()=>{if(!d.level&&d.ch===undefined){after=a;setup()}else f()};
 function chapter(n){show('chapter');$('app').innerHTML=`<h2>${t('ch',{n})}</h2><div class="acts"><button class="main" data-go="cq:${n}">${t('go')}</button></div>${TOP.filter(x=>x.ch===n).map(x=>row(x.id==='ban'?'rule':'x:'+x.id,x.name[L()],x.items,1)).join('')}<div class="acts"><button data-go="home">${t('words')} · ${t('gram')}</button></div>`}
 function topic(x){show('topic');$('app').innerHTML=`<h2>${x.name[L()]}</h2><p>${x.rule[L()]}</p>${x.tab?`<div class="tab"><table class="rule">${x.tab.map(r=>`<tr>${r.map((c,i)=>`<td lang="hu"${i?' class="hu"':''}>${c}</td>`).join('')}</tr>`).join('')}</table></div>`:''}<h2>${t('ex')}</h2><table class="rule">${x.items.slice(0,4).map(w=>`<tr><td><span class="hu" lang="hu">${w.a}<em>${w.ans}</em>${w.b}</span><br>${w.tr[L()]}</td></tr>`).join('')}</table><div class="acts"><button class="main" data-go="q:${x.id}">${t('go')}</button><button data-go="c:${x.ch}">${t('ch',{n:x.ch})}</button></div>`}
-function begin(q,test){s={q,i:0,test:!!test,first:{},n:q.filter(x=>x.m!=='new').length,miss:[],done:false};show('quiz');ask()}
+function begin(q,test){telBeurt();s={q,i:0,test:!!test,first:{},n:q.filter(x=>x.m!=='new').length,miss:[],done:false};show('quiz');ask()}
 function ask(){const q=s.q[s.i],w=q.w,ty=['ty','tyf','gapt'].includes(q.m),nw=q.m==='new';s.done=nw;s.sel='';
   const opts=nw||ty?[]:options(q);
   $('app').innerHTML=`<div id="quiz"><div class="top"><button data-go="home" aria-label="${t('stop')}">×</button><i><b style="width:${s.i/s.q.length*100}%"></b></i></div><p id="ask">${t(nw?'new':q.m)}</p>
@@ -232,6 +238,6 @@ document.addEventListener('click',e=>{if(e.target===$('dlg')){const r=e.target.g
 document.addEventListener('mousedown',e=>{if(e.target.closest('[data-c]'))e.preventDefault()});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&view==='quiz'&&!e.target.closest('button,select')){e.preventDefault();step()}else if(/^[1-4]$/.test(e.key)&&view==='quiz'&&!$('in')&&!s.done){const b=document.querySelectorAll('.o')[e.key-1];if(b)judge(b.dataset.o)}});
 document.addEventListener('change',e=>{if(e.target.id==='lang'){d.lang=e.target.value;save();home()}else if(e.target.id==='level'){d.level=e.target.value;save()}});
-home();
+home();telToestel();
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch{}
 }</script></body></html>

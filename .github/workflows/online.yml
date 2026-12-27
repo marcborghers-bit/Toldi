@@ -18,6 +18,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install playwright && playwright install --with-deps chromium
+      - run: node tests/test_dienst.mjs
       - run: python tests/test_toldi.py
 
   online:
