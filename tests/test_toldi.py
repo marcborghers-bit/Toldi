@@ -1,5 +1,5 @@
 """Controleert de leerstof en speelt Toldi in een browser, in de vier talen."""
-import datetime, functools, http.server, json, pathlib, threading, unicodedata
+import concurrent.futures, datetime, functools, http.server, json, multiprocessing, pathlib, re, threading, unicodedata
 from playwright.sync_api import sync_playwright
 
 # systeem: (user agent, aantal vingers, aantal stappen, een woord uit de uitleg per taal)
@@ -21,11 +21,100 @@ class Stil(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+# speelt in de pagina zelf een oefening uit: geeft per vraag de zin, het antwoord en wat niet past
+SPEEL = """goed=>{const uit=[],$=x=>document.querySelector(x);while($('#quiz')){const zin=$('#card .hu').textContent.trim(),ty=!!$('#in'),opties=[...document.querySelectorAll('.o')].map(o=>o.dataset.o),a=goed[zin+'|'+($('#card p')?.textContent||'')];
+if(!a||(!ty&&!opties.includes(a)))return[{fout:'geen antwoord: '+zin}];if(ty){$('#in').value=a;$('#go').click()}else document.querySelector(`.o[data-o="${CSS.escape(a)}"]`).click();
+const k=$('#card'),h=$('#go').getBoundingClientRect().bottom;uit.push({zin,a,ty,ok:$('#fb').className==='ok',vol:$('#card u')?.textContent,past:k.scrollHeight<=k.clientHeight&&k.scrollWidth<=k.clientWidth&&document.documentElement.scrollWidth<=innerWidth,h:Math.round(h)});$('#go').click()}return uit}"""
+
+
+def grammatica(url, taal):
+    """Elke zin uit grammar.js in één taal, en alleen grammatica tot en met het gekozen hoofdstuk. Draait per taal in een eigen proces."""
+    i, fouten = ["nl", "fr", "en", "de"].index(taal), []
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        g = b.new_context(viewport={"width": 375, "height": 700}, locale=taal, service_workers="block").new_page()
+        g.on("pageerror", lambda e: fouten.append(str(e)))
+        g.goto(url)
+        ruw = g.evaluate("fetch('grammar.js').then(r=>r.text()).then(x=>new Function(x+';return CHAPTERS')())")
+        assert [c["n"] for c in ruw] == [2, 3, 4, 5, 6, 7, 8]
+        goed, zinnen, ids = {}, {}, []
+        for c in ruw:
+            for o in c["topics"]:
+                ids.append(o["id"])
+                if o["id"] == "ban":
+                    continue
+                assert len(o["name"]) == len(o["rule"]) == 4 and all(o["name"] + o["rule"])
+                assert len(o["items"]) >= 5 and len({len(r) for r in o.get("tab", [])}) <= 1, o["id"]
+                for z in o["items"]:
+                    assert len(z) == 6 and all(z[2:]), z
+                    voor, keuze, na = re.split(r"[\[\]]", z[0])
+                    opties = keuze.split("|")
+                    assert len({x.lower() for x in opties}) == len(opties) >= 2, z
+                    vol = voor + opties[0] + na
+                    assert vol not in zinnen, "dubbele zin " + vol
+                    zinnen[vol] = c["n"]
+                    hulp = z[1].replace("!", "")
+                    goed[voor + "…" + na + (f" ({hulp})" if hulp else "") + "|" + z[2 + i]] = opties[0]
+        assert len(set(ids)) == len(ids)
+        ban = {f"{w[0]}|{w[1 + i]}": w[5] for t in g.evaluate("THEMES") for w in t["words"] if w[5]}
+        # eerst het hoofdstuk kiezen, dan meteen beginnen
+        g.click("[data-go=zero]")
+        g.check("[name=ch][value='8']")
+        g.click("[data-go=setch]")
+        assert g.query_selector("#quiz")
+        for niveau in "ab":
+            g.evaluate("([l,n])=>localStorage.toldi1=JSON.stringify({lang:l,level:n,ch:8,w:{},g:{},p:{}})", [taal, niveau])
+            g.reload()
+            hoogte, getypt = set(), 0
+            for c in ruw:
+                g.click(f'[data-go="c:{c["n"]}"]')
+                for o in c["topics"]:
+                    if o["id"] == "ban":
+                        continue
+                    g.click(f'[data-go="x:{o["id"]}"]')
+                    assert g.evaluate("document.documentElement.scrollWidth") <= 375, o["id"]
+                    g.click(f'[data-go="q:{o["id"]}"]')
+                    uit = g.evaluate(SPEEL, goed)
+                    assert len(uit) == len(o["items"]) and all(u.get("ok") and u["past"] and u["vol"] == u["a"] for u in uit), (taal, o["id"], [u for u in uit if not (u.get("ok") and u.get("past"))])
+                    hoogte |= {u["h"] for u in uit}
+                    getypt += sum(u["ty"] for u in uit)
+                    g.click("[data-go=home]")
+                    g.click(f'[data-go="c:{c["n"]}"]')
+                g.click("[data-go=home]")
+            assert len(hoogte) == 1, f"knop verspringt: {taal} {hoogte}"
+            assert (getypt > 0) == (niveau == "b")
+            assert set(json.loads(g.evaluate("localStorage.toldi1"))["g"]) == set(zinnen)
+        # niet verder dan het gekozen hoofdstuk
+        for ch in (2, 4):
+            g.click("[data-go=setup]")
+            g.check(f"[name=ch][value='{ch}']")
+            g.click("[data-go=setch]")
+            assert g.locator('[data-go^="c:"]').count() == ch - 1
+            g.evaluate("()=>{const d=JSON.parse(localStorage.toldi1);d.g={};localStorage.toldi1=JSON.stringify(d)}")
+            g.reload()
+            for _ in range(15):
+                g.click("[data-go=upto]")
+                uit = g.evaluate(SPEEL, {**goed, **ban})
+                assert len(uit) == 10 and all(u.get("ok") for u in uit), uit
+                g.click("[data-go=home]")
+            gezien = set(json.loads(g.evaluate("localStorage.toldi1"))["g"]) & set(zinnen)
+            assert {zinnen[z] for z in gezien} == set(range(2, ch + 1))
+        # zonder boek blijft alles zoals het was
+        g.click("[data-go=setup]")
+        g.check("[name=ch][value='0']")
+        g.click("[data-go=setch]")
+        assert g.locator('[data-go^="c:"]').count() == 0 and g.locator("[data-go=rule]").count() == 1
+        b.close()
+    return fouten
+
+
 def main():
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Stil, directory=str(PUB)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{srv.server_address[1]}/"
     fouten = []
+    pool = concurrent.futures.ProcessPoolExecutor(4, multiprocessing.get_context("spawn"))
+    grammatica_taken = [pool.submit(grammatica, url, taal) for taal in ["nl", "fr", "en", "de"]]
     with sync_playwright() as p:
         b = p.chromium.launch()
         for taal in ["nl", "fr", "en", "de"]:
@@ -74,6 +163,9 @@ def main():
                 g.click("#go")
 
             g.click("[data-go=test]")
+            assert g.locator("[name=ch]").count() == 8 and g.is_checked("[name=ch][value='0']")
+            assert g.evaluate("document.documentElement.scrollWidth") <= 375
+            g.click("[data-go=setch]")
             while g.query_selector("#quiz"):
                 antwoord()
             stand = lambda: json.loads(g.evaluate("localStorage.toldi1"))
@@ -182,6 +274,9 @@ def main():
         g.reload()
         assert g.locator("[data-go=test]").count() == 1 and g.locator(".inst").count() == 0
         b.close()
+    for taak in grammatica_taken:
+        fouten += taak.result()
+    pool.shutdown()
     srv.shutdown()
     assert not fouten, fouten
     print("Alles in orde")

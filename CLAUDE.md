@@ -3,6 +3,7 @@
 App om Hongaars te oefenen. Doelgroep: volwassenen, beginners en gevorderden. Brontalen: nl, fr, en, de. Gewone HTML, CSS en JavaScript, zonder bouwstap.
 
 - `public/data.js`: woorden en thema's. `public/index.html`: teksten (`TX`), oefeningen en schermen. `public/sw.js`: werkt zonder internet; verhoog het nummer bij elke versie.
+- `public/grammar.js`: grammatica per hoofdstuk van MagyarOK A1+ (deel 1), met eigen uitleg en zinnen. Neem niets over uit het boek. De volledige zin is de sleutel van de voortgang.
 - `tests/test_toldi.py`: draai na elke wijziging.
 - `tools/voeg_woorden_toe.py`: voeg woorden hiermee toe. Het controleert op dubbels en lengte, zet de datum erbij en verhoogt het nummer in `sw.js`.
 - `tools/woordenlijst.py`: maakt een Excel-lijst van alle woorden in alle talen, met de datum waarop ze online kwamen.
