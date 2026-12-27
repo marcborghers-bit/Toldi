@@ -25,9 +25,9 @@ def main():
             assert g.input_value("#lang") == taal
             themes = g.evaluate("THEMES")
             woorden = [w for t in themes for w in t["words"]]
-            assert len(woorden) == 50 and len({w[0] for w in woorden}) == 50
+            assert len(woorden) == 661 and len({w[0] for w in woorden}) == 661
             i = ["nl", "fr", "en", "de"].index(taal) + 1
-            assert len({w[i] for w in woorden}) == 50, "dubbele vertaling " + taal
+            assert len({w[i] for w in woorden}) == 661, "dubbele vertaling " + taal
             vorm = {w[0]: w[5] for w in woorden if w[5]}
             for hu, f in vorm.items():
                 assert f[:-3] in (hu, hu[:-1] + "á") and f.endswith(("ban", "ben")), f
