@@ -66,7 +66,10 @@ def main():
                 antwoord()
             stand = lambda: json.loads(g.evaluate("localStorage.toldi1"))
             assert stand()["level"] == "b" and g.inner_text(".big") == "12"
+            assert list(stand()["p"].values()) == [12]
             g.click("#home")
+            cijfers = lambda: [b.inner_text() for b in g.query_selector_all(".sb b")]
+            assert cijfers() == ["12", "12", "1"]
             g.select_option("#level", "a")
             for go in ["t:groet", "t:eigenschap", "t:plaats"]:
                 g.click(f'[data-go="{go}"]')
@@ -85,10 +88,25 @@ def main():
             g.click("[data-go=gram]")
             while g.query_selector("#quiz"):
                 antwoord()
+            # scorebord: dagen op rij, laatste 7 dagen en beste dagen
+            g.click("#home")
+            vandaag = int(max(stand()["p"], key=int))
+            punten = {vandaag - k: n for k, n in {1: 30, 2: 0, 3: 8, 5: 50, 7: 40, 9: 1, 400: 20}.items()}
+            g.evaluate("p=>{const d=JSON.parse(localStorage.toldi1);d.p=p;localStorage.toldi1=JSON.stringify(d)}", {str(k): n for k, n in punten.items()})
+            g.reload()
+            assert cijfers() == ["0", "88", "3"]
+            g.click("[data-go=board]")
+            assert cijfers() == ["0", "88", "3"]
+            assert [c.inner_text() for c in g.query_selector_all(".rule .n")] == ["50", "40", "30", "20", "8", "149"]
+            assert g.evaluate("document.documentElement.scrollWidth") <= 375
             # zonder accenten: bijna juist
             g.click("#home")
             g.evaluate("d=>localStorage.toldi1=JSON.stringify({lang:d,level:'b',w:Object.fromEntries(THEMES[1].words.map(w=>[w[0],[2,0]])),g:{}})", taal)
             g.reload()
+            assert cijfers() == ["0", "0", "0"]  # voortgang van voor het scorebord
+            g.click("[data-go=board]")
+            assert not g.query_selector(".rule")
+            g.click("[data-go=home]")
             g.click('[data-go="t:plaats"]')
             a = terug[g.inner_text("#card .hu")]
             plat = "".join(c for c in unicodedata.normalize("NFD", a) if not unicodedata.combining(c))

@@ -45,6 +45,9 @@ main h2{font-size:28px;margin:28px 0 8px}
 #dock{margin-top:auto;display:grid;gap:8px}#dock .main{min-height:54px;font-size:20px}
 .rule{border-collapse:collapse;width:100%;margin:8px 0 14px}.rule td,.rule th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}.rule .hu{font-size:22px}.rule em{font-style:normal;color:var(--redt)}
 .big{font:800 58px/1 Alegreya,Georgia,serif;color:var(--redt);margin:20px 0 4px}
+.sb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;padding:12px 6px;margin:0;border:0;border-radius:16px;background:var(--soft);text-align:center}
+.sb span{font-weight:400;font-size:16px;color:var(--mute)}.sb b{display:block;font:800 34px/1.1 Alegreya,Georgia,serif;color:var(--redt)}
+.rule .n{text-align:right;font-weight:700}
 .set{display:grid;gap:12px;margin-top:12px}.set label{display:grid;gap:4px;font-weight:700}
 </style>
 <header><h1><button id="home">Toldi</button></h1><select id="lang" aria-label="Taal / Langue / Language / Sprache"><option value="nl">Nederlands</option><option value="fr">Français</option><option value="en">English</option><option value="de">Deutsch</option></select></header>
@@ -84,6 +87,10 @@ done:['Oefening klaar','Exercice terminé','Practice complete','Übung beendet']
 again:['Kijk hier nog eens naar','À revoir','Worth another look','Noch einmal ansehen'],
 lvA:['Je start bij de basis: eerst kennismaken met een woord, dan oefenen.','Vous commencez par les bases : découvrir chaque mot, puis s’exercer.','You’ll start with the basics: meet each word first, then practise.','Sie beginnen mit den Grundlagen: erst das Wort kennenlernen, dann üben.'],
 lvB:['Je kent al wat Hongaars. Je krijgt meteen vragen en schrijft vaker zelf.','Vous connaissez déjà un peu le hongrois. Vous passerez directement aux questions et écrirez davantage.','You already know some Hungarian. You’ll go straight to questions and write more yourself.','Sie können schon etwas Ungarisch. Sie bekommen gleich Fragen und schreiben öfter selbst.'],
+board:['Scorebord','Tableau des scores','Scoreboard','Punktestand'],today:['Vandaag','Aujourd’hui','Today','Heute'],week:['7 dagen','7 jours','7 days','7 Tage'],row:['Dagen op rij','Jours d’affilée','Days in a row','Tage in Folge'],
+best:['Je beste dagen','Vos meilleurs jours','Your best days','Ihre besten Tage'],total:['Totaal','Total','Total','Gesamt'],ptoday:['Punten vandaag: {n}','Points aujourd’hui : {n}','Points today: {n}','Punkte heute: {n}'],
+how:['Elk antwoord dat in een oefening meteen juist is, levert één punt op.','Chaque réponse juste du premier coup dans un exercice rapporte un point.','Every answer you get right first time in an exercise earns one point.','Jede Antwort, die in einer Übung auf Anhieb richtig ist, bringt einen Punkt.'],
+none:['Nog geen punten. Doe een oefening om te beginnen.','Pas encore de points. Faites un exercice pour commencer.','No points yet. Do an exercise to get started.','Noch keine Punkte. Machen Sie eine Übung, um zu beginnen.'],
 set:['Instellingen','Réglages','Settings','Einstellungen'],level:['Niveau','Niveau','Level','Niveau'],beg:['Beginner','Débutant','Beginner','Anfänger'],adv:['Gevorderd','Avancé','Advanced','Fortgeschritten'],
 retest:['Niveautest opnieuw doen','Refaire le test de niveau','Retake the placement test','Einstufungstest wiederholen'],
 priv:['Je voortgang blijft op dit toestel.','Votre progression reste sur cet appareil.','Your progress stays on this device.','Ihr Fortschritt bleibt auf diesem Gerät.'],
@@ -94,13 +101,18 @@ const W=THEMES.flatMap(t=>t.words.map(w=>({hu:w[0],tr:w.slice(1,5),f:w[5],th:t.i
 
 /* bewaard: d. Oefening van dit moment: s */
 const KEY='toldi1',WAIT=[0,1,2,4,8,16],day=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
-let d={lang:'',level:'',w:{},g:{}},s=null,view='home';
+let d={lang:'',level:'',w:{},g:{},p:{}},s=null,view='home';
 try{Object.assign(d,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 if(!LANGS.includes(d.lang))d.lang=LANGS.find(l=>(navigator.languages||[navigator.language]).some(x=>x?.toLowerCase().startsWith(l)))||'en';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch{}};
 const L=()=>LANGS.indexOf(d.lang),t=(k,o={})=>TX[k][L()].replace(/\{(\w)\}/g,(_,x)=>o[x]),tr=w=>w.tr[L()];
 const box=(q,g)=>(g?d.g:d.w)[q.hu]?.[0]||0,isDue=(w,g)=>{const x=(g?d.g:d.w)[w.hu];return x&&x[1]<=day()},known=(l,g)=>l.filter(w=>box(w,g)>=3).length;
 function mark(w,g,ok){const o=g?d.g:d.w,x=o[w.hu];if(!ok)o[w.hu]=[1,day()];else if(!x||x[1]<=day()){const b=Math.min(5,(x?.[0]||0)+1);o[w.hu]=[b,day()+WAIT[b]]}save()}
+
+/* scorebord: d.p telt per dag de antwoorden die meteen juist zijn; een dag met 0 telt mee voor 'dagen op rij' */
+const point=ok=>{d.p[day()]=(d.p[day()]||0)+(ok?1:0);save()},sum=n=>Object.entries(d.p).reduce((a,[k,v])=>+k>day()-n?a+v:a,0);
+const streak=()=>{let k=day(),n=0;if(!(k in d.p))k--;while(k-n in d.p)n++;return n};
+const figs=()=>[['today',sum(1)],['week',sum(7)],['row',streak()]].map(([k,n])=>`<span><b>${n}</b>${t(k)}</span>`).join('');
 
 /* uitspraak: alleen als het toestel een Hongaarse stem heeft */
 let voice=null;const findVoice=()=>{try{voice=speechSynthesis.getVoices().find(v=>/^hu/i.test(v.lang))||null}catch{}};findVoice();try{speechSynthesis.addEventListener('voiceschanged',()=>{const had=voice;findVoice();if(!had&&voice)document.querySelectorAll('[data-say]').forEach(b=>b.hidden=false)})}catch{}
@@ -125,8 +137,10 @@ const show=v=>{view=v;$('scene').style.display=v==='home'?'':'none';scrollTo(0,0
 function home(){s=null;show('home');document.documentElement.lang=d.lang;document.title='Toldi '+t('title');$('lang').value=d.lang;
   if(!d.level){$('app').innerHTML=`<p class="lead">${t('lead')}</p><div class="acts"><button class="main" data-go="test">${t('test')}</button><button data-go="zero">${t('skip')}</button></div><p>${t('priv')}</p>`;return}
   const n=W.filter(w=>isDue(w)).length+G.filter(w=>isDue(w,1)).length,row=(go,nm,l,g)=>{const k=known(l,g);return`<button class="th" data-go="${go}"><span>${nm}</span><small>${t('known',{n:k,m:l.length})}</small><i><b style="width:${k/l.length*100}%"></b></i></button>`};
-  $('app').innerHTML=`<div class="acts" style="margin-top:18px"><button class="main" data-go="all">${t('go')}${n?' · '+t('due',{n}):''}</button></div><h2>${t('words')}</h2>${THEMES.map(x=>row('t:'+x.id,x.name[L()],W.filter(w=>w.th===x.id))).join('')}<h2>${t('gram')}</h2>${row('rule',t('rule'),G,1)}
+  $('app').innerHTML=`<div class="acts" style="margin-top:18px"><button class="main" data-go="all">${t('go')}${n?' · '+t('due',{n}):''}</button></div><h2>${t('board')}</h2><button class="sb" data-go="board">${figs()}</button><h2>${t('words')}</h2>${THEMES.map(x=>row('t:'+x.id,x.name[L()],W.filter(w=>w.th===x.id))).join('')}<h2>${t('gram')}</h2>${row('rule',t('rule'),G,1)}
   <h2>${t('set')}</h2><div class="set"><label>${t('level')}<select id="level"><option value="a">${t('beg')}</option><option value="b">${t('adv')}</option></select></label><button data-go="test">${t('retest')}</button></div><p>${t('priv')}</p>`;$('level').value=d.level}
+function board(){show('board');const l=Object.entries(d.p).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||b[0]-a[0]).slice(0,5),date=k=>+k===day()?t('today'):new Date(k*864e5).toLocaleDateString(d.lang==='en'?'en-GB':d.lang,{timeZone:'UTC',weekday:'short',day:'numeric',month:'long',year:'numeric'});
+  $('app').innerHTML=`<h2>${t('board')}</h2><div class="sb">${figs()}</div><p>${t('how')}</p>${l.length?`<h2>${t('best')}</h2><table class="rule">${l.map(([k,n],i)=>`<tr><td>${i+1}</td><td>${date(k)}</td><td class="n">${n}</td></tr>`).join('')}<tr><td></td><td>${t('total')}</td><td class="n">${sum(1/0)}</td></tr></table>`:`<p>${t('none')}</p>`}<div class="acts"><button class="main" data-go="all">${t('go')}</button><button data-go="home">${t('words')} · ${t('gram')}</button></div>`}
 function rule(){show('rule');const ex=h=>{const w=by(h);return`<tr><td><span class="hu">${w.hu}</span><br>${tr(w)}</td><td class="hu">${stem(w).replace(/á$/,m=>w.hu.endsWith('a')?'<em>á</em>':m)}<em>${ban(w)}</em></td></tr>`};
   $('app').innerHTML=`<h2>${t('rule')}</h2><p>${t('r1')}</p><table class="rule">${['ház','autó','kert','erdő'].map(ex).join('')}</table><p>${t('r2')}</p><table class="rule">${['szoba','fürdőszoba'].map(ex).join('')}</table><div class="acts"><button class="main" data-go="gram">${t('go')}</button></div>`}
 function begin(q,test){s={q,i:0,test:!!test,first:{},n:q.filter(x=>x.m!=='new').length,miss:[],done:false};show('quiz');ask()}
@@ -139,15 +153,15 @@ function ask(){const q=s.q[s.i],w=q.w,ty=q.m==='ty'||q.m==='tyf',nw=q.m==='new';
   if(ty&&matchMedia('(pointer:fine)').matches)$('in').focus()}
 const norm=x=>x.normalize('NFC').toLowerCase().replace(/[.!?]/g,'').replace(/\s+/g,' ').trim(),bare=x=>norm(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function judge(x){if(s.done)return;const q=s.q[s.i],a=answer(q),exact=norm(x)===norm(a),near=!exact&&!!$('in')&&bare(x)===bare(a),ok=exact||near,id=(q.g?'g:':'w:')+q.w.hu;s.done=true;
-  if(!(id in s.first)){s.first[id]=exact;if(!s.test)mark(q.w,q.g,exact);else if(exact&&q.m!=='sfx')mark(q.w,q.g,true)}
+  if(!(id in s.first)){s.first[id]=exact;point(exact);if(!s.test)mark(q.w,q.g,exact);else if(exact&&q.m!=='sfx')mark(q.w,q.g,true)}
   if(!exact&&!s.miss.includes(q))s.miss.push(q);
   if(!ok&&!s.test&&!q.re)s.q.push({...q,re:1});
   document.querySelectorAll('.o').forEach(b=>{b.disabled=true;if(b.dataset.o===a)b.classList.add('good');else if(b.dataset.o===x)b.classList.add('bad')});if($('in'))$('in').readOnly=true;
   $('fb').className=ok?'ok':'no';$('fb').innerHTML=`<b>${t(exact?'good':near?'acc':'bad')}${exact?'':': '+esc(a)}</b><p>${q.g?why(q.w):`${q.w.hu} = ${esc(tr(q.w))}`}</p>`;$('go').textContent=t('next')}
 function step(){if(!s.done)return judge($('in')?$('in').value:'');s.i++;s.i<s.q.length?ask():finish()}
 function finish(){const v=Object.values(s.first),r=v.filter(Boolean).length,test=s.test,miss=s.miss.filter((q,i,a)=>a.findIndex(x=>x.w===q.w&&x.g===q.g)===i);if(test){d.level=r>=9?'b':'a';save()}
-  show('end');$('app').innerHTML=`<p class="big">${r}</p><p class="lead" style="margin-top:0">${t('score',{m:v.length})}</p>${test?`<h2>${t('level')}: ${t(d.level==='b'?'adv':'beg')}</h2><p>${t(d.level==='b'?'lvB':'lvA')}</p>`:''}${miss.length?`<h2>${t('again')}</h2><table class="rule">${miss.map(q=>`<tr><td class="hu">${q.g?q.w.f:q.w.hu}</td><td>${q.g?`${q.w.hu} + -${ban(q.w)}`:esc(tr(q.w))}</td></tr>`).join('')}</table>`:''}<div class="acts"><button class="main" data-go="${test?'all':'home'}">${t(test?'go':'next')}</button>${test?`<button data-go="home">${t('words')} · ${t('gram')}</button>`:''}</div>`;s=null}
-const GO={home,rule,test:()=>begin(testQ(),true),zero:()=>{d.level='a';save();begin(wordQ(W.filter(w=>w.th==='groet')))},gram:()=>begin(gramQ()),all:()=>{const g=G.filter(w=>isDue(w,1)).slice(0,3).map(w=>({w,g:1,m:d.level==='b'?'tyf':'form'}));
+  show('end');$('app').innerHTML=`<p class="big">${r}</p><p class="lead" style="margin-top:0">${t('score',{m:v.length})}</p><p>${t('ptoday',{n:sum(1)})}</p>${test?`<h2>${t('level')}: ${t(d.level==='b'?'adv':'beg')}</h2><p>${t(d.level==='b'?'lvB':'lvA')}</p>`:''}${miss.length?`<h2>${t('again')}</h2><table class="rule">${miss.map(q=>`<tr><td class="hu">${q.g?q.w.f:q.w.hu}</td><td>${q.g?`${q.w.hu} + -${ban(q.w)}`:esc(tr(q.w))}</td></tr>`).join('')}</table>`:''}<div class="acts"><button class="main" data-go="${test?'all':'home'}">${t(test?'go':'next')}</button>${test?`<button data-go="home">${t('words')} · ${t('gram')}</button>`:''}</div>`;s=null}
+const GO={home,rule,board,test:()=>begin(testQ(),true),zero:()=>{d.level='a';save();begin(wordQ(W.filter(w=>w.th==='groet')))},gram:()=>begin(gramQ()),all:()=>{const g=G.filter(w=>isDue(w,1)).slice(0,3).map(w=>({w,g:1,m:d.level==='b'?'tyf':'form'}));
   const due=W.filter(w=>isDue(w)),th=THEMES.map(x=>W.filter(w=>w.th===x.id&&!d.w[w.hu])).find(l=>l.length)||[];begin([...wordQ(due.length>=8?due:[...due,...th.slice(0,8-due.length),...(due.length+th.length?[]:W)]),...g])}};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset;
   if(b.id==='home')home();else if(b.id==='go')step();else if(x.say)say(x.say);else if(x.o)judge(x.o);
