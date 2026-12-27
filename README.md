@@ -8,4 +8,10 @@ Proefversie: 661 woorden in 25 thema’s, één grammaticaregel (-ban/-ben), een
     pip install playwright && playwright install chromium
     python3 tests/test_toldi.py                       # testen
 
+## Online zetten
+
+Elke wijziging op `main` gaat na een geslaagde test vanzelf online via GitHub Pages (`.github/workflows/online.yml`), op https://marcborghers-bit.github.io/toldi/. Daarvoor moet de repository openbaar zijn en moet bij Settings > Pages de bron op "GitHub Actions" staan.
+
+Verander het webadres later liever niet: de voortgang op elk toestel hoort bij dat adres.
+
 Het lettertype Alegreya valt onder de licentie in `public/LICENSE-alegreya.txt`.
