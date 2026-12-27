@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Toldi Hongaars oefenen</title>
+<meta name="description" content="Hongaarse woorden en grammatica oefenen vanuit het Nederlands, Frans, Engels of Duits. Zonder account.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#1f5a73">
+<style>
+@font-face{font-family:Alegreya;font-weight:800;font-display:block;src:url(alegreya-latin-ext-800-normal.woff2);unicode-range:U+0100-02FF}
+@font-face{font-family:Alegreya;font-weight:800;font-display:block;src:url(alegreya-latin-800-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:"Alegreya Sans";font-weight:400;font-display:block;src:url(alegreya-sans-latin-ext-400-normal.woff2);unicode-range:U+0100-02FF}
+@font-face{font-family:"Alegreya Sans";font-weight:400;font-display:block;src:url(alegreya-sans-latin-400-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:"Alegreya Sans";font-weight:700;font-display:block;src:url(alegreya-sans-latin-ext-700-normal.woff2);unicode-range:U+0100-02FF}
+@font-face{font-family:"Alegreya Sans";font-weight:700;font-display:block;src:url(alegreya-sans-latin-700-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14262e);--ink:light-dark(#1b2a30,#eef4f5);--mute:light-dark(#50636b,#a9bcc3);--soft:light-dark(#e8f0f2,#20404d);--line:light-dark(#8aa2ab,#6b8c98);--red:#b8321f;--redt:light-dark(#b8321f,#ff9a83);--ok:light-dark(#1c6b47,#86dcb0);--sky:#1f5a73}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%;touch-action:manipulation}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 "Alegreya Sans",Calibri,sans-serif;overflow-x:clip}
+h1,h2,.hu{font-family:Alegreya,Georgia,serif;font-weight:800;line-height:1.08;margin:0}
+button,input,select{font:700 18px/1.2 "Alegreya Sans",Calibri,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;min-height:48px;padding:6px 14px}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.main{background:var(--red);border-color:var(--red);color:#fff}
+:focus-visible{outline:3px solid #e39a2d;outline-offset:2px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<style>
+header{background:var(--sky);color:#fff;height:56px;padding:0 16px;display:flex;align-items:center;gap:12px}
+header h1{font-size:30px;flex:1}header h1 button{all:unset;cursor:pointer}header h1 button:focus-visible{outline:3px solid #f0b64e}
+header select{background:var(--sky);color:#fff;border-color:#9cc3d1;min-height:44px}header select option{color:#1b2a30;background:#fff}
+main{max-width:760px;margin:auto;padding:0 16px 32px}
+#scene{display:block;width:100%;height:clamp(150px,27vh,250px);background:var(--sky)}
+.lead{font-size:20px;margin:18px 0 12px}
+.acts{display:grid;gap:10px;margin:14px 0}.acts button{min-height:54px;font-size:20px}
+.th{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:13px 2px;font-size:19px}
+.th small{font-weight:400;font-size:16px;color:var(--mute)}.th i{grid-column:1/-1;height:7px;border-radius:4px;background:var(--soft);overflow:hidden}.th i b{display:block;height:100%;background:var(--redt)}
+main h2{font-size:28px;margin:28px 0 8px}
+#quiz{min-height:calc(100svh - 56px);display:flex;flex-direction:column;padding-block:12px 14px}
+.top{display:flex;align-items:center;gap:12px}.top button{width:48px;padding:0;font-size:24px}.top i{flex:1;height:9px;border-radius:5px;background:var(--soft);overflow:hidden}.top b{display:block;height:100%;background:var(--redt);transition:width .3s}
+#ask{margin:14px 0 6px;color:var(--mute);min-height:26px}
+#card{background:var(--soft);border-radius:16px;padding:12px;height:120px;display:grid;place-content:center;justify-items:center;text-align:center;gap:6px}
+#card .hu{font-size:clamp(32px,9vw,46px);overflow-wrap:anywhere}#card p{margin:0;font-size:20px}#card button{min-height:44px;font-size:16px}
+#opts{margin-top:12px;display:grid;gap:6px;min-height:210px;align-content:start}#opts .o{min-height:48px;font-size:20px}
+.o.good{border-color:var(--ok);color:var(--ok);background:var(--soft)}.o.bad{border-color:var(--redt);color:var(--redt);text-decoration:line-through}
+#in{width:100%;font-size:24px;min-height:56px;text-align:center}.keys{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}.keys button{padding:0;font-size:21px}
+#fb{min-height:100px;margin:8px 0;font-size:17px}#fb b{display:block;font-size:20px}#fb.ok b{color:var(--ok)}#fb.no b{color:var(--redt)}#fb p{margin:0}
+#dock{margin-top:auto;display:grid;gap:8px}#dock .main{min-height:54px;font-size:20px}
+.rule{border-collapse:collapse;width:100%;margin:8px 0 14px}.rule td,.rule th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}.rule .hu{font-size:22px}.rule em{font-style:normal;color:var(--redt)}
+.big{font:800 58px/1 Alegreya,Georgia,serif;color:var(--redt);margin:20px 0 4px}
+.set{display:grid;gap:12px;margin-top:12px}.set label{display:grid;gap:4px;font-weight:700}
+</style>
+<header><h1><button id="home">Toldi</button></h1><select id="lang" aria-label="Taal / Langue / Language / Sprache"><option value="nl">Nederlands</option><option value="fr">Français</option><option value="en">English</option><option value="de">Deutsch</option></select></header>
+<svg id="scene" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f5a73"/><stop offset=".62" stop-color="#e58f57"/><stop offset=".75" stop-color="#f4c36a"/></linearGradient></defs><path fill="url(#sk)" d="M-600-400H1600V300H-600Z"/><circle cx="610" cy="196" r="44" fill="#fde7a8"/><path d="M-600 206Q-100 196 300 205T1600 203V300H-600Z" fill="#8f6a35"/><path d="M-600 226Q0 210 520 226T1600 222V300H-600Z" fill="#c98f36"/><path d="M-600 262Q100 240 620 258T1600 252V300H-600Z" fill="#7d4a24"/>
+<g fill="none" stroke="#2c1d18" stroke-linecap="round"><path d="M352 256V128M352 140L340 120M352 140L364 120" stroke-width="9"/><path d="M226 186L506 50" stroke-width="7"/><path d="M506 50V214" stroke-width="2.5"/></g><path d="M212 178l24 6-6 26-24-6Z" fill="#2c1d18"/><path d="M470 232h72v30h-72Z" fill="#4b2c20"/><path d="M464 226h84v9h-84Z" fill="#2c1d18"/><path d="M497 206h18l-3 18h-12Z" fill="#2c1d18"/>
+<g fill="none" stroke="#2c1d18" stroke-width="3" stroke-linecap="round"><path d="M716 96q10-9 19 0q9-9 19 0M770 122q8-7 15 0q7-7 15 0M690 134q7-6 13 0q6-6 13 0"/></g></svg>
+<main id="app"></main>
+<script src="data.js"></script>
+<script>{
+const $=i=>document.getElementById(i),esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),rnd=n=>Math.random()*n|0;
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+/* teksten: nl, fr, en, de */
+const TX={
+lead:['Oefen Hongaarse woorden en grammatica, een paar minuten per dag.','Entraînez-vous au vocabulaire et à la grammaire du hongrois, quelques minutes par jour.','Practise Hungarian vocabulary and grammar, a few minutes a day.','Üben Sie ungarische Wörter und Grammatik, ein paar Minuten am Tag.'],
+test:['Niveautest (2 minuten)','Test de niveau (2 minutes)','Placement test (2 minutes)','Einstufungstest (2 Minuten)'],
+skip:['Ik begin van nul','Je pars de zéro','I’m starting from scratch','Ich fange bei null an'],
+go:['Oefenen','S’entraîner','Practise','Üben'],
+due:['{n} te herhalen vandaag','{n} à réviser aujourd’hui','{n} to review today','{n} heute zu wiederholen'],
+words:['Woorden','Vocabulaire','Vocabulary','Wörter'],gram:['Grammatica','Grammaire','Grammar','Grammatik'],
+known:['{n} van {m} gekend','{n} sur {m} acquis','{n} of {m} known','{n} von {m} gekonnt'],
+rule:['In iets: -ban of -ben','Dans quelque chose : -ban ou -ben','In something: -ban or -ben','In etwas: -ban oder -ben'],
+new:['Nieuw woord','Nouveau mot','New word','Neues Wort'],
+hu:['Wat betekent dit?','Que signifie ce mot ?','What does this mean?','Was bedeutet das?'],
+me:['Hoe zeg je dit in het Hongaars?','Comment dit-on en hongrois ?','How do you say this in Hungarian?','Wie sagt man das auf Ungarisch?'],
+ty:['Schrijf dit in het Hongaars.','Écrivez ce mot en hongrois.','Write this in Hungarian.','Schreiben Sie das auf Ungarisch.'],
+sfx:['Welke uitgang past hierbij?','Quelle terminaison convient ?','Which ending fits?','Welche Endung passt?'],
+form:['Kies de juiste vorm voor ‘in …’.','Choisissez la forme correcte pour « dans … ».','Choose the correct form for ‘in …’.','Wählen Sie die richtige Form für „in …“.'],
+tyf:['Schrijf de vorm voor ‘in …’.','Écrivez la forme pour « dans … ».','Write the form for ‘in …’.','Schreiben Sie die Form für „in …“.'],
+check:['Controleren','Vérifier','Check','Prüfen'],next:['Verder','Continuer','Continue','Weiter'],idk:['Weet ik niet','Je ne sais pas','I don’t know','Weiß ich nicht'],
+good:['Juist','Correct','Correct','Richtig'],bad:['Niet juist','Incorrect','Not correct','Nicht richtig'],acc:['Bijna: let op de accenten','Presque : attention aux accents','Almost: mind the accents','Fast: Achten Sie auf die Akzente'],
+back:['Klinkers a, á, o, ó, u, ú: dus -ban.','Voyelles a, á, o, ó, u, ú : donc -ban.','Vowels a, á, o, ó, u, ú: so -ban.','Vokale a, á, o, ó, u, ú: also -ban.'],
+front:['Klinkers e, é, i, í, ö, ő, ü, ű: dus -ben.','Voyelles e, é, i, í, ö, ő, ü, ű : donc -ben.','Vowels e, é, i, í, ö, ő, ü, ű: so -ben.','Vokale e, é, i, í, ö, ő, ü, ű: also -ben.'],
+comp:['In een samenstelling telt het laatste deel: szoba.','Dans un mot composé, c’est la dernière partie qui compte : szoba.','In a compound, the last part counts: szoba.','Bei Zusammensetzungen zählt der letzte Teil: szoba.'],
+aa:['De a op het einde wordt á.','Le a final devient á.','The final a becomes á.','Das a am Ende wird zu á.'],
+say:['Uitspraak','Prononciation','Pronunciation','Aussprache'],stop:['Stoppen','Arrêter','Stop','Beenden'],
+done:['Oefening klaar','Exercice terminé','Practice complete','Übung beendet'],score:['meteen juist van {m}','justes du premier coup sur {m}','right first time out of {m}','von {m} auf Anhieb richtig'],
+again:['Kijk hier nog eens naar','À revoir','Worth another look','Noch einmal ansehen'],
+lvA:['Je start bij de basis: eerst kennismaken met een woord, dan oefenen.','Vous commencez par les bases : découvrir chaque mot, puis s’exercer.','You’ll start with the basics: meet each word first, then practise.','Sie beginnen mit den Grundlagen: erst das Wort kennenlernen, dann üben.'],
+lvB:['Je kent al wat Hongaars. Je krijgt meteen vragen en schrijft vaker zelf.','Vous connaissez déjà un peu le hongrois. Vous passerez directement aux questions et écrirez davantage.','You already know some Hungarian. You’ll go straight to questions and write more yourself.','Sie können schon etwas Ungarisch. Sie bekommen gleich Fragen und schreiben öfter selbst.'],
+set:['Instellingen','Réglages','Settings','Einstellungen'],level:['Niveau','Niveau','Level','Niveau'],beg:['Beginner','Débutant','Beginner','Anfänger'],adv:['Gevorderd','Avancé','Advanced','Fortgeschritten'],
+retest:['Niveautest opnieuw doen','Refaire le test de niveau','Retake the placement test','Einstufungstest wiederholen'],
+priv:['Je voortgang blijft op dit toestel.','Votre progression reste sur cet appareil.','Your progress stays on this device.','Ihr Fortschritt bleibt auf diesem Gerät.'],
+r1:['Het Hongaars plakt ‘in’ achter het woord. Staat er een a, á, o, ó, u of ú in, dan gebruik je meestal -ban. Met alleen e, é, i, í, ö, ő, ü of ű wordt het meestal -ben.','Le hongrois ajoute « dans » à la fin du mot. Si le mot contient a, á, o, ó, u ou ú, on emploie en général -ban. S’il ne contient que e, é, i, í, ö, ő, ü ou ű, c’est en général -ben.','Hungarian attaches ‘in’ to the end of the word. If the word contains a, á, o, ó, u or ú, you usually use -ban. If it has only e, é, i, í, ö, ő, ü or ű, it is usually -ben.','Das Ungarische hängt „in“ an das Wort an. Enthält es a, á, o, ó, u oder ú, steht meist -ban. Hat es nur e, é, i, í, ö, ő, ü oder ű, steht meist -ben.'],
+r2:['Eindigt het woord op a, dan wordt die á. In een samenstelling telt het laatste deel.','Si le mot se termine par a, ce a devient á. Dans un mot composé, c’est la dernière partie qui compte.','If the word ends in a, it becomes á. In a compound, the last part counts.','Endet das Wort auf a, wird daraus á. Bei Zusammensetzungen zählt der letzte Teil.'],
+title:['Hongaars oefenen','Pratiquer le hongrois','Practise Hungarian','Ungarisch üben']};
+const W=THEMES.flatMap(t=>t.words.map(w=>({hu:w[0],tr:w.slice(1,5),f:w[5],th:t.id}))),G=W.filter(w=>w.f),by=h=>W.find(w=>w.hu===h);
+
+/* bewaard: d. Oefening van dit moment: s */
+const KEY='toldi1',WAIT=[0,1,2,4,8,16],day=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+let d={lang:'',level:'',w:{},g:{}},s=null,view='home';
+try{Object.assign(d,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
+if(!LANGS.includes(d.lang))d.lang=LANGS.find(l=>(navigator.languages||[navigator.language]).some(x=>x?.toLowerCase().startsWith(l)))||'en';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch{}};
+const L=()=>LANGS.indexOf(d.lang),t=(k,o={})=>TX[k][L()].replace(/\{(\w)\}/g,(_,x)=>o[x]),tr=w=>w.tr[L()];
+const box=(q,g)=>(g?d.g:d.w)[q.hu]?.[0]||0,isDue=(w,g)=>{const x=(g?d.g:d.w)[w.hu];return x&&x[1]<=day()},known=(l,g)=>l.filter(w=>box(w,g)>=3).length;
+function mark(w,g,ok){const o=g?d.g:d.w,x=o[w.hu];if(!ok)o[w.hu]=[1,day()];else if(!x||x[1]<=day()){const b=Math.min(5,(x?.[0]||0)+1);o[w.hu]=[b,day()+WAIT[b]]}save()}
+
+/* uitspraak: alleen als het toestel een Hongaarse stem heeft */
+let voice=null;const findVoice=()=>{try{voice=speechSynthesis.getVoices().find(v=>/^hu/i.test(v.lang))||null}catch{}};findVoice();try{speechSynthesis.addEventListener('voiceschanged',()=>{const had=voice;findVoice();if(!had&&voice)document.querySelectorAll('[data-say]').forEach(b=>b.hidden=false)})}catch{}
+const say=x=>{try{const u=new SpeechSynthesisUtterance(x);u.lang='hu-HU';u.rate=.85;if(voice)u.voice=voice;speechSynthesis.cancel();speechSynthesis.speak(u)}catch{}};
+const sayB=x=>`<button data-say="${esc(x)}"${voice?'':' hidden'}>${t('say')}</button>`;
+
+/* vragen */
+const pick=(l,n,g)=>mix(l).sort((a,b)=>(isDue(b,g)?1:0)-(isDue(a,g)?1:0)||(d[g?'g':'w'][a.hu]?1:0)-(d[g?'g':'w'][b.hu]?1:0)).slice(0,n);
+function wordQ(l){const adv=d.level==='b',out=[],p=pick(l,8);for(let i=0;i<p.length;i+=4){const c=p.slice(i,i+4);if(!adv)c.forEach(w=>{if(!d.w[w.hu])out.push({w,m:'new'})});mix(c).forEach(w=>{const b=box(w);out.push({w,m:adv?(b?'ty':'me'):b<1?'hu':b<2?'me':'ty'})})}return out}
+function gramQ(){const adv=d.level==='b';return pick(G,8,1).map((w,i)=>({w,g:1,m:adv?(i%3?'tyf':'form'):i%2||box(w,1)>1?'form':'sfx'}))}
+function testQ(){const a=['szia','víz','ház','köszönöm','kenyér','gyerek','hideg','étterem'].map((h,i)=>({w:by(h),m:i%2?'me':'hu'}));return[...a,...['ház','kert','szoba','erdő'].map(h=>({w:by(h),g:1,m:'form'}))]}
+const ban=w=>w.f.slice(-3),stem=w=>w.f.slice(0,-3),flip=x=>x==='ban'?'ben':'ban';
+function options(q){const w=q.w;
+  if(q.m==='sfx')return['-ban','-ben'];
+  if(q.m==='form'){const v=ban(w),l=w.hu.slice(-1),alt={a:w.hu+v,ó:w.hu.slice(0,-1)+'o'+v,ő:w.hu.slice(0,-1)+'ö'+v,u:w.hu.slice(0,-1)+'ú'+v}[l]||w.hu+(v==='ban'?'o':'e')+v;return mix([w.f,stem(w)+flip(v),alt])}
+  const val=q.m==='hu'?tr:x=>x.hu,right=val(w),o=[right];for(const x of[...mix(W.filter(x=>x.th===w.th)),...mix(W)]){if(o.length>3)break;if(!o.includes(val(x))&&tr(x)!==tr(w))o.push(val(x))}return mix(o)}
+const answer=q=>q.m==='sfx'?'-'+ban(q.w):q.g?q.w.f:q.m==='hu'?tr(q.w):q.w.hu;
+function why(w){const v=ban(w)==='ban'?'back':'front';return(w.hu==='fürdőszoba'?t('comp'):t(v))+(w.hu.endsWith('a')?' '+t('aa'):'')}
+
+/* schermen */
+const show=v=>{view=v;$('scene').style.display=v==='home'?'':'none';scrollTo(0,0)};
+function home(){s=null;show('home');document.documentElement.lang=d.lang;document.title='Toldi '+t('title');$('lang').value=d.lang;
+  if(!d.level){$('app').innerHTML=`<p class="lead">${t('lead')}</p><div class="acts"><button class="main" data-go="test">${t('test')}</button><button data-go="zero">${t('skip')}</button></div><p>${t('priv')}</p>`;return}
+  const n=W.filter(w=>isDue(w)).length+G.filter(w=>isDue(w,1)).length,row=(go,nm,l,g)=>{const k=known(l,g);return`<button class="th" data-go="${go}"><span>${nm}</span><small>${t('known',{n:k,m:l.length})}</small><i><b style="width:${k/l.length*100}%"></b></i></button>`};
+  $('app').innerHTML=`<div class="acts" style="margin-top:18px"><button class="main" data-go="all">${t('go')}${n?' · '+t('due',{n}):''}</button></div><h2>${t('words')}</h2>${THEMES.map(x=>row('t:'+x.id,x.name[L()],W.filter(w=>w.th===x.id))).join('')}<h2>${t('gram')}</h2>${row('rule',t('rule'),G,1)}
+  <h2>${t('set')}</h2><div class="set"><label>${t('level')}<select id="level"><option value="a">${t('beg')}</option><option value="b">${t('adv')}</option></select></label><button data-go="test">${t('retest')}</button></div><p>${t('priv')}</p>`;$('level').value=d.level}
+function rule(){show('rule');const ex=h=>{const w=by(h);return`<tr><td><span class="hu">${w.hu}</span><br>${tr(w)}</td><td class="hu">${stem(w).replace(/á$/,m=>w.hu.endsWith('a')?'<em>á</em>':m)}<em>${ban(w)}</em></td></tr>`};
+  $('app').innerHTML=`<h2>${t('rule')}</h2><p>${t('r1')}</p><table class="rule">${['ház','autó','kert','erdő'].map(ex).join('')}</table><p>${t('r2')}</p><table class="rule">${['szoba','fürdőszoba'].map(ex).join('')}</table><div class="acts"><button class="main" data-go="gram">${t('go')}</button></div>`}
+function begin(q,test){s={q,i:0,test:!!test,first:{},n:q.filter(x=>x.m!=='new').length,miss:[],done:false};show('quiz');ask()}
+function ask(){const q=s.q[s.i],w=q.w,ty=q.m==='ty'||q.m==='tyf',nw=q.m==='new';s.done=nw;s.sel='';
+  const opts=nw||ty?[]:options(q);
+  $('app').innerHTML=`<div id="quiz"><div class="top"><button data-go="home" aria-label="${t('stop')}">×</button><i><b style="width:${s.i/s.q.length*100}%"></b></i></div><p id="ask">${t(nw?'new':q.m)}</p>
+  <div id="card">${nw?`<div class="hu" lang="hu">${w.hu}</div><p>${esc(tr(w))}</p>${sayB(w.hu)}`:q.m==='hu'?`<div class="hu" lang="hu">${w.hu}</div>${sayB(w.hu)}`:q.g?`<div class="hu" lang="hu">${w.hu}</div><p>${esc(tr(w))}</p>`:`<div class="hu">${esc(tr(w))}</div>`}</div>
+  <div id="opts">${ty?`<input id="in" lang="hu" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="${t(q.m)}"><div class="keys">${[...'áéíóöőúüű'].map(c=>`<button data-c="${c}">${c}</button>`).join('')}</div>`:opts.map(o=>`<button class="o" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>
+  <div id="fb" aria-live="polite"></div><div id="dock"><button class="main" id="go">${nw?t('next'):ty?t('check'):t('idk')}</button></div></div>`;
+  if(ty&&matchMedia('(pointer:fine)').matches)$('in').focus()}
+const norm=x=>x.normalize('NFC').toLowerCase().replace(/[.!?]/g,'').replace(/\s+/g,' ').trim(),bare=x=>norm(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function judge(x){if(s.done)return;const q=s.q[s.i],a=answer(q),exact=norm(x)===norm(a),near=!exact&&!!$('in')&&bare(x)===bare(a),ok=exact||near,id=(q.g?'g:':'w:')+q.w.hu;s.done=true;
+  if(!(id in s.first)){s.first[id]=exact;if(!s.test)mark(q.w,q.g,exact);else if(exact&&q.m!=='sfx')mark(q.w,q.g,true)}
+  if(!exact&&!s.miss.includes(q))s.miss.push(q);
+  if(!ok&&!s.test&&!q.re)s.q.push({...q,re:1});
+  document.querySelectorAll('.o').forEach(b=>{b.disabled=true;if(b.dataset.o===a)b.classList.add('good');else if(b.dataset.o===x)b.classList.add('bad')});if($('in'))$('in').readOnly=true;
+  $('fb').className=ok?'ok':'no';$('fb').innerHTML=`<b>${t(exact?'good':near?'acc':'bad')}${exact?'':': '+esc(a)}</b><p>${q.g?why(q.w):`${q.w.hu} = ${esc(tr(q.w))}`}</p>`;$('go').textContent=t('next')}
+function step(){if(!s.done)return judge($('in')?$('in').value:'');s.i++;s.i<s.q.length?ask():finish()}
+function finish(){const v=Object.values(s.first),r=v.filter(Boolean).length,test=s.test,miss=s.miss.filter((q,i,a)=>a.findIndex(x=>x.w===q.w&&x.g===q.g)===i);if(test){d.level=r>=9?'b':'a';save()}
+  show('end');$('app').innerHTML=`<p class="big">${r}</p><p class="lead" style="margin-top:0">${t('score',{m:v.length})}</p>${test?`<h2>${t('level')}: ${t(d.level==='b'?'adv':'beg')}</h2><p>${t(d.level==='b'?'lvB':'lvA')}</p>`:''}${miss.length?`<h2>${t('again')}</h2><table class="rule">${miss.map(q=>`<tr><td class="hu">${q.g?q.w.f:q.w.hu}</td><td>${q.g?`${q.w.hu} + -${ban(q.w)}`:esc(tr(q.w))}</td></tr>`).join('')}</table>`:''}<div class="acts"><button class="main" data-go="${test?'all':'home'}">${t(test?'go':'next')}</button>${test?`<button data-go="home">${t('words')} · ${t('gram')}</button>`:''}</div>`;s=null}
+const GO={home,rule,test:()=>begin(testQ(),true),zero:()=>{d.level='a';save();begin(wordQ(W.filter(w=>w.th==='groet')))},gram:()=>begin(gramQ()),all:()=>{const g=G.filter(w=>isDue(w,1)).slice(0,3).map(w=>({w,g:1,m:d.level==='b'?'tyf':'form'}));
+  const due=W.filter(w=>isDue(w)),th=THEMES.map(x=>W.filter(w=>w.th===x.id&&!d.w[w.hu])).find(l=>l.length)||[];begin([...wordQ(due.length>=8?due:[...due,...th.slice(0,8-due.length),...(due.length+th.length?[]:W)]),...g])}};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset;
+  if(b.id==='home')home();else if(b.id==='go')step();else if(x.say)say(x.say);else if(x.o)judge(x.o);
+  else if(x.c){const n=$('in');if(n.readOnly)return;const a=n.selectionStart??n.value.length,z=n.selectionEnd??a;n.setRangeText(x.c,a,z,'end');n.focus()}
+  else if(x.go?.startsWith('t:'))begin(wordQ(W.filter(w=>w.th===x.go.slice(2))));else if(x.go)GO[x.go]()});
+document.addEventListener('mousedown',e=>{if(e.target.closest('[data-c]'))e.preventDefault()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&view==='quiz'&&!e.target.closest('button,select')){e.preventDefault();step()}else if(/^[1-4]$/.test(e.key)&&view==='quiz'&&!$('in')&&!s.done){const b=document.querySelectorAll('.o')[e.key-1];if(b)judge(b.dataset.o)}});
+document.addEventListener('change',e=>{if(e.target.id==='lang'){d.lang=e.target.value;save();home()}else if(e.target.id==='level'){d.level=e.target.value;save()}});
+home();
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch{}
+}</script></body></html>
