@@ -1,4 +1,5 @@
-/* Leerstof. Een woord: [Hongaars, Nederlands, Frans, Engels, Duits, vorm met -ban/-ben of ''].
+/* Leerstof. Een woord: [Hongaars, Nederlands, Frans, Engels, Duits, vorm met -ban/-ben of '', datum van toevoeging].
+   Zonder datum hoort een woord bij de eerste lijst. Toevoegen gaat met tools/voeg_woorden_toe.py.
    Voeg nieuwe woorden achteraan een thema toe. Het Hongaarse woord is de sleutel van de voortgang: wijzig het niet. */
 const LANGS=['nl','fr','en','de'];
 const THEMES=[
@@ -65,7 +66,11 @@ const THEMES=[
 ['csokoládé','chocolade','chocolat','chocolate','Schokolade',''],
 ['torta','taart','gâteau','cake','Torte',''],
 ['palacsinta','pannenkoek','crêpe','pancake','Pfannkuchen',''],
-['fagylalt','roomijs','glace','ice cream','Eis','']]},
+['fagylalt','roomijs','glace','ice cream','Eis',''],
+['tejföl','zure room','crème aigre','sour cream','saure Sahne','','2026-12-27'],
+['lekvár','jam','confiture','jam','Marmelade','','2026-12-27'],
+['dió','walnoot','noix','walnut','Walnuss','','2026-12-27'],
+['mák','maanzaad','graines de pavot','poppy seeds','Mohn','','2026-12-27']]},
 {id:'mensen',name:['Mensen en dieren','Personnes et animaux','People and animals','Menschen und Tiere'],words:[
 ['nő','vrouw','femme','woman','Frau',''],['férfi','man','homme','man','Mann',''],['gyerek','kind','enfant','child','Kind',''],['anya','moeder','mère','mother','Mutter',''],['apa','vader','père','father','Vater',''],['barát','vriend','ami','friend','Freund',''],['kutya','hond','chien','dog','Hund',''],['macska','kat','chat','cat','Katze',''],
 ['ember','mens','être humain','person','Mensch',''],
@@ -223,7 +228,8 @@ const THEMES=[
 ['unokatestvér','neef of nicht','cousin ou cousine','cousin','Cousin oder Cousine',''],
 ['név','naam','nom','name','Name',''],
 ['születésnap','verjaardag','anniversaire','birthday','Geburtstag',''],
-['esküvő','bruiloft','mariage','wedding','Hochzeit','']]},
+['esküvő','bruiloft','mariage','wedding','Hochzeit',''],
+['iker','tweeling','jumeau','twin','Zwilling','','2026-12-27']]},
 {id:'dieren',name:['Nog meer dieren','D’autres animaux','More animals','Weitere Tiere'],words:[
 ['disznó','varken','cochon','pig','Schwein',''],
 ['birka','schaap','mouton','sheep','Schaf',''],
@@ -245,7 +251,10 @@ const THEMES=[
 ['pillangó','vlinder','papillon','butterfly','Schmetterling',''],
 ['légy','vlieg','mouche','fly','Fliege',''],
 ['szúnyog','mug','moustique','mosquito','Mücke',''],
-['pók','spin','araignée','spider','Spinne','']]},
+['pók','spin','araignée','spider','Spinne',''],
+['szarvas','hert','cerf','deer','Hirsch','','2026-12-27'],
+['teknős','schildpad','tortue','tortoise','Schildkröte','','2026-12-27'],
+['hangya','mier','fourmi','ant','Ameise','','2026-12-27']]},
 {id:'groente',name:['Groenten en fruit','Fruits et légumes','Fruit and vegetables','Obst und Gemüse'],words:[
 ['zöldség','groente','légume','vegetable','Gemüse',''],
 ['gyümölcs','fruit','fruit','fruit','Obst',''],
@@ -268,7 +277,10 @@ const THEMES=[
 ['szilva','pruim','prune','plum','Pflaume',''],
 ['dinnye','meloen','melon','melon','Melone',''],
 ['citrom','citroen','citron','lemon','Zitrone',''],
-['narancs','sinaasappel','orange (fruit)','orange (fruit)','Orange (Frucht)','']]},
+['narancs','sinaasappel','orange (fruit)','orange (fruit)','Orange (Frucht)',''],
+['málna','framboos','framboise','raspberry','Himbeere','','2026-12-27'],
+['meggy','zure kers','griotte','sour cherry','Sauerkirsche','','2026-12-27'],
+['spenót','spinazie','épinards','spinach','Spinat','','2026-12-27']]},
 {id:'restaurant',name:['Uit eten','Au restaurant','Eating out','Im Restaurant'],words:[
 ['étlap','menukaart','menu','menu','Speisekarte',''],
 ['reggeli','ontbijt','petit-déjeuner','breakfast','Frühstück',''],
@@ -323,7 +335,10 @@ const THEMES=[
 ['szemét','afval','déchets','rubbish','Müll',''],
 ['telefon','telefoon','téléphone','telephone','Telefon',''],
 ['számítógép','computer','ordinateur','computer','Computer',''],
-['televízió','televisie','télévision','television','Fernseher','']]},
+['televízió','televisie','télévision','television','Fernseher',''],
+['kád','badkuip','baignoire','bathtub','Badewanne','kádban','2026-12-27'],
+['fazék','kookpot','casserole','cooking pot','Kochtopf','','2026-12-27'],
+['olló','schaar','ciseaux','scissors','Schere','','2026-12-27']]},
 {id:'kleding',name:['Kleding','Les vêtements','Clothes','Kleidung'],words:[
 ['ruha','jurk, kleren','robe, vêtements','dress, clothes','Kleid, Kleidung',''],
 ['ing','hemd','chemise','shirt','Hemd',''],
@@ -345,7 +360,9 @@ const THEMES=[
 ['karóra','polshorloge','montre','wristwatch','Armbanduhr',''],
 ['esernyő','paraplu','parapluie','umbrella','Regenschirm',''],
 ['fürdőruha','badpak','maillot de bain','swimsuit','Badeanzug',''],
-['méret','maat','taille','size','Größe','']]},
+['méret','maat','taille','size','Größe',''],
+['gomb','knoop','bouton','button','Knopf','','2026-12-27'],
+['papucs','pantoffel','pantoufle','slipper','Hausschuh','','2026-12-27']]},
 {id:'lichaam',name:['Lichaam en gezondheid','Le corps et la santé','Body and health','Körper und Gesundheit'],words:[
 ['fej','hoofd','tête','head','Kopf',''],
 ['haj','haar','cheveux','hair','Haare',''],
@@ -377,7 +394,9 @@ const THEMES=[
 ['köhögés','hoest','toux','cough','Husten',''],
 ['nátha','verkoudheid','rhume','cold (illness)','Schnupfen',''],
 ['baleset','ongeval','accident','accident','Unfall',''],
-['mentő','ziekenwagen','ambulance','ambulance','Krankenwagen','']]},
+['mentő','ziekenwagen','ambulance','ambulance','Krankenwagen',''],
+['könyök','elleboog','coude','elbow','Ellbogen','','2026-12-27'],
+['tüdő','long','poumon','lung','Lunge','','2026-12-27']]},
 {id:'gevoel',name:['Karakter en gevoel','Caractère et émotions','Character and feelings','Charakter und Gefühle'],words:[
 ['boldog','gelukkig','heureux','happy','glücklich',''],
 ['szomorú','verdrietig','triste','sad','traurig',''],
@@ -430,7 +449,10 @@ const THEMES=[
 ['szél','wind','vent','wind','Wind',''],
 ['felhő','wolk','nuage','cloud','Wolke',''],
 ['vihar','storm','tempête','storm','Sturm',''],
-['köd','mist','brouillard','fog','Nebel','']]},
+['köd','mist','brouillard','fog','Nebel',''],
+['homok','zand','sable','sand','Sand','','2026-12-27'],
+['villám','bliksem','éclair','lightning','Blitz','','2026-12-27'],
+['barlang','grot','grotte','cave','Höhle','barlangban','2026-12-27']]},
 {id:'stad',name:['In de stad','En ville','Around town','In der Stadt'],words:[
 ['utca','straat','rue','street','Straße',''],
 ['tér','plein','place','square','Platz',''],
@@ -449,7 +471,9 @@ const THEMES=[
 ['bejárat','ingang','entrée','entrance','Eingang',''],
 ['kijárat','uitgang','sortie','exit','Ausgang',''],
 ['parkoló','parkeerplaats','parking','car park','Parkplatz','parkolóban'],
-['benzinkút','tankstation','station-service','petrol station','Tankstelle','']]},
+['benzinkút','tankstation','station-service','petrol station','Tankstelle',''],
+['szobor','standbeeld','statue','statue','Statue','','2026-12-27'],
+['temető','begraafplaats','cimetière','cemetery','Friedhof','temetőben','2026-12-27']]},
 {id:'reis',name:['Reizen en vervoer','Voyages et transports','Travel and transport','Reisen und Verkehr'],words:[
 ['vonat','trein','train','train','Zug',''],
 ['busz','bus','bus','bus','Bus',''],
@@ -535,7 +559,9 @@ const THEMES=[
 ['sátor','tent','tente','tent','Zelt','sátorban'],
 ['fürdő','thermaal bad','bains thermaux','thermal bath','Thermalbad','fürdőben'],
 ['lovaglás','paardrijden','équitation','horse riding','Reiten',''],
-['horgászat','hengelen','pêche à la ligne','fishing','Angeln','']]},
+['horgászat','hengelen','pêche à la ligne','fishing','Angeln',''],
+['sakk','schaken','échecs','chess','Schach','','2026-12-27'],
+['regény','roman','roman','novel','Roman','','2026-12-27']]},
 {id:'ww1',name:['Werkwoorden 1','Verbes 1','Verbs 1','Verben 1'],words:[
 ['lenni','zijn','être','to be','sein',''],
 ['menni','gaan','aller','to go','gehen',''],
