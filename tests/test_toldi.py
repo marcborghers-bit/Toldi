@@ -180,6 +180,7 @@ def main():
                     assert len(set(opties)) == len(opties) and a in opties, (kop, opties)
                     g.click(f'[data-o="{a}"]' if goed else f'[data-o="{next(o for o in opties if o != a)}"]')
                 assert g.get_attribute("#fb", "class") == ("ok" if goed else "no")
+                assert all(o.bounding_box()["height"] == 48 for o in g.query_selector_all(".vt")), "antwoorden verspringen"
                 if g.query_selector("#rl p"):  # bij een fout staat het juiste antwoord bij de regel
                     assert g.locator("#rl .right").count() == (not goed) and (goed or a in g.inner_text("#rl .right"))
                 plaats.add(round(g.evaluate("document.querySelector('#go').getBoundingClientRect().bottom")))
