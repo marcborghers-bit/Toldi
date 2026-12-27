@@ -1,4 +1,5 @@
-/* Leerstof. Een woord: [Hongaars, Nederlands, Frans, Engels, Duits, vorm met -ban/-ben of ''].
+/* Leerstof. Een woord: [Hongaars, Nederlands, Frans, Engels, Duits, vorm met -ban/-ben of '', datum van toevoeging].
+   Zonder datum hoort een woord bij de eerste lijst. Toevoegen gaat met tools/voeg_woorden_toe.py.
    Voeg nieuwe woorden achteraan een thema toe. Het Hongaarse woord is de sleutel van de voortgang: wijzig het niet. */
 const LANGS=['nl','fr','en','de'];
 const THEMES=[

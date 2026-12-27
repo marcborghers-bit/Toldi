@@ -31,7 +31,7 @@ main{max-width:760px;margin:auto;padding:0 16px 32px}
 .lead{font-size:20px;margin:18px 0 12px}
 .acts{display:grid;gap:10px;margin:14px 0}.acts button{min-height:54px;font-size:20px}.acts button:not(.main){border-color:var(--ok);color:var(--ok)}
 .th{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:13px 2px;font-size:19px}
-.th small{font-weight:400;font-size:16px;color:var(--mute)}.th i{grid-column:1/-1;height:7px;border-radius:4px;background:var(--soft);overflow:hidden}.th i b{display:block;height:100%;background:var(--ok)}
+.th em{display:inline-block;font-style:normal;font-size:15px;white-space:nowrap;padding:2px 9px;border-radius:99px;background:var(--red);color:#fff}.th small{font-weight:400;font-size:16px;color:var(--mute)}.th i{grid-column:1/-1;height:7px;border-radius:4px;background:var(--soft);overflow:hidden}.th i b{display:block;height:100%;background:var(--ok)}
 main h2{font-size:28px;margin:28px 0 8px}
 #quiz{min-height:calc(100svh - 56px);display:flex;flex-direction:column;padding-block:12px 14px}
 .top{display:flex;align-items:center;gap:12px}.top button{width:48px;padding:0;font-size:24px}.top i{flex:1;height:9px;border-radius:5px;background:var(--soft);overflow:hidden}.top b{display:block;height:100%;background:var(--ok);transition:width .3s}
@@ -71,6 +71,7 @@ skip:['Ik begin van nul','Je pars de zéro','I’m starting from scratch','Ich f
 go:['Oefenen','S’entraîner','Practise','Üben'],
 due:['{n} te herhalen vandaag','{n} à réviser aujourd’hui','{n} to review today','{n} heute zu wiederholen'],
 words:['Woorden','Vocabulaire','Vocabulary','Wörter'],gram:['Grammatica','Grammaire','Grammar','Grammatik'],
+fresh:['{n} nieuw','Nouveaux : {n}','{n} new','{n} neu'],freshP:['Nieuw: de laatste 7 dagen toegevoegd en nog niet geoefend.','Nouveaux : mots ajoutés ces 7 derniers jours et pas encore pratiqués.','New: added in the last 7 days and not practised yet.','Neu: in den letzten 7 Tagen hinzugefügt und noch nicht geübt.'],
 known:['{n} van {m} gekend','{n} sur {m} acquis','{n} of {m} known','{n} von {m} gekonnt'],
 rule:['In iets: -ban of -ben','Dans quelque chose : -ban ou -ben','In something: -ban or -ben','In etwas: -ban oder -ben'],
 new:['Nieuw woord','Nouveau mot','New word','Neues Wort'],
@@ -120,7 +121,7 @@ fw1:['Klik in de adresbalk op de knop voor web-apps. Dit kan vanaf Firefox 143.'
 fw2:['Zie je die knop niet? Open Toldi dan in Edge of Chrome.','Ce bouton n’apparaît pas ? Ouvrez Toldi dans Edge ou Chrome.','Can’t see that button? Open Toldi in Edge or Chrome.','Nicht zu sehen? Öffnen Sie Toldi in Edge oder Chrome.'],
 fx1:['Firefox kan Toldi op deze computer niet installeren. Open deze pagina in Chrome of Edge.','Firefox ne permet pas d’installer Toldi sur cet ordinateur. Ouvrez cette page dans Chrome ou Edge.','Firefox can’t install Toldi on this computer. Open this page in Chrome or Edge.','Firefox kann Toldi auf diesem Computer nicht installieren. Öffnen Sie diese Seite in Chrome oder Edge.'],
 title:['Hongaars oefenen','Pratiquer le hongrois','Practise Hungarian','Ungarisch üben']};
-const W=THEMES.flatMap(t=>t.words.map(w=>({hu:w[0],tr:w.slice(1,5),f:w[5],th:t.id}))),G=W.filter(w=>w.f),by=h=>W.find(w=>w.hu===h);
+const W=THEMES.flatMap(t=>t.words.map(w=>({hu:w[0],tr:w.slice(1,5),f:w[5],n:w[6]?Date.parse(w[6])/864e5:-1/0,th:t.id}))),G=W.filter(w=>w.f),by=h=>W.find(w=>w.hu===h);
 
 /* bewaard: d. Oefening van dit moment: s */
 const KEY='toldi1',WAIT=[0,1,2,4,8,16],day=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
@@ -130,6 +131,8 @@ if(!LANGS.includes(d.lang))d.lang=LANGS.find(l=>(navigator.languages||[navigator
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch{}};
 const L=()=>LANGS.indexOf(d.lang),t=(k,o={})=>TX[k][L()].replace(/\{(\w)\}/g,(_,x)=>o[x]),tr=w=>w.tr[L()];
 const box=(q,g)=>(g?d.g:d.w)[q.hu]?.[0]||0,isDue=(w,g)=>{const x=(g?d.g:d.w)[w.hu];return x&&x[1]<=day()},known=(l,g)=>l.filter(w=>box(w,g)>=3).length;
+/* nieuw: in de laatste 7 dagen toegevoegd en nog niet geoefend */
+const fresh=w=>w.n>day()-7&&!d.w[w.hu];
 function mark(w,g,ok){const o=g?d.g:d.w,x=o[w.hu];if(!ok)o[w.hu]=[1,day()];else if(!x||x[1]<=day()){const b=Math.min(5,(x?.[0]||0)+1);o[w.hu]=[b,day()+WAIT[b]]}save()}
 
 /* scorebord: d.p telt per dag de antwoorden die meteen juist zijn; een dag met 0 telt mee voor 'dagen op rij' */
@@ -143,7 +146,7 @@ const say=x=>{try{const u=new SpeechSynthesisUtterance(x);u.lang='hu-HU';u.rate=
 const sayB=x=>`<button data-say="${esc(x)}"${voice?'':' hidden'}>${t('say')}</button>`;
 
 /* vragen */
-const pick=(l,n,g)=>mix(l).sort((a,b)=>(isDue(b,g)?1:0)-(isDue(a,g)?1:0)||(d[g?'g':'w'][a.hu]?1:0)-(d[g?'g':'w'][b.hu]?1:0)).slice(0,n);
+const pick=(l,n,g)=>mix(l).sort((a,b)=>(isDue(b,g)?1:0)-(isDue(a,g)?1:0)||(d[g?'g':'w'][a.hu]?1:0)-(d[g?'g':'w'][b.hu]?1:0)||(fresh(b)?1:0)-(fresh(a)?1:0)).slice(0,n);
 function wordQ(l){const adv=d.level==='b',out=[],p=pick(l,8);for(let i=0;i<p.length;i+=4){const c=p.slice(i,i+4);if(!adv)c.forEach(w=>{if(!d.w[w.hu])out.push({w,m:'new'})});mix(c).forEach(w=>{const b=box(w);out.push({w,m:adv?(b?'ty':'me'):b<1?'hu':b<2?'me':'ty'})})}return out}
 function gramQ(){const adv=d.level==='b';return pick(G,8,1).map((w,i)=>({w,g:1,m:adv?(i%3?'tyf':'form'):i%2||box(w,1)>1?'form':'sfx'}))}
 function testQ(){const a=['szia','víz','ház','köszönöm','kenyér','gyerek','hideg','étterem'].map((h,i)=>({w:by(h),m:i%2?'me':'hu'}));return[...a,...['ház','kert','szoba','erdő'].map(h=>({w:by(h),g:1,m:'form'}))]}
@@ -171,8 +174,8 @@ addEventListener('appinstalled',()=>{prompt=null;closeD();document.querySelector
 const show=v=>{view=v;$('scene').style.display=v==='home'?'':'none';scrollTo(0,0)};
 function home(){s=null;show('home');document.documentElement.lang=d.lang;document.title='Toldi '+t('title');$('lang').value=d.lang;
   if(!d.level){$('app').innerHTML=`<p class="lead">${t('lead')}</p><div class="acts"><button class="main" data-go="test">${t('test')}</button><button data-go="zero">${t('skip')}</button>${instB()}</div><p>${t('priv')}</p>`;return}
-  const n=W.filter(w=>isDue(w)).length+G.filter(w=>isDue(w,1)).length,row=(go,nm,l,g)=>{const k=known(l,g);return`<button class="th" data-go="${go}"><span>${nm}</span><small>${t('known',{n:k,m:l.length})}</small><i><b style="width:${k/l.length*100}%"></b></i></button>`};
-  $('app').innerHTML=`<div class="acts" style="margin-top:18px"><button class="main" data-go="all">${t('go')}${n?' · '+t('due',{n}):''}</button>${instB()}</div><h2>${t('board')}</h2><button class="sb" data-go="board">${figs()}</button><h2>${t('words')}</h2>${THEMES.map(x=>row('t:'+x.id,x.name[L()],W.filter(w=>w.th===x.id))).join('')}<h2>${t('gram')}</h2>${row('rule',t('rule'),G,1)}
+  const n=W.filter(w=>isDue(w)).length+G.filter(w=>isDue(w,1)).length,row=(go,nm,l,g)=>{const k=known(l,g),f=g?0:l.filter(fresh).length;return`<button class="th" data-go="${go}"><span>${nm}${f?` <em>${t('fresh',{n:f})}</em>`:''}</span><small>${t('known',{n:k,m:l.length})}</small><i><b style="width:${k/l.length*100}%"></b></i></button>`};
+  $('app').innerHTML=`<div class="acts" style="margin-top:18px"><button class="main" data-go="all">${t('go')}${n?' · '+t('due',{n}):''}</button>${instB()}</div><h2>${t('board')}</h2><button class="sb" data-go="board">${figs()}</button><h2>${t('words')}</h2>${W.some(fresh)?`<p>${t('freshP')}</p>`:''}${THEMES.map(x=>row('t:'+x.id,x.name[L()],W.filter(w=>w.th===x.id))).join('')}<h2>${t('gram')}</h2>${row('rule',t('rule'),G,1)}
   <h2>${t('set')}</h2><div class="set"><label>${t('level')}<select id="level"><option value="a">${t('beg')}</option><option value="b">${t('adv')}</option></select></label><button data-go="test">${t('retest')}</button></div><p>${t('priv')}</p>`;$('level').value=d.level}
 function board(){show('board');const l=Object.entries(d.p).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||b[0]-a[0]).slice(0,5),date=k=>+k===day()?t('today'):new Date(k*864e5).toLocaleDateString(d.lang==='en'?'en-GB':d.lang,{timeZone:'UTC',weekday:'short',day:'numeric',month:'long',year:'numeric'});
   $('app').innerHTML=`<h2>${t('board')}</h2><div class="sb">${figs()}</div><p>${t('how')}</p>${l.length?`<h2>${t('best')}</h2><table class="rule">${l.map(([k,n],i)=>`<tr><td>${i+1}</td><td>${date(k)}</td><td class="n">${n}</td></tr>`).join('')}<tr><td></td><td>${t('total')}</td><td class="n">${sum(1/0)}</td></tr></table>`:`<p>${t('none')}</p>`}<div class="acts"><button class="main" data-go="all">${t('go')}</button><button data-go="home">${t('words')} · ${t('gram')}</button></div>`}

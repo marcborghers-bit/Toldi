@@ -1,5 +1,5 @@
 """Controleert de leerstof en speelt Toldi in een browser, in de vier talen."""
-import functools, http.server, json, pathlib, threading, unicodedata
+import datetime, functools, http.server, json, pathlib, threading, unicodedata
 from playwright.sync_api import sync_playwright
 
 # systeem: (user agent, aantal vingers, aantal stappen, een woord uit de uitleg per taal)
@@ -36,9 +36,10 @@ def main():
             assert g.input_value("#lang") == taal
             themes = g.evaluate("THEMES")
             woorden = [w for t in themes for w in t["words"]]
-            assert len(woorden) == 661 and len({w[0] for w in woorden}) == 661
+            aantal = len(woorden)
+            assert aantal >= 661 and len({w[0] for w in woorden}) == aantal
             i = ["nl", "fr", "en", "de"].index(taal) + 1
-            assert len({w[i] for w in woorden}) == 661, "dubbele vertaling " + taal
+            assert len({w[i] for w in woorden}) == aantal, "dubbele vertaling " + taal
             vorm = {w[0]: w[5] for w in woorden if w[5]}
             for hu, f in vorm.items():
                 assert f[:-3] in (hu, hu[:-1] + "á") and f.endswith(("ban", "ben")), f
@@ -125,6 +126,30 @@ def main():
             g.click("#go")
             assert g.get_attribute("#fb", "class") == "ok"
             assert len(plaats) == 1, f"knop verspringt: {plaats}"
+        # nieuwe woorden: zeven dagen aangegeven bij hun thema, tot ze geoefend zijn
+        for i, taal in enumerate(["nl", "fr", "en", "de"]):
+            g = b.new_context(viewport={"width": 320, "height": 640}, locale=taal, service_workers="block").new_page()
+            g.on("pageerror", lambda e: fouten.append(str(e)))
+            laatste = datetime.date.fromisoformat(max(w[6] for w in woorden if len(w) > 6))
+            g.clock.set_fixed_time(datetime.datetime.combine(laatste, datetime.time(12)))
+            g.goto(url)
+            g.evaluate("l=>localStorage.toldi1=JSON.stringify({lang:l,level:'a',w:{},g:{}})", taal)
+            g.reload()
+            nieuw = {t["id"]: [w[0] for w in t["words"] if len(w) > 6 and (laatste - datetime.date.fromisoformat(w[6])).days < 7] for t in themes}
+            for th, hu in nieuw.items():
+                merk = g.locator(f'[data-go="t:{th}"] em')
+                assert merk.count() == bool(hu) and (not hu or str(len(hu)) in merk.inner_text()), th
+            assert g.evaluate("document.documentElement.scrollWidth") <= 320
+            th = next(t for t, hu in nieuw.items() if hu)
+            g.click(f'[data-go="t:{th}"]')
+            assert g.inner_text("#card .hu") in nieuw[th]  # nieuwe woorden komen eerst
+            g.click("[data-go=home]")
+            g.evaluate("l=>{const d=JSON.parse(localStorage.toldi1);l.forEach(h=>d.w[h]=[1,0]);localStorage.toldi1=JSON.stringify(d)}", nieuw[th])
+            g.reload()
+            assert g.locator(f'[data-go="t:{th}"] em').count() == 0
+            g.clock.set_fixed_time(datetime.datetime.combine(laatste + datetime.timedelta(7), datetime.time(12)))
+            g.reload()
+            assert g.locator(".th em").count() == 0
         # installeren als app: uitleg volgens het systeem
         for ua, vingers, stappen, woord in SYSTEMEN.values():
             for i, taal in enumerate(["nl", "fr", "en", "de"]):

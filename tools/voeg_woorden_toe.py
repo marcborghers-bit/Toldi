@@ -1,0 +1,79 @@
+"""Controleert nieuwe woorden en zet ze met een datum achteraan hun thema in public/data.js.
+
+    python3 tools/voeg_woorden_toe.py nieuw.txt [jjjj-mm-dd]
+
+Een regel per woord: thema|Hongaars|Nederlands|Frans|Engels|Duits|vorm met -ban/-ben (of leeg).
+Een nieuw thema komt voor zijn woorden: @id|naam nl|naam fr|naam en|naam de.
+Klopt er iets niet, dan verandert er niets.
+"""
+import datetime, pathlib, re, sys, unicodedata
+
+PUB = pathlib.Path(__file__).parent.parent / "public"
+RIJ = re.compile(r"\[('[^']*'(?:,'[^']*'){5,6})\]")
+TALEN = ["Hongaars", "Nederlands", "Frans", "Engels", "Duits"]
+
+
+def kaal(x):
+    return "".join(c for c in unicodedata.normalize("NFD", x.lower()) if not unicodedata.combining(c))
+
+
+def main(bestand, datum=None):
+    datum = datetime.date.fromisoformat(datum or datetime.date.today().isoformat()).isoformat()
+    bron = (PUB / "data.js").read_text(encoding="utf-8")
+    oud = [re.findall(r"'([^']*)'", r) for r in RIJ.findall(bron)]
+    ids = set(re.findall(r"\{id:'([^']*)'", bron))
+    # Hongaars zonder accenten vergelijken: de app keurt een antwoord met een accentfout goed.
+    gezien = [{(kaal(w[i]) if i == 0 else w[i].lower()): w[0] for w in oud} for i in range(5)]
+    fouten, themas, nieuw = [], {}, {}
+    for regel in pathlib.Path(bestand).read_text(encoding="utf-8").splitlines():
+        regel = unicodedata.normalize("NFC", regel.strip())
+        if not regel:
+            continue
+        d = [x.strip() for x in regel.lstrip("@").split("|")]
+        if "'" in regel or "\\" in regel:
+            fouten.append(f"gebruik ’ en geen ' of \\: {regel}")
+        if regel.startswith("@"):
+            if len(d) != 5 or not all(d) or d[0] in ids:
+                fouten.append(f"thema klopt niet of bestaat al: {regel}")
+            ids.add(d[0])
+            themas[d[0]] = d[1:]
+            continue
+        if len(d) == 6:
+            d.append("")
+        if len(d) != 7 or not all(d[:6]) or d[0] not in ids:
+            fouten.append(f"onvolledig of onbekend thema: {regel}")
+            continue
+        th, w = d[0], d[1:]
+        for i, taal in enumerate(TALEN):
+            k = kaal(w[i]) if i == 0 else w[i].lower()
+            if k in gezien[i]:
+                fouten.append(f"{w[0]}: {taal} '{w[i]}' bestaat al bij {gezien[i][k]}")
+            gezien[i][k] = w[0]
+            if len(w[i]) > 26:
+                fouten.append(f"{w[0]}: '{w[i]}' is te lang voor een knop")
+        if w[5]:
+            uit = "ban" if re.search("[aáoóuú]", w[0]) else "ben"
+            if w[5] != (w[0][:-1] + "á" if w[0].endswith("a") else w[0]) + uit:
+                fouten.append(f"{w[0]}: vorm '{w[5]}' past niet bij de regel in de app; laat ze leeg")
+        nieuw.setdefault(th, []).append("[" + ",".join(f"'{x}'" for x in [*w, datum]) + "]")
+    fouten += [f"thema zonder woorden: {t}" for t in themas if t not in nieuw]
+    if fouten or not nieuw:
+        sys.exit("\n".join(fouten) or "geen woorden gevonden")
+    for th, rijen in nieuw.items():
+        tekst = ",\n".join(rijen)
+        if th in themas:
+            namen = ",".join(f"'{x}'" for x in themas[th])
+            bron = bron.rstrip()[: -len("\n];")] + f",\n{{id:'{th}',name:[{namen}],words:[\n{tekst}]}}\n];\n"
+        else:
+            eind = bron.index("]]}", bron.index(f"{{id:'{th}'")) + 1
+            bron = bron[:eind] + ",\n" + tekst + bron[eind:]
+    n = sum(map(len, nieuw.values()))
+    assert len(RIJ.findall(bron)) == len(oud) + n
+    (PUB / "data.js").write_text(bron, encoding="utf-8")
+    sw = (PUB / "sw.js").read_text(encoding="utf-8")
+    (PUB / "sw.js").write_text(re.sub(r"toldi-v(\d+)", lambda m: f"toldi-v{int(m[1]) + 1}", sw, count=1), encoding="utf-8")
+    print(f"{n} woorden toegevoegd op {datum}, samen {len(oud) + n}")
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])

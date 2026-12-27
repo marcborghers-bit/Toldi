@@ -3,7 +3,8 @@
 App om Hongaars te oefenen. Doelgroep: volwassenen, beginners en gevorderden. Brontalen: nl, fr, en, de. Gewone HTML, CSS en JavaScript, zonder bouwstap.
 
 - `public/data.js`: woorden en thema's. `public/index.html`: teksten (`TX`), oefeningen en schermen. `public/sw.js`: werkt zonder internet; verhoog het nummer bij elke versie.
-- `tests/test_toldi.py`: draai na elke wijziging. Pas het aantal woorden daar aan als je woorden toevoegt.
+- `tests/test_toldi.py`: draai na elke wijziging.
+- `tools/voeg_woorden_toe.py`: voeg woorden hiermee toe. Het controleert op dubbels en lengte, zet de datum erbij en verhoogt het nummer in `sw.js`.
 
 ## Afspraken
 
