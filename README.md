@@ -24,7 +24,7 @@ Bij de start kiest de gebruiker een hoofdstuk; Toldi vraagt dan alle grammatica 
 
     SELECT * FROM overzicht;
 
-Het adres van de dienst staat bij `DIENST` in `public/index.html`. Is het leeg, dan telt de app niets.
+Het adres van de dienst staat bij `DIENST` in `public/index.html`. Alleen de echte site telt; lokaal uitproberen telt niet mee.
 
     node tests/test_dienst.mjs                        # testen
 

@@ -187,8 +187,8 @@ const install=()=>{guide();$('dlg').showModal()},closeD=()=>$('dlg').close();
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt=e;if($('dlg').open)guide()});
 addEventListener('appinstalled',()=>{prompt=null;closeD();document.querySelector('.inst')?.remove()});
 
-/* anonieme dagtellers (map dienst/): een toestel meldt één keer dat het nieuw is, en één keer per oefenbeurt dat er geoefend wordt; na een half uur pauze begint een nieuwe beurt. Zonder adres of internet telt Toldi niets. */
-const DIENST=self.DIENST??'';
+/* anonieme dagtellers (map dienst/): een toestel meldt één keer dat het nieuw is, en één keer per oefenbeurt dat er geoefend wordt; na een half uur pauze begint een nieuwe beurt. Buiten de echte site of zonder internet telt Toldi niets. */
+const DIENST=self.DIENST??(location.hostname==='marcborghers-bit.github.io'?'https://toldi.getallenstraat.workers.dev':'');
 const meld=wat=>fetch(DIENST+'/tel',{method:'POST',body:wat,keepalive:true,credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>r.ok).catch(()=>false);
 async function telToestel(){const w=isApp()?'app':'web';if(!DIENST||d.tel[w])return;if(await meld(w)){d.tel[w]=1;save()}}
 function telBeurt(){if(!DIENST)return;const nu=Date.now(),nieuw=Math.abs(nu-(d.tel.t||0))>18e5;d.tel.t=nu;save();if(nieuw)meld('beurt')}
