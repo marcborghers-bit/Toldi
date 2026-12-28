@@ -43,8 +43,8 @@ const cellen = [...html.matchAll(/<tr><th scope="row">(.*?)<\/th><td>([^<]*)<\/t
 assert.equal(status, 200);
 const antw = [...html.matchAll(/<tr><th scope="row">([^<]*)<\/th>((?:<td>[^<]*(?:<br>[^<]*)?<\/td>){5})<\/tr>/g)].map(x => x[2].match(/[^<>]+(?=<)/g).filter(y => !/^\/?(td|br)$/.test(y)));
 assert.deepEqual(antw, [['15', '8', '53%', '83%', '33%', '6'], ['15', '8', '53%', '83%', '33%', '6']]);
-assert.deepEqual(cellen.map(c => c.slice(1)), [['1', '1', '1.236'], ['1', '1', '2'], ['0', '0', '0'], ['0', '0', '1.234']]);
-assert.ok(cellen[0][0].startsWith('Totaal sinds') && cellen[1][0] === 'Vandaag');
+assert.deepEqual(cellen.map(c => c.slice(1)), [['1', '1', '1,236'], ['1', '1', '2'], ['0', '0', '0'], ['0', '0', '1,234']]);
+assert.ok(cellen[0][0].startsWith('Total since') && cellen[1][0] === 'Today');
 db.exec('DELETE FROM tellers; DELETE FROM antwoorden');
 assert.equal((await pagina('?code=geheim'))[0], 200);
 console.log('Dienst in orde');
