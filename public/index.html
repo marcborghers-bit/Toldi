@@ -78,7 +78,7 @@ main h2{font-size:28px;margin:28px 0 8px}
 <main id="app"></main>
 <dialog id="dlg" aria-labelledby="dlgt"></dialog>
 <dialog id="tour" aria-labelledby="tt" aria-describedby="tp"><div id="spot"></div><div id="tcard"><div><span id="tn"></span><button id="tskip" data-go="tstop"></button></div><section aria-live="polite"><h2 id="tt"></h2><p id="tp"></p></section><section id="tl"></section><div class="nav"><button id="tprev" data-go="tprev"></button><button class="main" id="tnext" data-go="tnext"></button></div></div></dialog>
-<script src="data.js?v=18"></script><script src="grammar.js?v=18"></script>
+<script src="data.js?v=19"></script><script src="grammar.js?v=19"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),rnd=n=>Math.random()*n|0;
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -145,7 +145,8 @@ fw1:['Klik in de adresbalk op de knop voor web-apps. Dit kan vanaf Firefox 143.'
 fw2:['Zie je die knop niet? Open Toldi dan in Edge of Chrome.','Ce bouton n’apparaît pas ? Ouvrez Toldi dans Edge ou Chrome.','Can’t see that button? Open Toldi in Edge or Chrome.','Nicht zu sehen? Öffnen Sie Toldi in Edge oder Chrome.'],
 fx1:['Firefox kan Toldi op deze computer niet installeren. Open deze pagina in Chrome of Edge.','Firefox ne permet pas d’installer Toldi sur cet ordinateur. Ouvrez cette page dans Chrome ou Edge.','Firefox can’t install Toldi on this computer. Open this page in Chrome or Edge.','Firefox kann Toldi auf diesem Computer nicht installieren. Öffnen Sie diese Seite in Chrome oder Edge.'],
 goal:['Vragen per dag','Questions par jour','Questions per day','Fragen pro Tag'],goalN:['{n} van {m} vragen','{n} questions sur {m}','{n} of {m} questions','{n} von {m} Fragen'],goalOk:['Je hebt je doel voor vandaag gehaald.','Vous avez atteint votre objectif du jour.','You’ve reached your goal for today.','Sie haben Ihr Tagesziel erreicht.'],
-to:['Tot waar ben je met de grammatica?','Où en êtes-vous en grammaire ?','How far are you with the grammar?','Wie weit sind Sie mit der Grammatik?'],toP:['Toldi vraagt alles tot en met het onderdeel dat je aanduidt, door elkaar met de woorden.','Toldi vous interroge sur tout jusqu’à la partie choisie incluse, en alternance avec le vocabulaire.','Toldi asks everything up to and including the part you choose, mixed with the vocabulary.','Toldi fragt alles bis einschließlich des gewählten Teils ab, gemischt mit den Wörtern.'],
+to:['Welke grammatica wil je oefenen?','Quelle grammaire voulez-vous pratiquer ?','Which grammar do you want to practise?','Welche Grammatik möchten Sie üben?'],toP:['Toldi vraagt de onderdelen die je selecteert, door elkaar met de woorden. Selecteer je niets, dan oefen je alleen woorden.','Toldi vous interroge sur les parties sélectionnées, en alternance avec le vocabulaire. Sans sélection, vous ne pratiquez que le vocabulaire.','Toldi quizzes you on the parts you select, mixed with the vocabulary. If you select nothing, you practise vocabulary only.','Toldi fragt die ausgewählten Teile ab, gemischt mit den Wörtern. Ohne Auswahl üben Sie nur Wörter.'],
+chAll:['Alles selecteren','Tout sélectionner','Select all','Alle auswählen'],chNone:['Niets selecteren','Tout désélectionner','Clear all','Alle abwählen'],
 ready:['Klaar','Terminé','Done','Fertig'],start:['Beginscherm','Accueil','Home screen','Startbildschirm'],prev:['Terug','Retour','Back','Zurück'],
 ex:['Voorbeelden','Exemples','Examples','Beispiele'],
 gap:['Wat past in de zin?','Qu’est-ce qui convient dans la phrase ?','What fits in the sentence?','Was passt in den Satz?'],gapt:['Schrijf de juiste vorm.','Écrivez la forme correcte.','Write the correct form.','Schreiben Sie die richtige Form.'],
@@ -155,13 +156,13 @@ tp1:['Hiermee start je een korte reeks met woorden en grammatica door elkaar. Na
 tp2:['Hier zie je hoeveel vragen je vandaag al hebt beantwoord. Hoeveel het er per dag moeten zijn, kies je zelf.','Vous voyez ici combien de questions vous avez faites aujourd’hui. Vous choisissez vous-même votre objectif quotidien.','This shows how many questions you have answered today. You choose your own daily goal.','Hier sehen Sie, wie viele Fragen Sie heute schon beantwortet haben. Ihr Tagesziel legen Sie selbst fest.'],
 tp3:['Elk antwoord dat meteen juist is, levert een punt op. Tik op het scorebord voor je beste dagen.','Chaque réponse juste du premier coup rapporte un point. Touchez le tableau pour voir vos meilleurs jours.','Every answer you get right first time earns a point. Tap the scoreboard to see your best days.','Jede auf Anhieb richtige Antwort bringt einen Punkt. Tippen Sie auf den Punktestand, um Ihre besten Tage zu sehen.'],
 th4:['Woorden en grammatica','Vocabulaire et grammaire','Vocabulary and grammar','Wörter und Grammatik'],tp4:['Hier kun je alles rustig nalezen: de woorden per thema en de regels met voorbeelden. Je ziet ook hoeveel je al kent.','Vous pouvez tout relire ici : les mots par thème et les règles avec des exemples. Vous voyez aussi ce que vous connaissez déjà.','Look everything up here: the words by theme and the rules with examples. You also see how much you already know.','Hier können Sie alles in Ruhe nachlesen: die Wörter nach Thema und die Regeln mit Beispielen. Sie sehen auch, wie viel Sie schon können.'],
-tp5:['Kies je taal, je niveau, het aantal vragen per dag en tot waar je bent met de grammatica. Je kunt daar ook deze rondleiding opnieuw starten.','Choisissez la langue, le niveau, le nombre de questions par jour et où vous en êtes en grammaire. Vous pouvez aussi y revoir cette visite.','Choose your language, level, number of questions per day and how far you are with the grammar. You can also restart this tour there.','Wählen Sie Sprache, Niveau, Fragen pro Tag und wie weit Sie mit der Grammatik sind. Dort können Sie auch diesen Rundgang neu starten.'],
+tp5:['Kies je taal, je niveau, het aantal vragen per dag en welke grammatica je oefent. Je kunt daar ook deze rondleiding opnieuw starten.','Choisissez la langue, le niveau, le nombre de questions par jour et la grammaire à pratiquer. Vous pouvez aussi y revoir cette visite.','Choose your language, level, number of questions per day and which grammar you practise. You can also restart this tour there.','Wählen Sie Sprache, Niveau, Fragen pro Tag und welche Grammatik Sie üben. Dort können Sie auch diesen Rundgang neu starten.'],
 th6:['Hoe wil je beginnen?','Comment voulez-vous commencer ?','How do you want to start?','Wie möchten Sie beginnen?'],tp6:['Ken je al wat Hongaars, doe dan de niveautest. Anders begin je van nul.','Si vous connaissez déjà un peu le hongrois, faites le test de niveau. Sinon, partez de zéro.','If you already know some Hungarian, take the placement test. Otherwise, start from scratch.','Wenn Sie schon etwas Ungarisch können, machen Sie den Einstufungstest. Sonst fangen Sie bei null an.'],
 title:['Hongaars oefenen','Pratiquer le hongrois','Practise Hungarian','Ungarisch üben']};
 const W=THEMES.flatMap(t=>t.words.map(w=>({hu:w[0],tr:w.slice(1,5),f:w[5],n:w[6]?Date.parse(w[6])/864e5:-1/0,th:t.id}))),G=W.filter(w=>w.f),by=h=>W.find(w=>w.hu===h);
 /* grammatica per onderdeel: elke zin wordt een 'woord' met de volledige zin als sleutel; -ban/-ben gebruikt de woorden uit data.js */
 const TOP=CHAPTERS.flatMap(c=>c.topics.map(x=>(x.ch=c.n,x.id==='ban'?Object.assign(x,{name:TX.rule,items:G}):(x.items=x.items.map(([z,c,...tr])=>{const[a,o,b]=z.split(/[[\]]/),opts=o.split('|');return{hu:a+opts[0]+b,a,b,opts,ans:opts[0],cue:c.replace('!',''),typ:!!c&&c[0]!=='!',tr,top:x}}),x))));
-const top=id=>TOP.find(x=>x.id===id),upTo=()=>TOP.filter(x=>x.ch<=d.ch).flatMap(x=>x.items),ofCh=n=>TOP.filter(x=>x.ch===n).flatMap(x=>x.items);
+const top=id=>TOP.find(x=>x.id===id),on=n=>!d.off.includes(n),chosen=()=>TOP.filter(x=>on(x.ch)).flatMap(x=>x.items),ofCh=n=>TOP.filter(x=>x.ch===n).flatMap(x=>x.items);
 
 /* bewaard: d. Oefening van dit moment: s */
 const KEY='toldi1',WAIT=[0,1,2,4,8,16],day=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
@@ -169,8 +170,8 @@ let d={lang:'',level:'',w:{},g:{},p:{},tel:{}},s=null,view='home';
 try{Object.assign(d,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 /* eerste keer: de taal van het toestel, in de volgorde die de gebruiker daar koos; anders Engels */
 if(!LANGS.includes(d.lang))d.lang=(navigator.languages||[navigator.language]).map(x=>String(x).toLowerCase().split('-')[0]).find(l=>LANGS.includes(l))||'en';
-/* d.ch: het laatste onderdeel van de grammatica; d.goal: vragen per dag; d.q: [dag, aantal beantwoorde vragen] */
-d.ch||=d.level?2:1;d.goal||=20;
+/* d.off: de onderdelen van de grammatica die uit staan; standaard staan ze allemaal aan. Vroeger gold alles tot en met d.ch: die keuze blijft gelden; d.goal: vragen per dag; d.q: [dag, aantal beantwoorde vragen] */
+d.off||=d.level&&d.ch?CHAPTERS.map(c=>c.n).filter(n=>n>d.ch):[];delete d.ch;d.goal||=20;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch{}};
 const L=()=>LANGS.indexOf(d.lang),t=(k,o={})=>TX[k][L()].replace(/\{(\w)\}/g,(_,x)=>o[x]),tr=w=>w.tr[L()];
 const box=(q,g)=>(g?d.g:d.w)[q.hu]?.[0]||0,isDue=(w,g)=>{const x=(g?d.g:d.w)[w.hu];return x&&x[1]<=day()},known=(l,g)=>l.filter(w=>box(w,g)>=3).length;
@@ -206,8 +207,8 @@ const pick=(l,n,g)=>mix(l).sort((a,b)=>(isDue(b,g)?1:0)-(isDue(a,g)?1:0)||(d[g?'
 function wordQ(l,n=8){const adv=d.level==='b',out=[],p=pick(l,n);let k=0;for(let i=0;i<p.length;i+=4){const c=p.slice(i,i+4);if(!adv)c.forEach(w=>{if(!d.w[w.hu])out.push({w,m:'new'})});mix(c).forEach(w=>{const b=box(w);out.push({w,m:k++%2?'hu':b<(adv?1:2)?'me':'ty'})})}return out}
 /* de vele -ban/-ben-woorden mogen de andere onderwerpen niet verdringen: hoogstens 6 doen mee */
 function chapQ(l,n){const adv=d.level==='b';l=[...l.filter(w=>w.top),...pick(l.filter(w=>!w.top),6,1)];return pick(l,n,1).map((w,i)=>({w,g:1,m:w.top?adv&&w.typ&&i%3?'gapt':'gap':adv&&i%3?'tyf':'form'}))}
-/* een reeks: vijf woorden en vijf grammaticavragen door elkaar; een nieuw woord blijft voor zijn vraag staan */
-function mixQ(){const a=wordQ(W,5),b=chapQ(upTo(),5);return mix([...a.map(()=>a),...b.map(()=>b)]).map(l=>l.shift())}
+/* een reeks: vijf woorden en vijf grammaticavragen door elkaar, of tien woorden als alle grammatica uit staat; een nieuw woord blijft voor zijn vraag staan */
+function mixQ(){const b=chapQ(chosen(),5),a=wordQ(W,b.length?5:10);return mix([...a.map(()=>a),...b.map(()=>b)]).map(l=>l.shift())}
 function testQ(){const a=['szia','víz','ház','köszönöm','kenyér','gyerek','hideg','étterem'].map((h,i)=>({w:by(h),m:i%2?'me':'hu'}));return[...a,...['ház','kert','szoba','erdő'].map(h=>({w:by(h),g:1,m:'form'}))]}
 const ban=w=>w.f.slice(-3),stem=w=>w.f.slice(0,-3),flip=x=>x==='ban'?'ben':'ban';
 function options(q){const w=q.w;
@@ -256,7 +257,7 @@ function board(){show('board');const l=Object.entries(d.p).filter(x=>x[1]>0).sor
 /* overzichten: woorden per groep en grammatica per onderdeel */
 const words=()=>pop(t('words'),(W.some(fresh)?`<p>${t('freshP')}</p>`:'')+THEMES.map(x=>row('t:'+x.id,x.name[L()],W.filter(w=>w.th===x.id))).join(''));
 const group=id=>pop(THEMES.find(x=>x.id===id).name[L()],`<table class="rule">${W.filter(w=>w.th===id).map(w=>`<tr><td class="hu" lang="hu">${hear(w.hu,w.hu)}</td><td>${esc(tr(w))}</td></tr>`).join('')}</table>`,'words');
-const grams=()=>pop(t('gram'),CHAPTERS.filter(c=>c.n<=d.ch).map(c=>row('c:'+c.n,c.title[L()],ofCh(c.n),1)).join(''));
+const grams=()=>pop(t('gram'),CHAPTERS.filter(c=>on(c.n)).map(c=>row('c:'+c.n,c.title[L()],ofCh(c.n),1)).join('')||`<p>${t('toP')}</p>`);
 const chapter=n=>pop(CHAPTERS.find(c=>c.n===n).title[L()],TOP.filter(x=>x.ch===n).map(x=>row('x:'+x.id,x.name[L()],x.items,1)).join(''),'grams');
 /* de volledige regel: uitleg en tabel, in het overzicht en na elke grammaticavraag */
 const regel=x=>`<p>${x.rule[L()]}</p>${x.tab?`<div class="tab"><table class="rule">${x.tab.map(r=>`<tr>${r.map((c,i)=>`<td lang="hu"${i?' class="hu"':''}>${hear(c,c,'')}</td>`).join('')}</tr>`).join('')}</table></div>`:''}`;
@@ -266,7 +267,7 @@ function topic(x){const ex=h=>{const w=by(h);return`<tr><td><span class="hu">${h
 /* instellingen: elke keuze wordt meteen bewaard. Bij de eerste start komt deze pagina voor de niveautest; after is wat daarna komt */
 let after=null;
 function settings(){show('settings');const sel=(k,name,l)=>`<label>${name}<select data-set="${k}">${l.map(([v,x])=>`<option value="${v}"${d[k]==v?' selected':''}>${x}</option>`).join('')}</select></label>`;
-  $('app').innerHTML=`<h2>${t('set')}</h2><div class="set">${d.level?sel('lang',{nl:'Taal',fr:'Langue',en:'Language',de:'Sprache'}[d.lang],[...$('lang').options].map(o=>[o.value,o.text]))+sel('level',t('level'),[['a',t('beg')],['b',t('adv')]]):''}${sel('goal',t('goal'),[10,20,30,50,100].map(n=>[n,n]))}</div><h2 id="chq">${t('to')}</h2><p>${t('toP')}</p><fieldset class="pickc" aria-labelledby="chq">${CHAPTERS.map(c=>`<label><input type="radio" name="ch" data-set="ch" value="${c.n}"${d.ch===c.n?' checked':''}>${c.title[L()]}<small>${c.topics.map(x=>x.name[L()]).join(' · ')}</small></label>`).join('')}</fieldset>${d.level?`<div class="acts"><button data-go="test">${t('retest')}</button><button data-go="tour">${t('tour')}</button>${instB()}</div><p id="novoice"${voice?' hidden':''}>${t('sayNo')}</p><p>${t('priv')}</p>`:''}<div class="acts save"><button class="main" data-go="ready">${t(after?'next':'ready')}</button></div>`}
+  $('app').innerHTML=`<h2>${t('set')}</h2><div class="set">${d.level?sel('lang',{nl:'Taal',fr:'Langue',en:'Language',de:'Sprache'}[d.lang],[...$('lang').options].map(o=>[o.value,o.text]))+sel('level',t('level'),[['a',t('beg')],['b',t('adv')]]):''}${sel('goal',t('goal'),[10,20,30,50,100].map(n=>[n,n]))}</div><h2 id="chq">${t('to')}</h2><p>${t('toP')}</p><div class="acts"><button id="chall" data-go="chall">${t(d.off.length?'chAll':'chNone')}</button></div><fieldset class="pickc" aria-labelledby="chq">${CHAPTERS.map(c=>`<label><input type="checkbox" name="ch" value="${c.n}"${on(c.n)?' checked':''}>${c.title[L()]}<small>${c.topics.map(x=>x.name[L()]).join(' · ')}</small></label>`).join('')}</fieldset>${d.level?`<div class="acts"><button data-go="test">${t('retest')}</button><button data-go="tour">${t('tour')}</button>${instB()}</div><p id="novoice"${voice?' hidden':''}>${t('sayNo')}</p><p>${t('priv')}</p>`:''}<div class="acts save"><button class="main" data-go="ready">${t(after?'next':'ready')}</button></div>`}
 function begin(q,test){telBeurt();s={q,i:0,test:!!test,first:{},n:q.filter(x=>x.m!=='new').length,miss:[],done:false};show('quiz');ask()}
 function ask(){const q=s.q[s.i],w=q.w,ty=['ty','tyf','gapt'].includes(q.m),nw=q.m==='new';s.done=nw;s.sel='';hush();scrollTo(0,0);
   const opts=nw||ty?[]:options(q),pre=nw||q.m==='hu'||q.g&&!w.top?w.hu:''; // voorlezen kan meteen, tenzij het het antwoord zou verklappen: dan pas na het antwoord
@@ -303,7 +304,9 @@ function spot(roll){if(!$('tour').open)return;const q=TOUR[ti][1],o=$('spot').st
   const r=el.getBoundingClientRect(),x=Math.max(3,r.left-6);Object.assign(o,{left:x+'px',top:r.top-6+'px',width:Math.min(innerWidth-3,r.right+6)-x+'px',height:r.height+12+'px'})}
 addEventListener('resize',()=>spot(true));addEventListener('scroll',()=>spot());
 $('tour').addEventListener('close',()=>{document.body.style.paddingBottom='';$('tl').innerHTML='';d.tour=1;save();home()});
-const GO={tour,tstop:()=>$('tour').close(),tprev:()=>{ti--;tourStep();if(!ti)$('tnext').focus()},tnext:()=>{if(ti===(d.level?5:6))$('tour').close();else{ti++;tourStep()}},home:()=>home(),board,words,grams,settings,install,close:closeD,prompt:()=>{const p=prompt;prompt=null;closeD();p?.prompt()},ready:()=>{const a=after;after=null;a?a():home()},all:()=>begin(mixQ()),
+/* onderdelen aan- en uitzetten, elk apart of allemaal samen */
+function setCh(){d.off=[...document.querySelectorAll('[name=ch]:not(:checked)')].map(x=>+x.value);save();$('chall').textContent=t(d.off.length?'chAll':'chNone')}
+const GO={chall:()=>{const a=d.off.length>0;document.querySelectorAll('[name=ch]').forEach(x=>x.checked=a);setCh()},tour,tstop:()=>$('tour').close(),tprev:()=>{ti--;tourStep();if(!ti)$('tnext').focus()},tnext:()=>{if(ti===(d.level?5:6))$('tour').close();else{ti++;tourStep()}},home:()=>home(),board,words,grams,settings,install,close:closeD,prompt:()=>{const p=prompt;prompt=null;closeD();p?.prompt()},ready:()=>{const a=after;after=null;a?a():home()},all:()=>begin(mixQ()),
   test:()=>{const f=()=>begin(testQ(),true);if(d.level)f();else{after=f;settings()}},zero:()=>{d.level='a';save();begin(wordQ(W.filter(w=>w.th==='groet')))}};
 document.addEventListener('click',e=>{if(e.target===$('dlg')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeD();return}const b=e.target.closest('button');if(!b)return;const x=b.dataset;
   if(b.id==='home')home();else if(b.id==='go')step();else if(b.id==='hint')judge('');else if(x.say)say(x.say);else if(x.o)judge(x.o);
@@ -311,7 +314,7 @@ document.addEventListener('click',e=>{if(e.target===$('dlg')){const r=e.target.g
   else if(x.go?.startsWith('t:'))group(x.go.slice(2));else if(x.go?.startsWith('c:'))chapter(+x.go.slice(2));else if(x.go?.startsWith('x:'))topic(top(x.go.slice(2)));else if(x.go)GO[x.go]()});
 document.addEventListener('mousedown',e=>{if(e.target.closest('[data-c]'))e.preventDefault()});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&view==='quiz'&&(!e.target.closest('button,select')||s.done&&e.target.closest('.o'))){e.preventDefault();step()}else if(/^[1-4]$/.test(e.key)&&view==='quiz'&&!$('in')&&!s.done){const b=document.querySelectorAll('.o')[e.key-1];if(b)judge(b.dataset.o)}});
-document.addEventListener('change',e=>{const k=e.target.id||e.target.dataset.set,v=e.target.value;if(!k||k==='in')return;d[k]=k==='goal'||k==='ch'?+v:v;save();if(k==='lang'){if($('tour').open){tourStep();$('tl').querySelector('select').focus()}else view==='settings'?settings():home()}});
+document.addEventListener('change',e=>{if(e.target.name==='ch')return setCh();const k=e.target.id||e.target.dataset.set,v=e.target.value;if(!k||k==='in')return;d[k]=k==='goal'?+v:v;save();if(k==='lang'){if($('tour').open){tourStep();$('tl').querySelector('select').focus()}else view==='settings'?settings():home()}});
 home();telToestel();if(!d.level&&!d.tour)tour();
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch{}
 }</script></body></html>

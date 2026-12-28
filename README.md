@@ -16,7 +16,7 @@ De opmaak van het bestand staat bovenaan in het script. In het overzicht van de 
 
 ## Grammatica
 
-In de instellingen duidt de gebruiker aan tot welk onderdeel die is; Toldi vraagt dan alles tot en met dat onderdeel, door elkaar met de woorden. De onderwerpen en zinnen staan in `public/grammar.js`; de opmaak staat bovenaan in dat bestand. Schrijf eigen zinnen en neem niets over uit een leerboek: de repository is openbaar.
+In de instellingen zet de gebruiker elk onderdeel apart aan of uit; standaard staat alles aan. Toldi vraagt de gekozen onderdelen door elkaar met de woorden. De onderwerpen en zinnen staan in `public/grammar.js`; de opmaak staat bovenaan in dat bestand. Schrijf eigen zinnen en neem niets over uit een leerboek: de repository is openbaar.
 
 ## Dagtellers
 
