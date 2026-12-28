@@ -2,7 +2,7 @@
 
 App waarmee volwassenen Hongaarse woorden en grammatica oefenen, vanuit het Nederlands, Frans, Engels of Duits. Voor beginners en gevorderden.
 
-Proefversie: meer dan 650 woorden in 25 thema’s, grammatica in zestien onderdelen, een niveautest en herhaling met groeiende tussenpozen. De voortgang blijft op het toestel; er is geen account. Een kleine dienst telt anoniem het aantal toestellen, oefenbeurten en antwoorden per dag.
+Proefversie: meer dan 650 woorden in 25 thema’s, grammatica in zestien onderdelen, een niveautest en herhaling met groeiende tussenpozen. De voortgang blijft op het toestel; er is geen account. Via de instellingen gaat ze in een bestand mee naar een ander toestel. Een kleine dienst telt anoniem het aantal toestellen, oefenbeurten en antwoorden per dag.
 
     python3 -m http.server 8000 --directory public   # uitproberen op http://localhost:8000
     pip install playwright && playwright install chromium
