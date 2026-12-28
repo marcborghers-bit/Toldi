@@ -16,4 +16,5 @@ App om Hongaars te oefenen. Doelgroep: volwassenen, beginners en gevorderden. Br
 - Laat nieuwe Hongaarse woorden, vormen en regels nalezen door iemand die de taal goed kent.
 - De voortgang staat in localStorage onder `toldi1`, met het Hongaarse woord als sleutel. Bestaande voortgang moet blijven laden.
 - Het beginscherm blijft eenvoudig: oefenen, scorebord en knoppen naar de overzichten. Oefenen mengt altijd woorden en grammatica. Instellingen staan samen op één pagina.
+- Alle Hongaarse tekst kan voorgelezen worden, met de stem van het toestel (`hear` in `index.html`). Bij een vraag nooit zo dat het antwoord verklapt wordt.
 - Knoppen verspringen niet tussen vragen. Geen tracking of externe bestanden. Uitzondering op vraag van Marc: anonieme dagtellers via `dienst/` (Cloudflare), alleen aantallen per dag.
