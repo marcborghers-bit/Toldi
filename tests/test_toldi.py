@@ -88,9 +88,28 @@ def grammatica(url, taal):
         g.click("[data-go=zero]")
         assert g.query_selector("#quiz") and not g.is_visible("#cog")
         # voortgang van voor de instellingen blijft geldig
-        zet(level="a", ch=0)
+        aan = lambda: [int(x.get_attribute("value")) for x in g.query_selector_all("[name=ch]:checked")]
+        for oud, verwacht in [({}, 16), ({"ch": 0}, 16), ({"ch": 1}, 1), ({"ch": 10}, 10), ({"ch": 16}, 16)]:
+            zet(level="a", **oud)
+            g.click("#cog")
+            assert aan() == list(range(1, verwacht + 1)), (oud, aan())
+        # alles uit en weer aan met één knop, en onthouden
+        g.click("#chall")
+        assert aan() == [] and stand()["off"] == list(range(1, 17)) and "ch" not in stand()
+        g.reload()
+        g.click("[data-go=grams]")
+        assert g.locator('#dlg .th').count() == 0 and g.locator("#dlg p").count() == 1
+        g.click("[data-go=close]")
+        g.click("[data-go=all]")  # zonder grammatica: tien woorden
+        vragen = [u for u in g.evaluate(SPEEL, alles) if not u.get("nieuw")]
+        assert len(vragen) == 10 and all(u["ok"] and u["uithu"] is not None for u in vragen) and not stand()["g"]
+        g.click("#home")
         g.click("#cog")
-        assert g.is_checked("[name=ch][value='2']")
+        knop = g.inner_text("#chall")
+        g.click("#chall")
+        assert aan() == list(range(1, 17)) and stand()["off"] == [] and g.inner_text("#chall") != knop
+        g.uncheck("[name=ch][value='4']")
+        assert stand()["off"] == [4] and g.inner_text("#chall") == knop
         # overzichten: elk onderdeel en elk onderwerp past op het scherm
         zet(level="a", ch=16)
         g.click("[data-go=grams]")
@@ -130,24 +149,25 @@ def grammatica(url, taal):
             assert len(hoogte) == 1, f"knop verspringt: {taal} {hoogte}"
             assert gemengd > beurt / 2 and (getypt > 0) == (niveau == "b")
             assert stand()["q"][1] == (beurt + 1) * 10
-        # niet verder dan het gekozen onderdeel
-        for ch in (1, 2, 10):
+        # alleen de gekozen onderdelen, in elke combinatie
+        for keuze in ({1}, {2, 9}, {3, 5, 8, 12, 16}):
             zet(level="a", ch=16)
             g.click("#cog")
-            g.check(f"[name=ch][value='{ch}']")
+            for c in set(range(1, 17)) - keuze:
+                g.uncheck(f"[name=ch][value='{c}']")
             g.click("[data-go=ready]")
             g.click("[data-go=grams]")
-            assert g.locator('[data-go^="c:"]').count() == ch
+            assert [int(x.get_attribute("data-go")[2:]) for x in g.query_selector_all('[data-go^="c:"]')] == sorted(keuze)
             g.click("[data-go=close]")
             gezien = lambda: {zinnen[z] for z in set(stand()["g"]) & set(zinnen)}
             for beurt in range(90):  # minstens 30 beurten, en verder tot ook het kleinste onderdeel aan de beurt was
-                if beurt >= 30 and gezien() >= set(range(1, ch + 1)):
+                if beurt >= 30 and gezien() >= keuze:
                     break
                 g.click("[data-go=all]")
                 uit = g.evaluate(SPEEL, alles)
                 assert all(u.get("ok") or u.get("nieuw") for u in uit), uit
                 g.click("#home")
-            assert gezien() == set(range(1, ch + 1)), (ch, gezien())
+            assert gezien() == keuze, (keuze, gezien())
         b.close()
     return fouten
 
@@ -307,8 +327,8 @@ def main():
                 g.click("#go")
 
             g.click("[data-go=test]")
-            assert g.locator("[name=ch]").count() == 16 and g.is_checked("[name=ch][value='1']")
-            assert g.locator("[data-set]:not([name=ch])").count() == 1 and g.is_visible("#lang")
+            assert g.locator("[name=ch]:checked").count() == 16  # standaard staat alles aan
+            assert g.locator("[data-set]").count() == 1 and g.is_visible("#lang")
             assert g.evaluate("document.documentElement.scrollWidth") <= 375
             g.click("[data-go=ready]")
             while g.query_selector("#quiz"):
@@ -321,15 +341,15 @@ def main():
             # instellingen: alles op één pagina en meteen bewaard
             assert not g.is_visible("#lang") and g.locator("#app .th").count() == 1 and "12" in g.inner_text(".day")
             g.click("#cog")
-            assert g.locator("[data-set]:not([name=ch])").count() == 3
+            assert g.locator("[data-set]").count() == 3
             g.select_option("[data-set=level]", "a")
             g.select_option("[data-set=goal]", "10")
-            g.check("[name=ch][value='3']")
+            g.uncheck("[name=ch][value='3']")
             ander = "de" if taal == "nl" else "nl"
             g.select_option("[data-set=lang]", ander)
-            assert g.evaluate("document.documentElement.lang") == ander and g.is_checked("[name=ch][value='3']")
+            assert g.evaluate("document.documentElement.lang") == ander and not g.is_checked("[name=ch][value='3']")
             g.select_option("[data-set=lang]", taal)
-            assert [stand()[k] for k in ("lang", "level", "goal", "ch")] == [taal, "a", 10, 3]
+            assert [stand()[k] for k in ("lang", "level", "goal", "off")] == [taal, "a", 10, [3]]
             assert g.evaluate("document.documentElement.scrollWidth") <= 375
             g.click("[data-go=ready]")
             assert g.locator("#app .day + p").count() == 1  # doel van vandaag gehaald
