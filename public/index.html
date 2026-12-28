@@ -78,7 +78,7 @@ main h2{font-size:28px;margin:28px 0 8px}
 <main id="app"></main>
 <dialog id="dlg" aria-labelledby="dlgt"></dialog>
 <dialog id="tour" aria-labelledby="tt" aria-describedby="tp"><div id="spot"></div><div id="tcard"><div><span id="tn"></span><button id="tskip" data-go="tstop"></button></div><section aria-live="polite"><h2 id="tt"></h2><p id="tp"></p></section><section id="tl"></section><div class="nav"><button id="tprev" data-go="tprev"></button><button class="main" id="tnext" data-go="tnext"></button></div></div></dialog>
-<script src="data.js?v=15"></script><script src="grammar.js?v=15"></script>
+<script src="data.js?v=16"></script><script src="grammar.js?v=16"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),rnd=n=>Math.random()*n|0;
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -200,8 +200,8 @@ const SPK='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="curre
 /* Hongaarse tekst die je kunt aantikken; html is wat er staat, x wat de stem zegt */
 const hear=(html,x,ic=SPK)=>(x=spoken(x))?`<button class="hear" lang="hu" data-say="${esc(x)}"${voice?'':' disabled'}>${html}${ic}</button>`:html;
 
-/* vragen */
-const pick=(l,n,g)=>mix(l).sort((a,b)=>(isDue(b,g)?1:0)-(isDue(a,g)?1:0)||(d[g?'g':'w'][a.hu]?1:0)-(d[g?'g':'w'][b.hu]?1:0)||(fresh(b)?1:0)-(fresh(a)?1:0)).slice(0,n);
+/* vragen: eerst wat aan herhaling toe is, dan wat al geoefend is, dan nieuwe woorden. Dat laatste geldt niet voor grammatica, anders gaan alle vragen over -ban en -ben */
+const pick=(l,n,g)=>mix(l).sort((a,b)=>(isDue(b,g)?1:0)-(isDue(a,g)?1:0)||(d[g?'g':'w'][a.hu]?1:0)-(d[g?'g':'w'][b.hu]?1:0)||(g?0:(fresh(b)?1:0)-(fresh(a)?1:0))).slice(0,n);
 /* woorden komen om de beurt in twee richtingen: naar het Hongaars (kiezen of schrijven) en uit het Hongaars */
 function wordQ(l,n=8){const adv=d.level==='b',out=[],p=pick(l,n);let k=0;for(let i=0;i<p.length;i+=4){const c=p.slice(i,i+4);if(!adv)c.forEach(w=>{if(!d.w[w.hu])out.push({w,m:'new'})});mix(c).forEach(w=>{const b=box(w);out.push({w,m:k++%2?'hu':b<(adv?1:2)?'me':'ty'})})}return out}
 /* de vele -ban/-ben-woorden mogen de andere onderwerpen niet verdringen: hoogstens 6 doen mee */
