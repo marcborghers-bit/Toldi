@@ -441,6 +441,31 @@ def main():
                 if g.query_selector("#fb.no"):
                     g.click("#go")
         assert zinnen >= 20, f"te weinig andere grammatica: {zinnen}"
+        # hint: bij elke vraag, toont het antwoord en telt als fout, ook als het juiste antwoord al getypt is
+        for i, (taal, hint) in enumerate(zip(["nl", "fr", "en", "de"], ["Hint", "Indice", "Hint", "Tipp"])):
+            g = venster(b, viewport={"width": 320, "height": 568}, locale=taal, service_workers="block").new_page()
+            g.on("pageerror", lambda e: fouten.append(str(e)))
+            g.goto(url)
+            g.evaluate("l=>localStorage.toldi1=JSON.stringify({lang:l,level:'b',ch:16,tour:1,w:{},g:{}})", taal)
+            g.reload()
+            g.click("[data-go=all]")
+            soorten, terug = set(), {w[1 + i]: w[0] for t in g.evaluate("THEMES") for w in t["words"]}
+            onder = lambda: round(g.evaluate("(b=>b.bottom)(document.querySelector('#go').getBoundingClientRect())"))
+            while g.query_selector("#quiz"):
+                typen = g.query_selector("#in") is not None
+                knop = "#hint" if typen else "#go"
+                soorten.add((typen, g.query_selector("#card u") is not None))
+                assert g.inner_text(knop) == hint and g.evaluate("document.documentElement.scrollWidth") <= 320
+                plek = onder()
+                if typen and g.inner_text("#card .hu") in terug:
+                    g.fill("#in", terug[g.inner_text("#card .hu")])
+                g.click(knop)
+                assert g.get_attribute("#fb", "class") == "no" and g.locator("#hint").count() == 0
+                assert g.locator("#rl .right, #fb b").count() and onder() == plek
+                g.click("#go")
+            st = json.loads(g.evaluate("localStorage.toldi1"))
+            assert len(soorten) >= 3 and g.inner_text(".big") == "0" and not sum(st.get("p", {}).values())
+            assert len(st["w"]) + len(st["g"]) == 10 and all(x[0] == 1 for x in [*st["w"].values(), *st["g"].values()]), st
         # rondleiding: vanzelf bij de eerste start, daarna alleen nog via de instellingen
         for breedte, hoogte in ((320, 568), (375, 700), (1280, 800), (740, 360)):
             for i, taal in enumerate(["nl", "fr", "en", "de"]):
