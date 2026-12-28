@@ -3,7 +3,13 @@ import concurrent.futures, datetime, functools, http.server, json, multiprocessi
 from playwright.sync_api import sync_playwright
 
 # systeem: (user agent, aantal vingers, aantal stappen, een woord uit de uitleg per taal)
+EXTERN = ["externe browser", "navigateur externe", "external browser", "externem Browser"]
 SYSTEMEN = {
+    "messenger-iphone": ("Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [FBAN/MessengerForiOS;FBAV/540.0.0.0;FBDV/iPhone15,2;FBSN/iOS]", 5, 3, EXTERN),
+    "facebook-iphone": ("Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1 [FBAN/FBIOS;FBAV/540.0.0.0]", 5, 3, EXTERN),
+    "app-iphone": ("Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148", 5, 3, EXTERN),
+    "instagram-android": ("Mozilla/5.0 (Linux; Android 15; Pixel 8; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/143.0.0.0 Mobile Safari/537.36 Instagram 410.0.0.0 Android", 5, 3, EXTERN),
+    "chrome-iphone": ("Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/143.0.0.0 Mobile/15E148 Safari/604.1", 5, 3, ["Zet op beginscherm", "Sur l’écran d’accueil", "Add to Home Screen", "Zum Home-Bildschirm"]),
     "iphone": ("Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1", 5, 3, ["Zet op beginscherm", "Sur l’écran d’accueil", "Add to Home Screen", "Zum Home-Bildschirm"]),
     "ipad": ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15", 5, 3, ["Zet op beginscherm", "Sur l’écran d’accueil", "Add to Home Screen", "Zum Home-Bildschirm"]),
     "android": ("Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36", 5, 3, ["startscherm", "écran d’accueil", "Home screen", "Startbildschirm"]),

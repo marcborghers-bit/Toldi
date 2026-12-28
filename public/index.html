@@ -73,7 +73,7 @@ main h2{font-size:28px;margin:28px 0 8px}
 <main id="app"></main>
 <dialog id="dlg" aria-labelledby="dlgt"></dialog>
 <dialog id="tour" aria-labelledby="tt" aria-describedby="tp"><div id="spot"></div><div id="tcard"><div><span id="tn"></span><button id="tskip" data-go="tstop"></button></div><section aria-live="polite"><h2 id="tt"></h2><p id="tp"></p></section><section id="tl"></section><div class="nav"><button id="tprev" data-go="tprev"></button><button class="main" id="tnext" data-go="tnext"></button></div></div></dialog>
-<script src="data.js?v=13"></script><script src="grammar.js?v=13"></script>
+<script src="data.js?v=14"></script><script src="grammar.js?v=14"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),rnd=n=>Math.random()*n|0;
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -117,6 +117,11 @@ inst:['Installeren als app','Installer l’application','Install as an app','Als
 instP:['Toldi krijgt dan een eigen icoon en werkt ook zonder internet.','Toldi aura sa propre icône et fonctionnera aussi sans connexion.','Toldi gets its own icon and also works offline.','Toldi erhält ein eigenes Symbol und funktioniert auch ohne Internet.'],
 instGo:['Nu installeren','Installer maintenant','Install now','Jetzt installieren'],close:['Sluiten','Fermer','Close','Schließen'],
 instOwn:['De app houdt een eigen voortgang bij. Wat je al in de browser hebt geoefend, gaat niet mee.','L’application enregistre sa propre progression. Celle du navigateur n’est pas reprise.','The app keeps its own progress. What you have already practised in the browser is not carried over.','Die App speichert einen eigenen Fortschritt. Was Sie bereits im Browser geübt haben, wird nicht übernommen.'],
+embP:['Je bekijkt Toldi nu binnen een andere app, en daar lukt installeren niet. Open Toldi eerst in je gewone browser.','Vous consultez Toldi dans une autre application, où l’installation n’est pas possible. Ouvrez d’abord Toldi dans votre navigateur habituel.','You’re viewing Toldi inside another app, where installing isn’t possible. Open Toldi in your regular browser first.','Sie sehen Toldi gerade in einer anderen App. Dort ist die Installation nicht möglich. Öffnen Sie Toldi zuerst in Ihrem normalen Browser.'],
+emb1:['Tik bovenaan of onderaan op <b>•••</b> of <b>⋮</b>.','Touchez <b>•••</b> ou <b>⋮</b> en haut ou en bas de l’écran.','Tap <b>•••</b> or <b>⋮</b> at the top or bottom of the screen.','Tippen Sie oben oder unten auf <b>•••</b> oder <b>⋮</b>.'],
+emb2:['Kies <b>Openen in externe browser</b>. De naam kan per app wat verschillen.','Choisissez <b>Ouvrir dans un navigateur externe</b>. Le nom peut varier selon l’application.','Choose <b>Open in external browser</b>. The name may vary from app to app.','Wählen Sie <b>In externem Browser öffnen</b>. Der Name kann je nach App abweichen.'],
+emb3:['Tik daar op het beginscherm van Toldi opnieuw op <b>Installeren als app</b>.','Sur l’écran d’accueil de Toldi, touchez à nouveau <b>Installer l’application</b>.','There, tap <b>Install as an app</b> again on Toldi’s start screen.','Tippen Sie dort auf dem Startbildschirm von Toldi erneut auf <b>Als App installieren</b>.'],
+embN:['Vind je die optie niet? Kopieer dan de link en plak die in Safari of Chrome. Wat je hier al hebt geoefend, gaat niet mee.','Vous ne trouvez pas cette option ? Copiez le lien et collez-le dans Safari ou Chrome. Ce que vous avez déjà fait ici n’est pas repris.','Can’t find that option? Copy the link and paste it into Safari or Chrome. What you have already practised here is not carried over.','Sie finden diese Option nicht? Kopieren Sie den Link und fügen Sie ihn in Safari oder Chrome ein. Was Sie hier bereits geübt haben, wird nicht übernommen.'],
 ios1:['Tik op de deelknop {s}. Zie je die niet? Tik dan eerst op <b>•••</b>.','Touchez le bouton de partage {s}. Il n’apparaît pas ? Touchez d’abord <b>•••</b>.','Tap the share button {s}. Can’t see it? Tap <b>•••</b> first.','Tippen Sie auf die Teilen-Taste {s}. Nicht zu sehen? Tippen Sie zuerst auf <b>•••</b>.'],
 ios2:['Scrol naar beneden en kies <b>Zet op beginscherm</b>.','Faites défiler et choisissez <b>Sur l’écran d’accueil</b>.','Scroll down and choose <b>Add to Home Screen</b>.','Scrollen Sie nach unten und wählen Sie <b>Zum Home-Bildschirm</b>.'],
 ios3:['Tik op <b>Voeg toe</b>.','Touchez <b>Ajouter</b>.','Tap <b>Add</b>.','Tippen Sie auf <b>Hinzufügen</b>.'],
@@ -197,12 +202,14 @@ function why(w){const v=ban(w)==='ban'?'back':'front';return(w.hu==='fürdőszob
 /* installeren: uitleg volgens het systeem; waar de browser het toelaat, een knop die meteen installeert */
 const UA=navigator.userAgent,touchMac=/Macintosh/.test(UA)&&navigator.maxTouchPoints>1; // een iPad meldt zich als Mac
 const OS=/iPhone|iPad|iPod/.test(UA)||touchMac?'ios':/Android/.test(UA)?'and':/Firefox\//.test(UA)?(/Windows/.test(UA)?'fw':'fx'):/Macintosh/.test(UA)&&!/Chrom|Edg/.test(UA)?'mac':'pc';
+// Toldi geopend binnen Messenger, Facebook, Instagram enzovoort: installeren kan daar niet. Een iPhone-app zonder eigen naam herken je aan het ontbreken van Safari, een Android-app aan 'wv'
+const EMB=/FBAN|FBAV|FB_IAB|Messenger|Instagram|Barcelona|LinkedInApp|Snapchat|Pinterest|musical_ly|Bytedance|TikTok|Twitter|\bLine\/|GSA\//.test(UA)||OS==='and'&&/; wv\)/.test(UA)||OS==='ios'&&!/Safari\//.test(UA);
 const SHARE='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V2M8 6l4-4 4 4M8 10H5v12h14V10h-3"/></svg>';
 let prompt=null;const isApp=()=>navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
 const instB=()=>isApp()?'':`<button class="inst" data-go="install">${t('inst')}</button>`;
 let instOpen=false; // de uitleg over installeren staat open
-function guide(){instOpen=true;const l=[1,2,3].filter(i=>TX[OS+i]).map(i=>t(OS+i,{s:SHARE}));
-  $('dlg').innerHTML=`<h2 id="dlgt">${t('inst')}</h2><p>${t('instP')}</p>${prompt?'':l.length>1?`<ol>${l.map(x=>`<li>${x}</li>`).join('')}</ol>`:`<p>${l[0]}</p>`}${OS==='ios'||OS==='mac'?`<p class="note">${t('instOwn')}</p>`:''}<div class="acts">${prompt?`<button class="main" data-go="prompt">${t('instGo')}</button>`:''}<button data-go="close">${t('close')}</button></div>`}
+function guide(){instOpen=true;const k=EMB?'emb':OS,l=[1,2,3].filter(i=>TX[k+i]).map(i=>t(k+i,{s:SHARE}));
+  $('dlg').innerHTML=`<h2 id="dlgt">${t('inst')}</h2><p>${t(EMB?'embP':'instP')}</p>${prompt?'':l.length>1?`<ol>${l.map(x=>`<li>${x}</li>`).join('')}</ol>`:`<p>${l[0]}</p>`}${EMB||OS==='ios'||OS==='mac'?`<p class="note">${t(EMB?'embN':'instOwn')}</p>`:''}<div class="acts">${prompt?`<button class="main" data-go="prompt">${t('instGo')}</button>`:''}<button data-go="close">${t('close')}</button></div>`}
 const install=()=>{guide();$('dlg').showModal()},closeD=()=>$('dlg').close();
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt=e;if($('dlg').open&&instOpen)guide()});
 addEventListener('appinstalled',()=>{prompt=null;closeD();document.querySelector('.inst')?.remove()});
