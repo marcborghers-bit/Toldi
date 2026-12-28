@@ -33,9 +33,16 @@ if(!ty&&!opties.length){uit.push({nieuw:1,zin});$('#go').click();continue}if(!a|
 const k=$('#card'),h=$('#go').getBoundingClientRect().bottom;uit.push({zin,a,ty,vert:[...document.querySelectorAll('.o small')].map(x=>[x.parentNode.dataset.o,x.textContent]),keus:opties.length,regel:$('#rl p')?.textContent,rijen:document.querySelectorAll('#rl tr').length,uithu:$('#card p')?null:!!$('#card .hu[lang]'),ok:$('#fb').className==='ok',vol:$('#card u')?.textContent,past:k.scrollHeight<=k.clientHeight&&k.scrollWidth<=k.clientWidth&&document.documentElement.scrollWidth<=innerWidth,h:Math.round(h)});$('#go').click()}return uit}"""
 
 
-def venster(b, rondleiding=False, **opties):
+# een toestel met een Hongaarse stem, die pas na een tijdje geladen is; gezegd houdt bij wat er voorgelezen is
+STEM = """window.gezegd=[];window.stemmen=[];Object.defineProperty(window,'speechSynthesis',{value:{getVoices:()=>stemmen,speak:u=>gezegd.push([u.text,u.lang,u.rate]),cancel(){}}});
+window.SpeechSynthesisUtterance=function(x){this.text=x};stemmen=[{lang:'nl-NL'},{lang:'hu-HU',localService:true}];"""
+
+
+def venster(b, rondleiding=False, stem=True, **opties):
     """Een nieuw toestel; de rondleiding van de eerste start is al gezien, tenzij de test die zelf nakijkt."""
     c = b.new_context(**opties)
+    if stem:
+        c.add_init_script(STEM)
     if not rondleiding:
         c.add_init_script("""if(!localStorage.toldi1)localStorage.toldi1='{"tour":1}'""")
     return c
@@ -142,6 +149,102 @@ def grammatica(url, taal):
     return fouten
 
 
+def uitspraak(url, taal):
+    """Alles wat Hongaars is kan voorgelezen worden, maar nooit zo dat het een antwoord verklapt. Draait per taal in een eigen proces."""
+    i, fouten = ["nl", "fr", "en", "de"].index(taal), []
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        g = venster(b, viewport={"width": 320, "height": 640}, locale=taal, service_workers="block").new_page()
+        g.on("pageerror", lambda e: fouten.append(str(e)))
+        g.clock.set_fixed_time(datetime.datetime(2035, 1, 1, 12))  # geen nieuwe woorden meer: die gaan bij het oefenen voor
+        g.goto(url)
+        zet = lambda **d: (g.evaluate("d=>localStorage.toldi1=JSON.stringify(d)", {"lang": taal, "w": {}, "g": {}, "p": {}, "tour": 1, **d}), g.reload())
+        zegt = lambda x: g.evaluate("x=>{gezegd=[];x.click();return gezegd.map(y=>y[0])}", x)
+        woorden = [w for t in g.evaluate("THEMES") for w in t["words"]]
+        naar = {w[0]: w[1 + i] for w in woorden}
+        vormen = {w[5] for w in woorden}
+        zinnen = {re.sub(r"\[([^|\]]*)[^\]]*\]", r"\1", z[0]) for c in g.evaluate("fetch('grammar.js').then(r=>r.text()).then(x=>new Function(x+';return CHAPTERS')())") for o in c["topics"] for z in o["items"]}
+        zuiver = lambda x: re.sub(r",?\s*–", "", x).strip()
+        zinnen = {zuiver(z) for z in zinnen}
+        # overzichten: elk woord, en elke vorm in de tabellen
+        zet(level="b", ch=16)
+        g.click("[data-go=words]")
+        for th in g.evaluate("THEMES"):
+            g.click(f'[data-go="t:{th["id"]}"]')
+            assert [zegt(x) for x in g.query_selector_all("#dlg .hear")] == [[w[0]] for w in th["words"]]
+            g.click(".back")
+        g.click("[data-go=close]")
+        g.click("[data-go=grams]")
+        for c in [x.get_attribute("data-go") for x in g.query_selector_all("#dlg .th")]:
+            g.click(f'[data-go="{c}"]')
+            for x in [x.get_attribute("data-go") for x in g.query_selector_all("#dlg .th")]:
+                g.click(f'[data-go="{x}"]')
+                assert not g.evaluate("[...document.querySelectorAll('#dlg td[lang=hu],#dlg span.hu')].filter(x=>/[a-z0-9]/i.test(x.textContent)&&!x.querySelector('.hear:enabled')).length"), x
+                for h in g.query_selector_all("#dlg .hear"):
+                    tekst = zegt(h)[0]
+                    assert tekst == re.sub("^-", "", zuiver(h.inner_text())), (x, tekst)
+                g.click(".back")
+            g.click(".back")
+        g.click("[data-go=close]")
+        # oefenen: vooraf alleen het Hongaars dat al in de vraag staat, na het antwoord altijd het hele antwoord
+        soorten = set()
+        for beurt in range(12):
+            # om de drie beurten zijn de vormen met -ban en -ben aan herhaling toe, zodat elke soort vraag zeker voorkomt
+            zet(level="ab"[beurt % 2], ch=[2, 16][beurt % 4 // 2], g={w[0]: [1, 0] for w in woorden if w[5] and beurt % 3 == 0})
+            g.click("[data-go=all]")
+            while g.query_selector("#quiz"):
+                kop, spk = g.inner_text("#card .hu"), g.locator(".spk")
+                nieuw = not g.query_selector("#in") and not g.query_selector(".o")
+                plek = g.locator(".spk").bounding_box()
+                if spk.is_visible():
+                    assert kop in naar and zegt(spk.element_handle()) == [kop], kop
+                else:
+                    assert kop not in naar or naar[kop] == kop or "…" in kop or kop in naar.values(), kop
+                if not nieuw:
+                    g.click("#go")
+                    assert spk.is_visible() and spk.bounding_box() == plek
+                    gezegd = zegt(spk.element_handle())[0]
+                    soort = "zin" if "…" in kop else "vorm" if gezegd in vormen else "woord"
+                    assert gezegd in {"zin": zinnen, "vorm": vormen, "woord": naar}[soort], gezegd
+                    soorten.add(soort)
+                    if soort == "woord":  # elk mogelijk antwoord is een Hongaars woord dat je kunt beluisteren
+                        for o in g.query_selector_all(".o"):
+                            x = zegt(o)[0]
+                            assert x in naar and {x, naar[x]} <= {o.get_attribute("data-o"), o.query_selector("small").inner_text()}, x
+                g.click("#go")
+            assert all(zegt(x) for x in g.query_selector_all("#app .hear"))
+        assert soorten == {"zin", "vorm", "woord"}, soorten
+        # Enter gaat na het antwoord verder, ook als het antwoord nog de focus heeft
+        zet(level="b", ch=1)
+        g.click("[data-go=all]")
+        while not g.query_selector(".o"):
+            g.click("#go"), g.click("#go")
+        voor = g.inner_html(".top")
+        g.click(".o >> nth=0")
+        g.keyboard.press("Enter")
+        assert g.query_selector("#go") and g.inner_html(".top") != voor
+        # zonder Hongaarse stem: geen knoppen, wel uitleg bij de instellingen; komt de stem later, dan verschijnt alles
+        c = venster(b, viewport={"width": 320, "height": 640}, locale=taal, service_workers="block")
+        c.add_init_script("stemmen=[{lang:'nl-NL'}]")
+        g = c.new_page()
+        g.on("pageerror", lambda e: fouten.append(str(e)))
+        g.goto(url)
+        g.click("[data-go=zero]")
+        assert not g.is_visible(".spk")
+        g.click("#home")
+        g.click("[data-go=words]")
+        g.click('[data-go="t:groet"]')
+        assert g.locator(".hear:enabled").count() == 0 and not g.is_visible(".hear svg")
+        g.click("[data-go=close]")
+        g.click("#cog")
+        assert g.is_visible("#novoice")
+        g.evaluate("stemmen=[{lang:'hu_HU'}];document.dispatchEvent(new Event('visibilitychange'))")
+        assert not g.is_visible("#novoice")
+        c.close()
+        b.close()
+    return fouten
+
+
 def main():
     nummers = re.findall(r"toldi-v(\d+)", (PUB / "sw.js").read_text()) + re.findall(r"\.js\?v=(\d+)", (PUB / "index.html").read_text())
     assert len(nummers) == 3 and len(set(nummers)) == 1, f"nummer in sw.js en index.html verschilt: {nummers}"
@@ -150,7 +253,7 @@ def main():
     url = f"http://127.0.0.1:{srv.server_address[1]}/"
     fouten = []
     pool = concurrent.futures.ProcessPoolExecutor(4, multiprocessing.get_context("spawn"))
-    grammatica_taken = [pool.submit(grammatica, url, taal) for taal in ["nl", "fr", "en", "de"]]
+    taken = [pool.submit(f, url, taal) for f in (grammatica, uitspraak) for taal in ["nl", "fr", "en", "de"]]
     with sync_playwright() as p:
         b = p.chromium.launch()
         for taal in ["nl", "fr", "en", "de"]:
@@ -366,7 +469,7 @@ def main():
             g = venster(b, True, locale="nl", service_workers="block").new_page()
             g.goto(url)
             g.keyboard.press("Escape") if weg == "toets" else g.click("#tskip")
-            g.wait_for_function("JSON.parse(localStorage.toldi1).tour===1")
+            g.wait_for_function("localStorage.toldi1&&JSON.parse(localStorage.toldi1).tour===1")
             g.reload()
             assert not g.is_visible("#tour") and g.is_visible("[data-go=zero]")
         # wie al oefende voor er een rondleiding was, krijgt ze niet vanzelf
@@ -431,7 +534,7 @@ def main():
             assert gemeld == [soort, soort, "beurt", "beurt"], gemeld
             c.close()
         b.close()
-    for taak in grammatica_taken:
+    for taak in taken:
         fouten += taak.result()
     pool.shutdown()
     srv.shutdown()
