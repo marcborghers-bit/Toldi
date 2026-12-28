@@ -2,7 +2,7 @@
 
 App waarmee volwassenen Hongaarse woorden en grammatica oefenen, vanuit het Nederlands, Frans, Engels of Duits. Voor beginners en gevorderden.
 
-Proefversie: meer dan 650 woorden in 25 thema’s, grammatica in zestien onderdelen, een niveautest en herhaling met groeiende tussenpozen. De voortgang blijft op het toestel; er is geen account. Een kleine dienst telt anoniem het aantal toestellen en oefenbeurten per dag.
+Proefversie: meer dan 650 woorden in 25 thema’s, grammatica in zestien onderdelen, een niveautest en herhaling met groeiende tussenpozen. De voortgang blijft op het toestel; er is geen account. Een kleine dienst telt anoniem het aantal toestellen, oefenbeurten en antwoorden per dag.
 
     python3 -m http.server 8000 --directory public   # uitproberen op http://localhost:8000
     pip install playwright && playwright install chromium
@@ -20,7 +20,7 @@ In de instellingen duidt de gebruiker aan tot welk onderdeel die is; Toldi vraag
 
 ## Dagtellers
 
-`dienst/worker.js` draait als Cloudflare Worker `toldi`, met een D1-databank `toldi` onder de naam `DB` (tabellen in `dienst/schema.sql`). Hij bewaart per dag alleen drie aantallen: nieuwe toestellen in de browser, nieuwe toestellen met de app en oefenbeurten. Na een half uur pauze begint een nieuwe beurt. Bekijken kan op `https://toldi.getallenstraat.workers.dev/cijfers?code=…`. De code staat alleen in de databank `toldi`, in de tabel `instelling` bij `cijfers`; zet ze nooit in deze openbare repository. Vervang de code daar om de oude link te sluiten.
+`dienst/worker.js` draait als Cloudflare Worker `toldi`, met een D1-databank `toldi` onder de naam `DB` (tabellen in `dienst/schema.sql`). Hij bewaart per dag alleen drie aantallen: nieuwe toestellen in de browser, nieuwe toestellen met de app en oefenbeurten. Na een half uur pauze begint een nieuwe beurt. Daarnaast bewaart hij per dag het aantal vragen, juiste antwoorden, vragen over woorden en hints. De app stuurt die antwoorden in één bericht per oefening, zodat het gebruik ruim onder de gratis daglimiet van Cloudflare blijft (100.000 verzoeken en 100.000 geschreven rijen, voor alle apps op het account samen). De koppeling `REM` laat per adres hoogstens 60 meldingen per minuut toe. Bekijken kan op `https://toldi.getallenstraat.workers.dev/cijfers?code=…`. De code staat alleen in de databank `toldi`, in de tabel `instelling` bij `cijfers`; zet ze nooit in deze openbare repository. Vervang de code daar om de oude link te sluiten.
 
 Een wijziging in `dienst/` gaat niet vanzelf online, maar wordt apart op Cloudflare gezet.
 

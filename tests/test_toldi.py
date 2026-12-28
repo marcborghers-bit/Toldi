@@ -578,6 +578,21 @@ def main():
                 g.click("#home")
             g.wait_for_timeout(300)
             assert gemeld == [soort, soort, "beurt", "beurt"], gemeld
+            # antwoorden: één bericht per oefening; wat niet aankomt, gaat met het volgende mee
+            tel = lambda: json.loads(g.evaluate("localStorage.toldi1"))["tel"].get("a")
+            g.evaluate("localStorage.toldi1=JSON.stringify({...JSON.parse(localStorage.toldi1),level:'b'})")
+            g.reload()
+            for status[0], samen in ((500, 1), (204, 2)):
+                g.click("[data-go=all]")
+                for _ in range(samen):  # telkens een hint
+                    g.click("#hint" if g.query_selector("#hint") else "#go")
+                    g.click("#go")
+                g.click("#home")
+                g.wait_for_timeout(300)
+                n = 1 if status[0] == 500 else 3
+                assert re.fullmatch(rf"antw {n} 0 [0-{n}] 0 {n}", gemeld[-1]), gemeld
+                assert bool(tel()) == (status[0] == 500), tel()
+            assert len(gemeld) == 6, gemeld
             c.close()
         b.close()
     for taak in taken:

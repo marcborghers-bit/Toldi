@@ -11,12 +11,18 @@ const vraag = (q, a = []) => ({
   bind: (...b) => vraag(q, b), run: async () => db.prepare(q).run(...a),
   all: async () => ({ results: db.prepare(q).all(...a) }), first: async k => { const r = db.prepare(q).get(...a) ?? null; return k ? r?.[k] ?? null : r; },
 });
-const env = { DB: { prepare: q => vraag(q) } };
+let vrij = true;
+const env = { DB: { prepare: q => vraag(q) }, REM: { limit: async () => ({ success: vrij }) } };
 const site = 'https://marcborghers-bit.github.io';
 const stuur = async (body, { origin = site, pad = '/tel', method = 'POST' } = {}) =>
   (await worker.fetch(new Request('https://toldi.example' + pad, { method, headers: { Origin: origin }, body: method === 'POST' ? body : undefined }), env)).status;
 
 for (const s of ['web', 'app', 'beurt', 'beurt']) assert.equal(await stuur(s), 204);
+for (const s of ['antw 10 8 6 5 1', 'antw 5 0 0 0 5']) assert.equal(await stuur(s), 204);
+for (const s of ['antw 0 0 0 0 0', 'antw 5 6 0 0 0', 'antw 5 5 6 0 0', 'antw 5 2 3 3 0', 'antw 5 4 4 1 0', 'antw 5 4 0 0 2', 'antw 5 4 0 0', 'antw 1000 0 0 0 0', 'antw -1 0 0 0 0']) assert.equal(await stuur(s), 400, s);
+vrij = false;
+assert.equal(await stuur('beurt'), 429);
+vrij = true;
 assert.equal(await stuur('iets'), 400);
 assert.equal(await stuur('web', { origin: 'https://example.com' }), 403);
 assert.equal(await stuur('web', { pad: '/' }), 404);
@@ -33,10 +39,12 @@ db.exec("INSERT INTO instelling VALUES ('cijfers', 'geheim')");
 assert.equal((await pagina('?code=fout'))[0], 403);
 db.exec("INSERT INTO tellers SELECT date(dag, '-2 day'), 'beurt', 1234 FROM tellers LIMIT 1");
 const [status, html] = await pagina('?code=geheim');
-const cellen = [...html.matchAll(/<tr><th scope="row">(.*?)<\/th><td>(.*?)<\/td><td>(.*?)<\/td><td>(.*?)<\/td>/g)].map(m => m.slice(1));
+const cellen = [...html.matchAll(/<tr><th scope="row">(.*?)<\/th><td>([^<]*)<\/td><td>([^<]*)<\/td><td>([^<]*)<\/td><\/tr>/g)].map(m => m.slice(1));
 assert.equal(status, 200);
+const antw = [...html.matchAll(/<tr><th scope="row">([^<]*)<\/th>((?:<td>[^<]*(?:<br>[^<]*)?<\/td>){5})<\/tr>/g)].map(x => x[2].match(/[^<>]+(?=<)/g).filter(y => !/^\/?(td|br)$/.test(y)));
+assert.deepEqual(antw, [['15', '8', '53%', '83%', '33%', '6'], ['15', '8', '53%', '83%', '33%', '6']]);
 assert.deepEqual(cellen.map(c => c.slice(1)), [['1', '1', '1.236'], ['1', '1', '2'], ['0', '0', '0'], ['0', '0', '1.234']]);
 assert.ok(cellen[0][0].startsWith('Totaal sinds') && cellen[1][0] === 'Vandaag');
-db.exec('DELETE FROM tellers');
+db.exec('DELETE FROM tellers; DELETE FROM antwoorden');
 assert.equal((await pagina('?code=geheim'))[0], 200);
 console.log('Dienst in orde');
