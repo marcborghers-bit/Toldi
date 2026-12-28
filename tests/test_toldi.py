@@ -139,12 +139,15 @@ def grammatica(url, taal):
             g.click("[data-go=grams]")
             assert g.locator('[data-go^="c:"]').count() == ch
             g.click("[data-go=close]")
-            for _ in range(30):
+            gezien = lambda: {zinnen[z] for z in set(stand()["g"]) & set(zinnen)}
+            for beurt in range(90):  # minstens 30 beurten, en verder tot ook het kleinste onderdeel aan de beurt was
+                if beurt >= 30 and gezien() >= set(range(1, ch + 1)):
+                    break
                 g.click("[data-go=all]")
                 uit = g.evaluate(SPEEL, alles)
                 assert all(u.get("ok") or u.get("nieuw") for u in uit), uit
                 g.click("#home")
-            assert {zinnen[z] for z in set(stand()["g"]) & set(zinnen)} == set(range(1, ch + 1))
+            assert gezien() == set(range(1, ch + 1)), (ch, gezien())
         b.close()
     return fouten
 
@@ -413,7 +416,7 @@ def main():
             th = next(t for t, hu in nieuw.items() if hu)
             g.click("[data-go=close]")
             g.click("[data-go=all]")
-            while "…" in g.inner_text("#card .hu"):
+            while g.query_selector("#card p") and g.query_selector(".o"):  # grammatica overslaan: een zin, of een vorm op -ban of -ben
                 g.click("#go")
                 g.click("#go")
             assert g.inner_text("#card .hu") in sum(nieuw.values(), [])  # nieuwe woorden komen eerst
@@ -446,7 +449,9 @@ def main():
             g = venster(b, viewport={"width": 320, "height": 568}, locale=taal, service_workers="block").new_page()
             g.on("pageerror", lambda e: fouten.append(str(e)))
             g.goto(url)
-            g.evaluate("l=>localStorage.toldi1=JSON.stringify({lang:l,level:'b',ch:16,tour:1,w:{},g:{}})", taal)
+            # alle woorden en drie vormen op -ban of -ben zijn aan herhaling toe: zo komen kiezen en schrijven altijd allebei voor
+            g.evaluate("""l=>{const w=THEMES.flatMap(t=>t.words),o=x=>Object.fromEntries(x.map(w=>[w[0],[2,0]]));
+                localStorage.toldi1=JSON.stringify({lang:l,level:'b',ch:16,tour:1,w:o(w),g:o(w.filter(w=>w[5]).slice(0,3))})}""", taal)
             g.reload()
             g.click("[data-go=all]")
             soorten, terug = set(), {w[1 + i]: w[0] for t in g.evaluate("THEMES") for w in t["words"]}
@@ -454,7 +459,6 @@ def main():
             while g.query_selector("#quiz"):
                 typen = g.query_selector("#in") is not None
                 knop = "#hint" if typen else "#go"
-                soorten.add((typen, g.query_selector("#card u") is not None))
                 assert g.inner_text(knop) == hint and g.evaluate("document.documentElement.scrollWidth") <= 320
                 plek = onder()
                 if typen and g.inner_text("#card .hu") in terug:
@@ -462,10 +466,12 @@ def main():
                 g.click(knop)
                 assert g.get_attribute("#fb", "class") == "no" and g.locator("#hint").count() == 0
                 assert g.locator("#rl .right, #fb b").count() and onder() == plek
+                soorten.add((typen, g.query_selector("#rl .right") is not None))  # kiezen of schrijven, woord of grammatica
                 g.click("#go")
             st = json.loads(g.evaluate("localStorage.toldi1"))
-            assert len(soorten) >= 3 and g.inner_text(".big") == "0" and not sum(st.get("p", {}).values())
-            assert len(st["w"]) + len(st["g"]) == 10 and all(x[0] == 1 for x in [*st["w"].values(), *st["g"].values()]), st
+            assert len(soorten) == 4, soorten
+            assert g.inner_text(".big") == "0" and not sum(st.get("p", {}).values())
+            assert sum(x[0] == 1 for x in [*st["w"].values(), *st["g"].values()]) == 10, "een hint telt als fout"
         # rondleiding: vanzelf bij de eerste start, daarna alleen nog via de instellingen
         for breedte, hoogte in ((320, 568), (375, 700), (1280, 800), (740, 360)):
             for i, taal in enumerate(["nl", "fr", "en", "de"]):
