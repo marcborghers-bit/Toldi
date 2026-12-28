@@ -542,6 +542,81 @@ def main():
         g.evaluate("localStorage.toldi1=JSON.stringify({lang:'nl',level:'a',w:{},g:{},p:{}})")
         g.reload()
         assert not g.is_visible("#tour")
+        # voortgang meenemen: bewaren in een bestand en op een ander toestel laden
+        dag = datetime.date.today().toordinal() - datetime.date(1970, 1, 1).toordinal()
+        oud = {"level": "b", "goal": 30, "off": [3, 5], "tour": 1, "tel": {"web": 1, "a": [1, 1, 1, 1, 0]}, "q": [dag, 14],
+               "w": {"ház": [5, dag + 16], "kert": [1, dag], "víz": [2, dag + 1]}, "g": {"szoba": [3, dag + 2]}, "p": {str(dag): 9, str(dag - 1): 4}}
+        lees = lambda g: json.loads(g.evaluate("localStorage.toldi1"))
+
+        def laad(g, inhoud):
+            with g.expect_file_chooser() as k:
+                g.click("[data-go=inn]")
+            k.value.set_files({"name": "toldi.txt", "mimeType": "text/plain", "buffer": inhoud if isinstance(inhoud, bytes) else json.dumps(inhoud).encode()})
+            g.wait_for_selector("#dlg[open]")
+            tekst = g.inner_text("#dlg")
+            g.click("[data-go=close]")
+            return tekst
+
+        for i, taal in enumerate(["nl", "fr", "en", "de"]):
+            g = venster(b, viewport={"width": 320, "height": 640}, locale=taal, service_workers="block").new_page()
+            g.on("pageerror", lambda e: fouten.append(str(e)))
+            g.goto(url)
+            g.evaluate("d=>localStorage.toldi1=JSON.stringify(d)", {"lang": taal, **oud})
+            g.reload()
+            g.click("#cog")
+            assert g.evaluate("document.documentElement.scrollWidth") <= 320
+            with g.expect_download() as dl:
+                g.click("[data-go=out]")
+            assert re.fullmatch(r"toldi-\d{4}-\d\d-\d\d\.txt", dl.value.suggested_filename)
+            bestand = pathlib.Path(dl.value.path()).read_bytes()
+            assert json.loads(bestand)["toldi"] == 1 and "tel" not in json.loads(bestand)
+            # nieuw toestel, ingesteld in een andere taal: alles komt mee, ook de instellingen
+            n = venster(b, viewport={"width": 320, "height": 640}, locale="de" if taal == "nl" else "nl", service_workers="block").new_page()
+            n.on("pageerror", lambda e: fouten.append(str(e)))
+            n.goto(url)
+            for fout in (b"", b"geen json", b"[]", b"null", {"w": {}, "g": {}, "p": {}}, {"toldi": 1, "w": [], "g": {}, "p": {}}):
+                voor = n.evaluate("localStorage.toldi1")
+                laad(n, fout)
+                assert n.evaluate("localStorage.toldi1") == voor and n.is_visible("[data-go=test]"), fout
+            tekst = laad(n, bestand)
+            assert "4" in tekst and "13" in tekst and ["geladen", "chargée", "loaded", "geladen"][i] in tekst, tekst
+            assert {k: lees(n)[k] for k in ("lang", "level", "goal", "off", "w", "g", "p", "q")} == {"lang": taal, **{k: oud[k] for k in ("level", "goal", "off", "w", "g", "p", "q")}}
+            assert [x.inner_text() for x in n.query_selector_all(".sb b")] == ["9", "13", "2"]
+        # toestel dat al in gebruik is: samenvoegen, eigen instellingen blijven, twee keer laden maakt niets uit
+        n.evaluate("d=>localStorage.toldi1=JSON.stringify(d)", {"lang": "en", "level": "a", "goal": 10, "off": [], "tour": 1, "tel": {"app": 1}, "q": [dag, 20],
+                   "w": {"ház": [1, dag - 3], "kert": [4, dag + 1], "víz": [1, dag], "só": [1, dag]}, "g": {}, "p": {str(dag): 12, str(dag - 2): 3}})
+        n.reload()
+        n.click("#cog")
+        for _ in range(2):
+            laad(n, bestand)
+            st = lees(n)
+            assert st["w"] == {"ház": [5, dag + 16], "kert": [1, dag], "víz": [1, dag], "só": [1, dag]}, st["w"]
+            assert st["p"] == {str(dag): 12, str(dag - 1): 4, str(dag - 2): 3} and st["q"] == [dag, 20] and st["g"] == oud["g"]
+            assert [st[k] for k in ("lang", "level", "goal", "off", "tel")] == ["en", "a", 10, [], {"app": 1}]
+        # onzin binnen een geldig bestand wordt overgeslagen
+        laad(n, {"toldi": 1, "level": "x", "w": {"<b>": [9, 1], "a": "x", "e": ["length", 1], "b": [2, 1e9], "c": [1.5, 3], "víz": None}, "g": {"d": [0, 1]}, "p": {"x": 3, "1": "9", "99999": 5}, "q": 3, "off": "x"})
+        assert lees(n) == st
+        # telefoon: het deelvenster; bij annuleren gebeurt er niets, bij een andere fout toch een download
+        for ua, vingers, *_ in (SYSTEMEN["iphone"], SYSTEMEN["android"]):
+            c = venster(b, locale="nl", user_agent=ua, service_workers="block")
+            c.add_init_script("""window.gedeeld=[];window.weigert='';navigator.canShare=x=>x.files.every(f=>/\\.txt$/.test(f.name));navigator.share=async x=>{gedeeld.push(await x.files[0].text());if(weigert)throw new DOMException('',weigert)}""")
+            g = c.new_page()
+            g.on("pageerror", lambda e: fouten.append(str(e)))
+            gedownload = []
+            g.on("download", lambda d: gedownload.append(d))
+            g.goto(url)
+            g.evaluate("d=>localStorage.toldi1=JSON.stringify(d)", {"lang": "nl", **oud})
+            g.reload()
+            g.click("#cog")
+            for weigert in ("", "AbortError"):
+                g.evaluate("x=>{weigert=x}", weigert)
+                g.click("[data-go=out]")
+                g.wait_for_timeout(200)
+            assert not gedownload and json.loads(g.evaluate("gedeeld[0]"))["w"] == oud["w"]
+            g.evaluate("weigert='NotAllowedError'")
+            with g.expect_download():
+                g.click("[data-go=out]")
+            c.close()
         # installeren als app: uitleg volgens het systeem
         for ua, vingers, stappen, woord in SYSTEMEN.values():
             for i, taal in enumerate(["nl", "fr", "en", "de"]):
