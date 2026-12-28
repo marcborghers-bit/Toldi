@@ -426,6 +426,21 @@ def main():
             g.reload()
             g.click("[data-go=words]")
             assert g.locator("#dlg .th").count() == len(themes) and g.locator(".th em").count() == 0
+        # nieuwe woorden met een vorm op -ban of -ben verdringen de andere grammatica niet
+        g = venster(b, locale="nl", service_workers="block").new_page()
+        g.clock.set_fixed_time(datetime.datetime.combine(laatste, datetime.time(12)))
+        g.goto(url)
+        zinnen = 0
+        for _ in range(4):
+            g.evaluate("localStorage.toldi1=JSON.stringify({lang:'nl',level:'a',ch:16,w:Object.fromEntries(THEMES[0].words.map(w=>[w[0],[1,0]])),g:{}})")
+            g.reload()
+            g.click("[data-go=all]")
+            while g.query_selector("#quiz"):
+                zinnen += "…" in g.inner_text("#card .hu")
+                g.click("#go")
+                if g.query_selector("#fb.no"):
+                    g.click("#go")
+        assert zinnen >= 20, f"te weinig andere grammatica: {zinnen}"
         # rondleiding: vanzelf bij de eerste start, daarna alleen nog via de instellingen
         for breedte, hoogte in ((320, 568), (375, 700), (1280, 800), (740, 360)):
             for i, taal in enumerate(["nl", "fr", "en", "de"]):
