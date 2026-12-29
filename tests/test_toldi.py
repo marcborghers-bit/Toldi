@@ -186,6 +186,7 @@ def uitspraak(url, taal):
         woorden = [w for t in g.evaluate("THEMES") for w in t["words"]]
         naar = {w[0]: w[1 + i] for w in woorden}
         vormen = {w[5] for w in woorden}
+        voorbeeld = {hu: re.sub(r"[\[\]]|,?\s*–", "", z[0]) for hu, z in g.evaluate("SENTENCES").items()}
         zinnen = {re.sub(r"\[([^|\]]*)[^\]]*\]", r"\1", z[0]) for c in g.evaluate("fetch('grammar.js').then(r=>r.text()).then(x=>new Function(x+';return CHAPTERS')())") for o in c["topics"] for z in o["items"]}
         zuiver = lambda x: re.sub(r",?\s*–", "", x).strip()
         zinnen = {zuiver(z) for z in zinnen}
@@ -194,7 +195,7 @@ def uitspraak(url, taal):
         g.click("[data-go=words]")
         for th in g.evaluate("THEMES"):
             g.click(f'[data-go="t:{th["id"]}"]')
-            assert [zegt(x) for x in g.query_selector_all("#dlg .hear")] == [[w[0]] for w in th["words"]]
+            assert [zegt(x) for x in g.query_selector_all("#dlg .hear")] == [[x] for w in th["words"] for x in (w[0], voorbeeld[w[0]])]
             g.click(".back")
         g.click("[data-go=close]")
         g.click("[data-go=grams]")
@@ -223,13 +224,17 @@ def uitspraak(url, taal):
                     assert kop in naar and zegt(spk.element_handle()) == [kop], kop
                 else:
                     assert kop not in naar or naar[kop] == kop or "…" in kop or kop in naar.values(), kop
-                if not nieuw:
+                if nieuw:  # een nieuw woord komt met een voorbeeldzin
+                    assert zegt(g.query_selector("#opts .hear")) == [voorbeeld[kop]]
+                else:
+                    assert not g.query_selector(".vb"), "de voorbeeldzin komt pas na het antwoord"
                     g.click("#go")
                     assert spk.is_visible() and spk.bounding_box() == plek
                     gezegd = zegt(spk.element_handle())[0]
                     soort = "zin" if "…" in kop else "vorm" if gezegd in vormen else "woord"
                     assert gezegd in {"zin": zinnen, "vorm": vormen, "woord": naar}[soort], gezegd
                     soorten.add(soort)
+                    assert [zegt(x) for x in g.query_selector_all(".vb .hear")] == ([[voorbeeld[gezegd]]] if soort == "woord" else [])
                     if soort == "woord":  # elk mogelijk antwoord is een Hongaars woord dat je kunt beluisteren
                         for o in g.query_selector_all(".o"):
                             x = zegt(o)[0]
@@ -270,7 +275,7 @@ def uitspraak(url, taal):
 
 def main():
     nummers = re.findall(r"toldi-v(\d+)", (PUB / "sw.js").read_text()) + re.findall(r"\.js\?v=(\d+)", (PUB / "index.html").read_text())
-    assert len(nummers) == 3 and len(set(nummers)) == 1, f"nummer in sw.js en index.html verschilt: {nummers}"
+    assert len(nummers) == 4 and len(set(nummers)) == 1, f"nummer in sw.js en index.html verschilt: {nummers}"
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Stil, directory=str(PUB)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{srv.server_address[1]}/"
@@ -290,6 +295,11 @@ def main():
             aantal = len(woorden)
             assert aantal >= 661 and len({w[0] for w in woorden}) == aantal
             i = ["nl", "fr", "en", "de"].index(taal) + 1
+            zinnen = g.evaluate("SENTENCES")
+            assert set(zinnen) == {w[0] for w in woorden}, "elk woord heeft precies één voorbeeldzin"
+            assert len({z[0] for z in zinnen.values()}) == aantal
+            for hu, z in zinnen.items():
+                assert len(z) == 5 and all(z) and re.search(r"\[.+?\]", z[0]) and not re.search(r"[\[\]<>&]", "".join(z[1:])), hu
             assert len({w[i] for w in woorden}) == aantal, "dubbele vertaling " + taal
             vorm = {w[0]: w[5] for w in woorden if w[5]}
             for hu, f in vorm.items():

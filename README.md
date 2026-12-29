@@ -10,7 +10,7 @@ Proefversie: meer dan 650 woorden in 25 thema’s, grammatica in zestien onderde
 
 ## Nieuwe woorden
 
-    python3 tools/voeg_woorden_toe.py nieuw.txt       # controleert de woorden en voegt ze toe met de datum van vandaag
+    python3 tools/voeg_woorden_toe.py nieuw.txt       # controleert de woorden en voegt ze toe met een voorbeeldzin en de datum van vandaag
 
 De opmaak van het bestand staat bovenaan in het script. In het overzicht van de woorden toont de app bij elk thema zeven dagen lang hoeveel nieuwe woorden er nog te oefenen zijn.
 

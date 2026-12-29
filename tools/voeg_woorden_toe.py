@@ -1,8 +1,9 @@
-"""Controleert nieuwe woorden en zet ze met een datum achteraan hun thema in public/data.js.
+"""Controleert nieuwe woorden en zet ze met een datum achteraan hun thema in public/data.js, met een voorbeeldzin in public/sentences.js.
 
     python3 tools/voeg_woorden_toe.py nieuw.txt [jjjj-mm-dd]
 
-Een regel per woord: thema|Hongaars|Nederlands|Frans|Engels|Duits|vorm met -ban/-ben (of leeg).
+Een regel per woord: thema|Hongaars|Nederlands|Frans|Engels|Duits|vorm met -ban/-ben (of leeg)|zin Hongaars|zin Nederlands|zin Frans|zin Engels|zin Duits.
+De zin is kort en eenvoudig, met het woord tussen [ ] in de vorm die past: A [kertben] sok virág van.
 Een nieuw thema komt voor zijn woorden: @id|naam nl|naam fr|naam en|naam de.
 Klopt er iets niet, dan verandert er niets.
 """
@@ -24,7 +25,7 @@ def main(bestand, datum=None):
     ids = set(re.findall(r"\{id:'([^']*)'", bron))
     # Hongaars zonder accenten vergelijken: de app keurt een antwoord met een accentfout goed.
     gezien = [{(kaal(w[i]) if i == 0 else w[i].lower()): w[0] for w in oud} for i in range(5)]
-    fouten, themas, nieuw = [], {}, {}
+    fouten, themas, nieuw, zinnen = [], {}, {}, []
     for regel in pathlib.Path(bestand).read_text(encoding="utf-8").splitlines():
         regel = unicodedata.normalize("NFC", regel.strip())
         if not regel:
@@ -38,12 +39,16 @@ def main(bestand, datum=None):
             ids.add(d[0])
             themas[d[0]] = d[1:]
             continue
-        if len(d) == 6:
-            d.append("")
-        if len(d) != 7 or not all(d[:6]) or d[0] not in ids:
-            fouten.append(f"onvolledig of onbekend thema: {regel}")
+        if len(d) != 12 or not all(d[:6] + d[7:]) or d[0] not in ids:
+            fouten.append(f"onvolledig of onbekend thema (nodig: 12 velden, met een voorbeeldzin in elke taal): {regel}")
             continue
-        th, w = d[0], d[1:]
+        th, w, zin = d[0], d[1:7], d[7:]
+        if not re.fullmatch(r"[^\[\]]*(\[[^\[\]]+\][^\[\]]*)+", zin[0]) or re.search(r"[\[\]]", "".join(zin[1:])):
+            fouten.append(f"{w[0]}: zet het woord in de Hongaarse zin tussen [ ], en gebruik ze nergens anders")
+        for x, lengte in zip(zin, [46, 70, 70, 70, 70]):
+            if len(x) > lengte:
+                fouten.append(f"{w[0]}: de zin '{x}' is langer dan {lengte} tekens")
+        zinnen.append(f"'{w[0]}':[" + ",".join(f"'{x}'" for x in zin) + "]")
         for i, taal in enumerate(TALEN):
             k = kaal(w[i]) if i == 0 else w[i].lower()
             if k in gezien[i]:
@@ -70,6 +75,9 @@ def main(bestand, datum=None):
     n = sum(map(len, nieuw.values()))
     assert len(RIJ.findall(bron)) == len(oud) + n
     (PUB / "data.js").write_text(bron, encoding="utf-8")
+    bron = (PUB / "sentences.js").read_text(encoding="utf-8").rstrip()
+    assert bron.endswith("]\n};")
+    (PUB / "sentences.js").write_text(bron[: -len("\n};")] + ",\n" + ",\n".join(zinnen) + "\n};\n", encoding="utf-8")
     # het nummer staat in sw.js en achter ?v= in index.html
     for naam, patroon in [("sw.js", r"(toldi-v)(\d+)"), ("index.html", r"(\.js\?v=)(\d+)")]:
         tekst = (PUB / naam).read_text(encoding="utf-8")
