@@ -146,15 +146,18 @@ def grammatica(url, taal):
             assert aan() == list(range(1, laatste + 1)) and stand()["level"] == niveau
             assert g.evaluate("document.activeElement.dataset.set") == "level" and breed()
         # hoe vaak je zelf schrijft, volgt het niveau: bij 2 alleen zinnen die je al kende
+        # alleen schrijfzinnen zijn aan herhaling toe, zodat het aantal niet van het toeval afhangt
+        schrijf = {re.sub(r"\[([^|\]]*)[^\]]*\]", r"\1", z[0]) for c in ruw for o in c["topics"] if o["id"] != "ban" for z in o["items"] if z[1] and z[1][0] != "!"}
         zelf = {}
         for niveau in (1, 2, 3, 4):
             zelf[niveau] = [0, 0]
             for beurt in range(8):
-                zet(level=niveau, off=[], g={z: [1, 0] for z in zinnen}, w={w[0]: [1, 0] for w in woorden})
+                zet(level=niveau, off=[], g={z: [1, 0 if z in schrijf else 10**9] for z in zinnen}, w={w[0]: [1, 0] for w in woorden})
                 g.click("[data-go=all]")
                 for u in g.evaluate(SPEEL, alles):
                     zelf[niveau]["…" in u["zin"]] += u["ty"]
                 g.click("#home")
+        assert [zelf[n][1] for n in (1, 2, 3, 4)] == [0, 16, 24, 40], zelf
         assert zelf[1] == [0, 0] and zelf[2][0] == 0 < zelf[2][1] < zelf[3][1] < zelf[4][1] and 0 < zelf[3][0] < zelf[4][0], zelf
         for niveau in (1, 4):
             # oefenen mengt altijd: vijf woorden en vijf grammaticavragen, tot elke zin aan de beurt was
