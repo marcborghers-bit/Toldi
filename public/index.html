@@ -18,7 +18,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 "Alegreya San
 h1,h2,.hu{font-family:Alegreya,Georgia,serif;font-weight:800;line-height:1.08;margin:0}
 button,input,select{font:700 18px/1.2 "Alegreya Sans",Calibri,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;min-height:48px;padding:6px 14px}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-.main{background:var(--red);border-color:var(--red);color:#fff}
+a.btn{display:grid;place-items:center;text-align:center;text-decoration:none;font-weight:700;line-height:1.2;padding:6px 14px;border:2px solid var(--ok);border-radius:10px;min-height:54px;font-size:20px;color:var(--ok)}
+.main,a.btn.main{background:var(--red);border-color:var(--red);color:#fff}
 :focus-visible{outline:3px solid var(--ok);outline-offset:2px}[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
@@ -83,7 +84,7 @@ main h2{font-size:28px;margin:28px 0 8px}
 <input type="file" id="file" accept=".txt,text/plain" hidden>
 <dialog id="dlg" aria-labelledby="dlgt"></dialog>
 <dialog id="tour" aria-labelledby="tt" aria-describedby="tp"><div id="spot"></div><div id="tcard"><div><span id="tn"></span><button id="tskip" data-go="tstop"></button></div><section aria-live="polite"><h2 id="tt"></h2><p id="tp"></p></section><section id="tl"></section><div class="nav"><button id="tprev" data-go="tprev"></button><button class="main" id="tnext" data-go="tnext"></button></div></div></dialog>
-<script src="data.js?v=27"></script><script src="sentences.js?v=27"></script><script src="grammar.js?v=27"></script><script src="also.js?v=27"></script>
+<script src="data.js?v=28"></script><script src="sentences.js?v=28"></script><script src="grammar.js?v=28"></script><script src="also.js?v=28"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),rnd=n=>Math.random()*n|0;
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -129,6 +130,11 @@ nw1:['<b>{n} nieuwe grammaticaonderdelen</b> voor wie verder staat, zoals {x} en
 nw2:['<b>4 niveaus</b> om uit te kiezen: Starter, Beginner, Basis en Halfgevorderd','<b>4 niveaux</b> au choix : Grand débutant, Débutant, Élémentaire et Intermédiaire','<b>4 levels</b> to choose from: Starter, Beginner, Elementary and Intermediate','<b>4 Niveaus</b> zur Auswahl: Einsteiger, Anfänger, Grundstufe und Mittelstufe'],
 nw3:['<b>{n} nieuwe woorden</b> in je woordenschat','<b>{n} nouveaux mots</b> dans votre vocabulaire','<b>{n} new words</b> in your vocabulary','<b>{n} neue Wörter</b> in Ihrem Wortschatz'],
 nwGo:['Mijn niveau kiezen','Choisir mon niveau','Choose my level','Mein Niveau wählen'],
+/* Facebookgroep: één keer een bericht, daarna bij de instellingen */
+fb:['Facebookgroep van Toldi','Groupe Facebook de Toldi','Toldi Facebook group','Facebook-Gruppe von Toldi'],
+fbP:['Oefen je Hongaars met Toldi? In de Facebookgroep kun je vragen stellen, tips delen en ideeën voor de app doorgeven.','Vous pratiquez le hongrois avec Toldi ? Dans le groupe Facebook, vous pouvez poser des questions, partager des conseils et proposer des idées pour l’application.','Practising Hungarian with Toldi? In the Facebook group you can ask questions, share tips and suggest ideas for the app.','Üben Sie Ungarisch mit Toldi? In der Facebook-Gruppe können Sie Fragen stellen, Tipps teilen und Ideen für die App vorschlagen.'],
+fbS:['Je vindt de link later terug bij de instellingen.','Vous retrouverez le lien dans les réglages.','You can find the link later in the settings.','Sie finden den Link später in den Einstellungen.'],
+fbGo:['Naar de Facebookgroep','Voir le groupe Facebook','Go to the Facebook group','Zur Facebook-Gruppe'],later:['Niet nu','Pas maintenant','Not now','Nicht jetzt'],
 board:['Scorebord','Tableau des scores','Scoreboard','Punktestand'],today:['Vandaag','Aujourd’hui','Today','Heute'],week:['7 dagen','7 jours','7 days','7 Tage'],row:['Dagen op rij','Jours d’affilée','Days in a row','Tage in Folge'],
 best:['Je beste dagen','Vos meilleurs jours','Your best days','Ihre besten Tage'],total:['Totaal','Total','Total','Gesamt'],ptoday:['Punten vandaag: {n}','Points aujourd’hui : {n}','Points today: {n}','Punkte heute: {n}'],
 how:['Elk antwoord dat in een oefening meteen juist is, levert één punt op.','Chaque réponse juste du premier coup dans un exercice rapporte un point.','Every answer you get right first time in an exercise earns one point.','Jede Antwort, die in einer Übung auf Anhieb richtig ist, bringt einen Punkt.'],
@@ -319,7 +325,7 @@ function topic(x){const ex=h=>{const w=by(h);return`<tr><td><span class="hu">${h
 /* instellingen: elke keuze wordt meteen bewaard. Bij de eerste start komt deze pagina voor de niveautest; after is wat daarna komt */
 let after=null;
 function settings(){show('settings');const sel=(k,name,l)=>`<label>${name}<select data-set="${k}">${l.map(([v,x])=>`<option value="${v}"${d[k]==v?' selected':''}>${x}</option>`).join('')}</select></label>`;
-  $('app').innerHTML=`<h2>${t('set')}</h2><div class="set">${d.level?sel('lang',{nl:'Taal',fr:'Langue',en:'Language',de:'Sprache'}[d.lang],[...$('lang').options].map(o=>[o.value,o.text]))+sel('level',t('level'),[1,2,3,4].map(n=>[n,t('lv'+n)]))+`<p>${t('lp'+d.level)} ${t('lvP')}</p>`:''}${sel('goal',t('goal'),[10,20,30,50,100].map(n=>[n,n]))}</div>${d.level?`<h2 id="chq">${t('to')}</h2><p>${t('toP')}</p><div class="acts"><button id="chall" data-go="chall">${t(d.off.length?'chAll':'chNone')}</button></div><fieldset class="pickc" aria-labelledby="chq">${CHAPTERS.map(c=>`${[1,2,3,4].filter(l=>c.n===(l>1?LV[l-1].top:0)+1).map(l=>`<h3>${t('lv'+l)}</h3>`).join('')}<label><input type="checkbox" name="ch" value="${c.n}"${on(c.n)?' checked':''}>${c.title[L()]}<small>${c.topics.map(x=>x.name[L()]).join(' · ')}</small></label>`).join('')}</fieldset><div class="acts"><button data-go="test">${t('retest')}</button><button data-go="tour">${t('tour')}</button>${instB()}</div><h2>${t('keep')}</h2><p>${t('keepP')}</p><div class="acts"><button data-go="out">${t('out')}</button><button data-go="inn">${t('inn')}</button></div><p id="novoice"${voice?' hidden':''}>${t('sayNo')}</p><p>${t('priv')}</p>`:`<p>${t('testP')}</p>`}<div class="acts save"><button class="main" data-go="ready">${t(after?'next':'ready')}</button></div>`}
+  $('app').innerHTML=`<h2>${t('set')}</h2><div class="set">${d.level?sel('lang',{nl:'Taal',fr:'Langue',en:'Language',de:'Sprache'}[d.lang],[...$('lang').options].map(o=>[o.value,o.text]))+sel('level',t('level'),[1,2,3,4].map(n=>[n,t('lv'+n)]))+`<p>${t('lp'+d.level)} ${t('lvP')}</p>`:''}${sel('goal',t('goal'),[10,20,30,50,100].map(n=>[n,n]))}</div>${d.level?`<h2 id="chq">${t('to')}</h2><p>${t('toP')}</p><div class="acts"><button id="chall" data-go="chall">${t(d.off.length?'chAll':'chNone')}</button></div><fieldset class="pickc" aria-labelledby="chq">${CHAPTERS.map(c=>`${[1,2,3,4].filter(l=>c.n===(l>1?LV[l-1].top:0)+1).map(l=>`<h3>${t('lv'+l)}</h3>`).join('')}<label><input type="checkbox" name="ch" value="${c.n}"${on(c.n)?' checked':''}>${c.title[L()]}<small>${c.topics.map(x=>x.name[L()]).join(' · ')}</small></label>`).join('')}</fieldset><div class="acts"><button data-go="test">${t('retest')}</button><button data-go="tour">${t('tour')}</button>${instB()}</div><h2>${t('fb')}</h2><p>${t('fbP')}</p><div class="acts">${fbB()}</div><h2>${t('keep')}</h2><p>${t('keepP')}</p><div class="acts"><button data-go="out">${t('out')}</button><button data-go="inn">${t('inn')}</button></div><p id="novoice"${voice?' hidden':''}>${t('sayNo')}</p><p>${t('priv')}</p>`:`<p>${t('testP')}</p>`}<div class="acts save"><button class="main" data-go="ready">${t(after?'next':'ready')}</button></div>`}
 function begin(q,test){telBeurt();s={q,i:0,test:!!test,juist:[0,0,0],first:{},n:q.filter(x=>x.m!=='new').length,miss:[],done:false};show('quiz');ask()}
 function ask(){const q=s.q[s.i],w=q.w,ty=['ty','tyf','gapt'].includes(q.m),nw=q.m==='new';s.done=nw;s.sel='';hush();scrollTo(0,0);
   const opts=nw||ty?[]:options(q),pre=nw||q.m==='hu'||q.g&&!w.top?w.hu:''; // voorlezen kan meteen, tenzij het het antwoord zou verklappen: dan pas na het antwoord
@@ -357,12 +363,12 @@ function spot(roll){if(!$('tour').open)return;const q=TOUR[ti][1],o=$('spot').st
   const el=document.querySelector(q);if(roll){document.body.style.paddingBottom=innerHeight-free+'px';const r=el.getBoundingClientRect();scrollTo(0,Math.max(0,scrollY+r.top-Math.max(14,(free-r.height)/2)))}
   const r=el.getBoundingClientRect(),x=Math.max(3,r.left-6);Object.assign(o,{left:x+'px',top:r.top-6+'px',width:Math.min(innerWidth-3,r.right+6)-x+'px',height:r.height+12+'px'})}
 addEventListener('resize',()=>spot(true));addEventListener('scroll',()=>spot());
-$('tour').addEventListener('close',()=>{document.body.style.paddingBottom='';$('tl').innerHTML='';d.tour=1;save();home()});
+$('tour').addEventListener('close',()=>{document.body.style.paddingBottom='';$('tl').innerHTML='';d.tour=1;save();home();groep()});
 /* onderdelen aan- en uitzetten, elk apart of allemaal samen */
 function setCh(){d.off=[...document.querySelectorAll('[name=ch]:not(:checked)')].map(x=>+x.value);save();$('chall').textContent=t(d.off.length?'chAll':'chNone')}
-/* voortgang meenemen: een tekstbestand met d, zonder d.tel, d.tour en d.nw (die horen bij het toestel zelf). Een .txt mag op elk toestel in het deelvenster, een .json niet.
+/* voortgang meenemen: een tekstbestand met d, zonder d.tel, d.tour, d.nw en d.fb (die horen bij het toestel zelf). Een .txt mag op elk toestel in het deelvenster, een .json niet.
    Op een telefoon of tablet opent het deelvenster, elders wordt het bestand gedownload. */
-async function out(){const{tel,tour,nw,...x}=d,name=`toldi-${new Date(day()*864e5).toISOString().slice(0,10)}.txt`,file=new File([JSON.stringify({toldi:1,...x})],name,{type:'text/plain'});
+async function out(){const{tel,tour,nw,fb,...x}=d,name=`toldi-${new Date(day()*864e5).toISOString().slice(0,10)}.txt`,file=new File([JSON.stringify({toldi:1,...x})],name,{type:'text/plain'});
   if((OS==='ios'||OS==='and')&&navigator.canShare?.({files:[file]}))try{return await navigator.share({files:[file]})}catch(e){if(e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
 /* voegt de voortgang uit een bestand samen met die van dit toestel; hetzelfde bestand twee keer laden verandert niets. Per woord of zin geldt de laatste keer dat het geoefend is, en bij twijfel het laagste vakje.
@@ -375,22 +381,25 @@ function merge(x){const obj=o=>o&&typeof o==='object'&&!Array.isArray(o),int=Num
   if(obj(x.st))for(const[k,v]of Object.entries(x.st))if(/^\d{1,5}$/.test(k)&&+k>=maand(2)&&+k<=day()+1&&Array.isArray(v)&&v.length===5&&v.every(n=>int(n)&&n>=0)&&v[0]>=v[1]&&v[2]>=v[3]&&v[0]-v[2]>=v[1]-v[3]&&v[1]>=v[3]&&v[0]>(d.st[k]?.[0]||0))d.st[k]=v;
   if(Array.isArray(x.q)&&x.q[0]===day()&&int(x.q[1]))d.q=[day(),Math.max(asked(),x.q[1])];
   if(!d.level){niveau(x);setLevel(x.level||1);if(LANGS.includes(x.lang))d.lang=x.lang;if([10,20,30,50,100].includes(x.goal))d.goal=x.goal;if(x.level&&Array.isArray(x.off))d.off=CHAPTERS.map(c=>c.n).filter(n=>x.off.includes(n))}
-  d.tour=d.nw=1;save();return true}
+  d.tour=d.nw=d.fb=1;save();return true}
 async function inn(file){let ok=false;try{ok=file.size<5e6&&merge(JSON.parse(await file.text()))}catch{}
   if(ok)view==='settings'?settings():home();
   pop(t(ok?'innOk':'innNo'),`<p>${ok?t('innOkP',{n:Object.keys(d.w).length+Object.keys(d.g).length,m:sum(1/0)}):t('innNoP')}</p>`)}
 /* wat er nieuw is: één keer voor wie Toldi al gebruikte; een nieuwe gebruiker krijgt de rondleiding. d.nw: al gezien */
 function nieuws(){if(d.nw)return;d.nw=1;save();if(!d.level)return;const hu=x=>`<i lang="hu">${x}</i>`,last=Math.max(...W.map(w=>w.n||0)),l=[['📚',t('nw1',{n:CHAPTERS.length-LV[3].top,x:hu('olvasnom kell'),y:hu('mielőtt')})],['🎯',t('nw2')],['✨',t('nw3',{n:W.filter(w=>w.n===last).length})]];
   instOpen=false;$('dlg').innerHTML=`<h2 id="dlgt">${t('nw')}</h2><ol class="nw">${l.map(([e,x])=>`<li><span aria-hidden="true">${e}</span><span>${x}</span></li>`).join('')}</ol><div class="acts"><button class="main" data-go="nwGo">${t('nwGo')}</button><button data-go="close">${t('close')}</button></div>`;$('dlg').showModal()}
+/* Facebookgroep: het bericht komt één keer per toestel, na de rondleiding of bij de volgende start na een ander bericht. d.fb: al gezien */
+const FB='https://www.facebook.com/groups/999171486406224',fbB=(c='')=>`<a class="btn${c}" href="${FB}" target="_blank" rel="noopener noreferrer"${c?' data-go="close"':''}>${t('fbGo')}</a>`;
+function groep(){if(d.fb||$('dlg').open)return;d.fb=1;save();instOpen=false;$('dlg').innerHTML=`<h2 id="dlgt">${t('fb')}</h2><p>${t('fbP')}</p><p class="note">${t('fbS')}</p><div class="acts">${fbB(' main')}<button data-go="close">${t('later')}</button></div>`;$('dlg').showModal()}
 const GO={out,nwGo:()=>{closeD();settings()},inn:()=>$('file').click(),chall:()=>{const a=d.off.length>0;document.querySelectorAll('[name=ch]').forEach(x=>x.checked=a);setCh()},tour,tstop:()=>$('tour').close(),tprev:()=>{ti--;tourStep();if(!ti)$('tnext').focus()},tnext:()=>{if(ti===(d.level?5:6))$('tour').close();else{ti++;tourStep()}},home:()=>home(),board,stats,words,grams,settings,install,close:closeD,prompt:()=>{const p=prompt;prompt=null;closeD();p?.prompt()},ready:()=>{const a=after;after=null;a?a():home()},all:()=>begin(mixQ()),
   test:()=>{const f=()=>begin(testQ(),true);if(d.level)f();else{after=f;settings()}},zero:()=>{setLevel(1);begin(wordQ(W.filter(w=>w.th==='groet')))}};
-document.addEventListener('click',e=>{if(e.target===$('dlg')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeD();return}const b=e.target.closest('button');if(!b)return;const x=b.dataset;
+document.addEventListener('click',e=>{if(e.target===$('dlg')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeD();return}const b=e.target.closest('button,a');if(!b)return;const x=b.dataset;
   if(b.id==='home')home();else if(b.id==='go')step();else if(b.id==='hint')judge('');else if(x.say)say(x.say);else if(x.o)judge(x.o);
   else if(x.c){const n=$('in');if(n.readOnly)return;const a=n.selectionStart??n.value.length,z=n.selectionEnd??a;n.setRangeText(x.c,a,z,'end');n.focus()}
   else if(x.go?.startsWith('t:'))group(x.go.slice(2));else if(x.go?.startsWith('c:'))chapter(+x.go.slice(2));else if(x.go?.startsWith('x:'))topic(top(x.go.slice(2)));else if(x.go)GO[x.go]()});
 document.addEventListener('mousedown',e=>{if(e.target.closest('[data-c]'))e.preventDefault()});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&view==='quiz'&&(!e.target.closest('button,select')||s.done&&e.target.closest('.o'))){e.preventDefault();step()}else if(/^[1-4]$/.test(e.key)&&view==='quiz'&&!$('in')&&!s.done){const b=document.querySelectorAll('.o')[e.key-1];if(b)judge(b.dataset.o)}});
 document.addEventListener('change',e=>{if(e.target.id==='file'){const x=e.target.files[0];if(x)inn(x).finally(()=>e.target.value='');return}if(e.target.name==='ch')return setCh();const k=e.target.id||e.target.dataset.set,v=e.target.value;if(!k||k==='in')return;if(k==='level'){setLevel(+v);settings();document.querySelector('[data-set=level]').focus();return}d[k]=k==='goal'?+v:v;save();if(k==='lang'){if($('tour').open){tourStep();$('tl').querySelector('select').focus()}else view==='settings'?settings():home()}});
-home();telToestel();nieuws();if(!d.level&&!d.tour)tour();
+home();telToestel();nieuws();if(!d.level&&!d.tour)tour();else groep();
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch{}
 }</script></body></html>

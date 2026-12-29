@@ -38,11 +38,13 @@ STEM = """window.gezegd=[];window.stemmen=[];Object.defineProperty(window,'speec
 window.SpeechSynthesisUtterance=function(x){this.text=x};stemmen=[{lang:'nl-NL'},{lang:'hu-HU',localService:true}];"""
 
 
-def venster(b, rondleiding=False, stem=True, nieuws=False, **opties):
-    """Een nieuw toestel; de rondleiding van de eerste start en het bericht over wat nieuw is, zijn al gezien, tenzij de test die zelf nakijkt."""
+def venster(b, rondleiding=False, stem=True, nieuws=False, groep=False, **opties):
+    """Een nieuw toestel; de rondleiding van de eerste start en de berichten over wat nieuw is en over de Facebookgroep zijn al gezien, tenzij de test die zelf nakijkt."""
     c = b.new_context(**opties)
     if stem:
         c.add_init_script(STEM)
+    if not groep:
+        c.add_init_script("{const x=JSON.parse(localStorage.toldi1||'{}');if(!x.fb)localStorage.toldi1=JSON.stringify({...x,fb:1})}")
     if not rondleiding and not nieuws:
         c.add_init_script("{const x=JSON.parse(localStorage.toldi1||'{}');if(!x.nw)localStorage.toldi1=JSON.stringify({...x,nw:1})}")
     if not rondleiding:
@@ -766,6 +768,37 @@ def main():
                 assert not g.is_visible("#dlg") and g.is_visible("[data-set=level]") == (knop == "nwGo")
                 g.reload()
                 assert not g.is_visible("#dlg") and json.loads(g.evaluate("localStorage.toldi1"))["w"] == {"ház": [2, 1]}
+        # Facebookgroep: één keer per toestel, na de rondleiding of een start na het nieuws, en altijd bij de instellingen
+        adres = "https://www.facebook.com/groups/999171486406224"
+        for i, taal in enumerate(["nl", "fr", "en", "de"]):
+            c = venster(b, True, groep=True, viewport={"width": 320, "height": 568}, locale=taal, service_workers="block")
+            c.route("https://www.facebook.com/**", lambda r: r.fulfill(body="ok"))
+            g = c.new_page()
+            g.on("pageerror", lambda e: fouten.append(str(e)))
+            g.goto(url)
+            assert g.is_visible("#tour") and not g.is_visible("#dlg")
+            g.click("#tskip")
+            g.wait_for_selector("#dlg[open]")
+            assert ["Facebookgroep", "Groupe Facebook", "Facebook group", "Facebook-Gruppe"][i] in g.inner_text("#dlg h2")
+            assert g.evaluate("(x=>x.scrollWidth<=x.clientWidth&&x.scrollHeight<=x.clientHeight)(document.querySelector('#dlg'))"), taal
+            with c.expect_page() as nieuw:
+                g.click("#dlg a")
+            assert nieuw.value.url == adres
+            assert not g.is_visible("#dlg") and g.is_visible("[data-go=test]")
+            g.reload()
+            assert not g.is_visible("#dlg") and not g.is_visible("#tour")
+            # wie Toldi al gebruikt: eerst het nieuws, bij de volgende start de groep, daarna niets meer
+            g.evaluate("l=>localStorage.toldi1=JSON.stringify({lang:l,level:2,tour:1,w:{'ház':[2,1]},g:{},p:{}})", taal)
+            g.reload()
+            assert "olvasnom kell" in g.inner_text("#dlg")
+            g.click("#dlg [data-go=close]")
+            g.reload()
+            assert g.get_attribute("#dlg a", "href") == adres
+            g.click("#dlg [data-go=close]")
+            g.reload()
+            assert not g.is_visible("#dlg") and lees(g)["w"] == {"ház": [2, 1]}
+            g.click("#cog")
+            assert g.get_attribute("#app a", "href") == adres and g.evaluate("document.documentElement.scrollWidth") <= 320
         # voortgang meenemen: bewaren in een bestand en op een ander toestel laden
         dag = datetime.date.today().toordinal() - datetime.date(1970, 1, 1).toordinal()
         oud = {"level": "b", "goal": 30, "off": [3, 5], "tour": 1, "tel": {"web": 1, "a": [1, 1, 1, 1, 0]}, "q": [dag, 14],
