@@ -307,15 +307,80 @@ def uitspraak(url, taal):
     return fouten
 
 
+OOK = {"nl": ("Ook juist:", "Vandaag zeg je"), "fr": ("Aussi correct :", "Aujourd’hui"), "en": ("Also correct:", "The usual form"), "de": ("Auch richtig:", "Heute sagt man")}
+
+
+def ook_juist(url, taal):
+    """also.js: elke andere juiste vorm telt volledig, staat nergens als fout antwoord en geen enkele andere fout glipt mee. Elke taal neemt een kwart van de lijst, in een eigen proces."""
+    fouten = []
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        g = venster(b, viewport={"width": 375, "height": 700}, locale=taal, service_workers="block").new_page()
+        g.on("pageerror", lambda e: fouten.append(str(e)))
+        g.goto(url)
+        ook, woorden, hoofdstukken = g.evaluate("fetch('grammar.js').then(r=>r.text()).then(x=>[ALSO,THEMES.flatMap(t=>t.words),new Function(x+';return CHAPTERS')()])")
+        bron = (PUB / "also.js").read_text(encoding="utf-8")
+        assert len(re.findall(r"^'", bron, re.M)) == len(ook), "dubbele sleutel in also.js"
+        hu = {w[0] for w in woorden}
+        zinnen = {re.sub(r"\[([^|\]]*)[^\]]*\]", r"\1", z[0]): (z, c["n"]) for c in hoofdstukken for o in c["topics"] if o["id"] != "ban" for z in o["items"]}
+        for k, vormen in ook.items():
+            vormen = [v.lstrip("!") for v in vormen]
+            assert (k in hu) != (k in zinnen), "onbekende sleutel in also.js: " + k
+            assert vormen and not hu & set(vormen), f"{k}: {vormen} is ook een eigen woord"
+            if k in zinnen:
+                z = zinnen[k][0]
+                assert z[1] and z[1][0] != "!", k + " is nooit een schrijfvraag"
+                assert not {v.lower() for v in vormen} & {x.lower() for x in re.search(r"\[(.*)\]", z[0])[1].split("|")}, k
+
+        def vraag(k):
+            """Zet de vraag klaar als schrijfvraag en laat ze op het scherm staan."""
+            z = zinnen.get(k)
+            g.evaluate("""([k,n,lang])=>{const w=Object.fromEntries(THEMES.flatMap(t=>t.words).map(w=>[w[0],[2,w[0]===k?0:1e9]]));
+localStorage.toldi1=JSON.stringify({lang,level:4,nw:1,tour:1,off:CHAPTERS.map(c=>c.n).filter(x=>n&&x!==n),w,g:n?{[k]:[2,0]}:{}})}""", [k, z[1] if z else 0, taal])
+            kop = re.sub(r"\[.*\]", "…", z[0][0]) if z else next(w for w in woorden if w[0] == k)[1 + ["nl", "fr", "en", "de"].index(taal)]
+            for _ in range(9):  # een woord komt soms in de andere richting: dan opnieuw
+                g.reload()
+                g.click("[data-go=all]")
+                while g.query_selector("#quiz"):
+                    if g.query_selector("#in") and g.inner_text("#card .hu").startswith(kop):
+                        return
+                    g.click("#hint" if g.query_selector("#hint") else "#go")
+                    g.click("#go")
+                g.reload()
+            raise AssertionError("vraag niet gevonden: " + k)
+
+        def tik(k, x):
+            vraag(k)
+            punten = lambda: sum(json.loads(g.evaluate("localStorage.toldi1")).get("p", {}).values())
+            voor = punten()
+            g.fill("#in", x)
+            g.click("#go")
+            return g.get_attribute("#fb", "class"), g.inner_text("#fb"), punten() - voor
+
+        for k, vormen in list(ook.items())[["nl", "fr", "en", "de"].index(taal)::4]:
+            for v in vormen:
+                soort, tekst, erbij = tik(k, v.lstrip("!"))
+                assert soort == "ok" and erbij == 1 and v.lstrip("!") in tekst and OOK[taal][v[0] == "!"] in tekst, (k, v, tekst, erbij)
+        if taal != "nl":
+            b.close()
+            return fouten
+        assert tik("Te hova mész?", "megy")[0] == "no"  # de verkeerde persoon blijft fout
+        assert tik("Te hova mész?", "mész")[1].strip() == "Juist"
+        soort, tekst, erbij = tik("repülőtér", "repter")
+        assert (soort, erbij) == ("ok", 0) and "accenten: reptér" in tekst, tekst
+        b.close()
+        return fouten
+
+
 def main():
     nummers = re.findall(r"toldi-v(\d+)", (PUB / "sw.js").read_text()) + re.findall(r"\.js\?v=(\d+)", (PUB / "index.html").read_text())
-    assert len(nummers) == 4 and len(set(nummers)) == 1, f"nummer in sw.js en index.html verschilt: {nummers}"
+    assert len(nummers) == 5 and len(set(nummers)) == 1, f"nummer in sw.js en index.html verschilt: {nummers}"
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Stil, directory=str(PUB)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{srv.server_address[1]}/"
     fouten = []
     pool = concurrent.futures.ProcessPoolExecutor(4, multiprocessing.get_context("spawn"))
-    taken = [pool.submit(f, url, taal) for f in (grammatica, uitspraak) for taal in ["nl", "fr", "en", "de"]]
+    taken = [pool.submit(f, url, taal) for f in (grammatica, uitspraak, ook_juist) for taal in ["nl", "fr", "en", "de"]]
     with sync_playwright() as p:
         b = p.chromium.launch()
         for taal in ["nl", "fr", "en", "de"]:

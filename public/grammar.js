@@ -3,7 +3,7 @@
    Een onderwerp: id, name en rule in nl, fr, en, de; tab: een tabel met vormen; ord: het gaat over woordvolgorde.
    Een zin: ['Hol [laksz|lakol|lakik]?', hulp, nl, fr, en, de]. Tussen haken staat eerst het juiste antwoord, dan de foute.
    Hulp staat bij de vraag: het grondwoord, de persoon of een getal. Zonder hulp, of met ! ervoor, blijft het een keuzevraag;
-   gebruik dat ook als er meer dan één juiste vorm bestaat. De volledige zin is de sleutel van de voortgang: wijzig hem niet. */
+   gebruik dat ook als de vraag op meer manieren juist te beantwoorden is. Een tweede juiste vorm van hetzelfde woord zet je in also.js, nooit bij de foute. De volledige zin is de sleutel van de voortgang: wijzig hem niet. */
 const CHAPTERS=[
 {n:1,title:['Klanken en eerste woorden','Sons et premiers mots','Sounds and first words','Laute und erste Wörter'],topics:[
 {id:'hang',name:['Klinkers: diep, hoog, gemengd','Voyelles : graves, aiguës, mixtes','Vowels: back, front, mixed','Vokale: dunkel, hell, gemischt'],
@@ -189,8 +189,8 @@ rule:['Na tud (‘kunnen’) komt een werkwoord op -ni. Na -ít of twee medeklin
 rule:['Na -ít of twee medeklinkers komt er een klinker voor -sz, -tok/-tek/-tök en -nak/-nek.','Après -ít ou deux consonnes, on ajoute une voyelle devant -sz, -tok/-tek/-tök et -nak/-nek.','After -ít or two consonants, a vowel is added before -sz, -tok/-tek/-tök and -nak/-nek.','Nach -ít oder zwei Konsonanten steht ein Vokal vor -sz, -tok/-tek/-tök und -nak/-nek.'],
 tab:[['én','tartok','segítek','küldök'],['te','tartasz','segítesz','küldesz'],['ő, Ön','tart','segít','küld'],['mi','tartunk','segítünk','küldünk'],['ti','tartotok','segítetek','küldötök'],['ők, Önök','tartanak','segítenek','küldenek']],items:[
 ['Te mit [mondasz|mondesz|mondosz]?','mond','Wat zeg jij?','Qu’est-ce que tu dis ?','What do you say?','Was sagst du?'],
-['Te is [segítesz|segítsz|segítasz]?','segít','Help jij ook?','Tu aides aussi ?','Are you helping too?','Hilfst du auch?'],
-['Ti is [segítetek|segíttek|segítotok]?','segít','Helpen jullie ook?','Vous aidez aussi ?','Are you all helping too?','Helft ihr auch?'],
+['Te is [segítesz|segítek|segítasz]?','segít','Help jij ook?','Tu aides aussi ?','Are you helping too?','Hilfst du auch?'],
+['Ti is [segítetek|segítenek|segítotok]?','segít','Helpen jullie ook?','Vous aidez aussi ?','Are you all helping too?','Helft ihr auch?'],
 ['Ők mit [mondanak|mondenek|mondonak]?','mond','Wat zeggen zij?','Qu’est-ce qu’ils disent ?','What do they say?','Was sagen sie?'],
 ['Mi szívesen [segítünk|segítunk|segítenek].','segít','Wij helpen graag.','Nous aidons volontiers.','We are happy to help.','Wir helfen gern.'],
 ['Ti mit [küldötök|küldtök|küldotok]?','küld','Wat sturen jullie?','Qu’est-ce que vous envoyez ?','What are you sending?','Was schickt ihr?']]},
@@ -820,7 +820,7 @@ tab:[['találkozik','valakivel'],['foglalkozik','valamivel'],['segít','valakine
 ['Szívesen segítek [Péternek|Pétert|Péterrel].','Péter','Ik help Péter graag.','J’aide volontiers Péter.','I’m happy to help Péter.','Ich helfe Péter gern.'],
 ['Nagyon örülök az [ajándéknak|ajándékot|ajándékkal].','ajándék','Ik ben heel blij met het cadeau.','Je suis très content du cadeau.','I’m very happy with the present.','Ich freue mich sehr über das Geschenk.'],
 ['Válaszolok a [kérdésre|kérdést|kérdéssel].','kérdés','Ik antwoord op de vraag.','Je réponds à la question.','I’m answering the question.','Ich antworte auf die Frage.'],
-['Este telefonálok [Évának|Évát|Évával].','Éva','Vanavond bel ik Éva.','Ce soir, je téléphone à Éva.','I’ll phone Éva this evening.','Heute Abend rufe ich Éva an.'],
+['Este telefonálok [Évának|Évát|Évától].','Éva','Vanavond bel ik Éva.','Ce soir, je téléphone à Éva.','I’ll phone Éva this evening.','Heute Abend rufe ich Éva an.'],
 ['Tíz perce várunk a [buszra|buszt|busznak].','busz','We wachten al tien minuten op de bus.','Nous attendons le bus depuis dix minutes.','We’ve been waiting for the bus for ten minutes.','Wir warten seit zehn Minuten auf den Bus.'],
 ['Anna [zenével|zenét|zenének] foglalkozik.','zene','Anna houdt zich bezig met muziek.','Anna s’occupe de musique.','Anna works with music.','Anna beschäftigt sich mit Musik.']]}
 ]},
@@ -843,7 +843,7 @@ rule:['Onbepaald: valakit, senkit, mindenkit, milyen …t. Bepaald: egymást, ma
 rule:['Bij érez, végez, javasol, mozog en énekel valt soms de laatste klinker weg: érzek, maar érez en éreznek.','Avec érez, végez, javasol, mozog et énekel, la dernière voyelle tombe parfois : érzek, mais érez et éreznek.','In érez, végez, javasol, mozog and énekel the last vowel sometimes drops out: érzek, but érez and éreznek.','Bei érez, végez, javasol, mozog und énekel fällt der letzte Vokal manchmal weg: érzek, aber érez und éreznek.'],
 tab:[['én','érzek','mozgok'],['te','érzel','mozogsz'],['ő, Ön','érez','mozog'],['mi','érzünk','mozgunk'],['ti','éreztek','mozogtok'],['ők, Önök','éreznek','mozognak']],items:[
 ['Én ma jól [érzem|érezem|érzek] magam.','én, érez','Ik voel me goed vandaag.','Je me sens bien aujourd’hui.','I feel well today.','Ich fühle mich heute gut.'],
-['Én a halat [javaslom|javasolom|javaslok].','én, javasol','Ik stel de vis voor.','Je propose le poisson.','I suggest the fish.','Ich schlage den Fisch vor.'],
+['Én a halat [javaslom|javaslod|javaslok].','én, javasol','Ik stel de vis voor.','Je propose le poisson.','I suggest the fish.','Ich schlage den Fisch vor.'],
 ['Ők szépen [énekelnek|éneklnek|éneklik].','ők, énekel','Zij zingen mooi.','Ils chantent bien.','They sing beautifully.','Sie singen schön.'],
 ['Én túl keveset [mozgok|mozogok|mozgom].','én, mozog','Ik beweeg te weinig.','Je ne bouge pas assez.','I don’t get enough exercise.','Ich bewege mich zu wenig.'],
 ['Mi ötkor [végzünk|végezünk|végezzük] a munkával.','mi, végez','Wij zijn om vijf uur klaar met het werk.','Nous finissons le travail à cinq heures.','We finish work at five.','Wir sind um fünf mit der Arbeit fertig.']]},
@@ -1235,7 +1235,7 @@ rule:['Az-vormen kijken vooruit naar hogy: Arról beszélünk, hogy … Ez-vorme
 {id:'mennek',name:['Ik zou gaan: mennék, laknék','J’irais : mennék, laknék','I would go: mennék, laknék','Ich würde gehen: mennék, laknék'],
 rule:['‘Zou’ is -nék, -nál, -na, -nánk, -nátok, -nának of -nék, -nél, -ne, -nénk, -nétek, -nének. Bij én is het altijd -nék.','Le conditionnel : -nék, -nál, -na, -nánk, -nátok, -nának ou -nék, -nél, -ne, -nénk, -nétek, -nének. Avec én, toujours -nék.','‘Would’ is -nék, -nál, -na, -nánk, -nátok, -nának or -nék, -nél, -ne, -nénk, -nétek, -nének. With én it is always -nék.','„Würde“: -nék, -nál, -na, -nánk, -nátok, -nának oder -nék, -nél, -ne, -nénk, -nétek, -nének. Bei én immer -nék.'],
 tab:[['én','várnék','mennék'],['te','várnál','mennél'],['ő, Ön','várna','menne'],['mi','várnánk','mennénk'],['ti','várnátok','mennétek'],['ők, Önök','várnának','mennének']],items:[
-['Én szívesen [laknék|laknák|laknám] a tengernél.','én, lakik','Ik zou graag aan zee wonen.','J’aimerais bien habiter au bord de la mer.','I’d love to live by the sea.','Ich würde gern am Meer wohnen.'],
+['Én szívesen [laknék|laknák|lakna] a tengernél.','én, lakik','Ik zou graag aan zee wonen.','J’aimerais bien habiter au bord de la mer.','I’d love to live by the sea.','Ich würde gern am Meer wohnen.'],
 ['Te [ennél|ennál|ennéd] most egy fagylaltot?','te, eszik','Zou jij nu een ijsje eten?','Tu mangerais une glace maintenant ?','Would you eat an ice cream now?','Würdest du jetzt ein Eis essen?'],
 ['Ha több időm lenne, többet [olvasnék|olvasnák|olvasnám].','én, olvas','Als ik meer tijd had, zou ik meer lezen.','Si j’avais plus de temps, je lirais davantage.','If I had more time, I would read more.','Wenn ich mehr Zeit hätte, würde ich mehr lesen.'],
 ['Ha nem esne az eső, [sétálnánk|sétálnénk|sétálunk].','mi, sétál','Als het niet regende, zouden we gaan wandelen.','S’il ne pleuvait pas, nous irions nous promener.','If it weren’t raining, we would go for a walk.','Wenn es nicht regnen würde, würden wir spazieren gehen.'],

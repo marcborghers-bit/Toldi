@@ -18,6 +18,10 @@ De opmaak van het bestand staat bovenaan in het script. In het overzicht van de 
 
 Het niveau zet de passende onderdelen aan; in de instellingen kan de gebruiker elk onderdeel apart aan- of uitzetten. Toldi vraagt de gekozen onderdelen door elkaar met de woorden. De onderwerpen en zinnen staan in `public/grammar.js`; de opmaak staat bovenaan in dat bestand. Schrijf eigen zinnen en neem niets over uit een leerboek: de repository is openbaar.
 
+## Meer dan één juist antwoord
+
+`public/also.js` bevat bij een woord of zin de andere juiste antwoorden, zoals burgonya naast krumpli en mégy naast mész. Wie zo’n vorm schrijft, krijgt de volle punten en ziet daarna het antwoord uit de leerstof.
+
 ## Dagtellers
 
 `dienst/worker.js` draait als Cloudflare Worker `toldi`, met een D1-databank `toldi` onder de naam `DB` (tabellen in `dienst/schema.sql`). Hij bewaart per dag alleen drie aantallen: nieuwe toestellen in de browser, nieuwe toestellen met de app en oefenbeurten. Na een half uur pauze begint een nieuwe beurt. Daarnaast bewaart hij per dag het aantal vragen, juiste antwoorden, vragen over woorden en hints. De app stuurt die antwoorden in één bericht per oefening, zodat het gebruik ruim onder de gratis daglimiet van Cloudflare blijft (100.000 verzoeken en 100.000 geschreven rijen, voor alle apps op het account samen). De koppeling `REM` laat per adres hoogstens 60 meldingen per minuut toe. Bekijken kan op `https://toldi.getallenstraat.workers.dev/cijfers?code=…`. De code staat alleen in de databank `toldi`, in de tabel `instelling` bij `cijfers`; zet ze nooit in deze openbare repository. Vervang de code daar om de oude link te sluiten.
