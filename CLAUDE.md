@@ -4,6 +4,7 @@ App om Hongaars te oefenen. Doelgroep: volwassenen, beginners en gevorderden. Br
 
 - `public/data.js`: woorden en thema's. `public/sentences.js`: één voorbeeldzin per woord, met het woord tussen [ ]; elk woord heeft er een. `public/index.html`: teksten (`TX`), oefeningen en schermen. `public/sw.js`: werkt zonder internet; verhoog bij elke versie het nummer, ook achter `?v=` in `index.html`.
 - `public/grammar.js`: grammatica in vijfentwintig onderdelen met een eigen titel, uitleg en zinnen. Neem niets over uit een leerboek en verwijs er in de app niet naar. De volledige zin is de sleutel van de voortgang.
+- `public/also.js`: andere juiste antwoorden bij een woord of zin (mégy naast mész). Zet een tweede juiste vorm altijd daar en nooit bij de foute antwoorden.
 - Vier niveaus (`LV` in `index.html`): Starter (onderdeel 1-4), A1 (1-8), A2 (1-16) en B1 (alles). Een niveau bepaalt hoe je oefent en zet de onderdelen klaar; bij een nieuw onderdeel hoort dus ook `top` nagekeken. Oude voortgang met niveau `a` of `b` wordt omgezet in `niveau()`.
 - `dienst/`: de dagtellers op Cloudflare (Worker met D1-databank). Test: `node tests/test_dienst.mjs`.
 - `tests/test_toldi.py`: draai na elke wijziging.
