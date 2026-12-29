@@ -149,7 +149,7 @@ def grammatica(url, taal):
         zelf = {}
         for niveau in (1, 2, 3, 4):
             zelf[niveau] = [0, 0]
-            for beurt in range(8):
+            for beurt in range(24):  # genoeg vragen: welke zinnen aan de beurt komen, is toeval
                 zet(level=niveau, off=[], g={z: [1, 0] for z in zinnen}, w={w[0]: [1, 0] for w in woorden})
                 g.click("[data-go=all]")
                 for u in g.evaluate(SPEEL, alles):
