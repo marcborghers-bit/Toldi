@@ -59,7 +59,7 @@ def venster(b, rondleiding=False, stem=True, nieuws=False, groep=False, **opties
     if not groep:
         c.add_init_script("{const x=JSON.parse(localStorage.toldi1||'{}');if(!x.fb)localStorage.toldi1=JSON.stringify({...x,fb:1})}")
     if not rondleiding and not nieuws:
-        c.add_init_script("{const x=JSON.parse(localStorage.toldi1||'{}');if(!(x.nw>1))localStorage.toldi1=JSON.stringify({...x,nw:2})}")
+        c.add_init_script("{const x=JSON.parse(localStorage.toldi1||'{}');if(!(x.nw>2))localStorage.toldi1=JSON.stringify({...x,nw:3})}")
     if not rondleiding:
         c.add_init_script("""{const x=JSON.parse(localStorage.toldi1||'{}');if(!x.level&&!x.tour)localStorage.toldi1=JSON.stringify({...x,tour:1})}""")
     return c
@@ -825,9 +825,20 @@ def main():
         g.evaluate("localStorage.toldi1=JSON.stringify({lang:'nl',level:'a',w:{},g:{},p:{}})")
         g.reload()
         assert not g.is_visible("#tour")
-        # wat er nieuw is: één keer, alleen voor wie Toldi al gebruikte
+        # wat er nieuw is: één keer, alleen voor wie Toldi al gebruikte, en pas als de woorden van 31 december er zijn
+        data = (PUB / "data.js").read_text()
+        laatst = max(re.findall(r"'(20\d\d-\d\d-\d\d)'", data))
+        erbij = data if laatst >= "2026-12-31" else data.replace(laatst, "2026-12-31")
+        ervoor = re.sub(r"'20\d\d-\d\d-\d\d'", "'2026-12-30'", data)
+
+        def metwoorden(c, js):
+            c.unroute("**/data.js*")
+            c.route("**/data.js*", lambda r: r.fulfill(body=js, content_type="text/javascript"))
+
         for i, taal in enumerate(TALEN):
-            g = venster(b, nieuws=True, viewport={"width": 320, "height": 568}, locale=taal, service_workers="block").new_page()
+            c = venster(b, nieuws=True, viewport={"width": 320, "height": 568}, locale=taal, service_workers="block")
+            metwoorden(c, erbij)
+            g = c.new_page()
             g.on("pageerror", lambda e: fouten.append(str(e)))
             g.goto(url)
             assert not g.is_visible("#dlg")  # nieuw toestel
@@ -839,34 +850,43 @@ def main():
                 g.reload()
                 tekst = g.inner_text("#dlg")
                 assert all(x in tekst for x in ("9", "25", "4", "olvasnom kell", ["Halfgevorderd", "Intermédiaire", "Intermediate", "Mittelstufe", "Средний", "Srednji", "Средњи"][i])), tekst
+                assert g.locator("#dlg li").count() == 7 and g.evaluate("document.querySelector('#dlg').scrollTop") == 0
                 assert g.evaluate("(x=>x.scrollWidth<=x.clientWidth)(document.querySelector('#dlg'))")
                 g.click(f"#dlg [data-go={knop}]")
                 assert not g.is_visible("#dlg") and g.is_visible("[data-set=level]") == (knop == "nwGo")
                 g.reload()
                 assert not g.is_visible("#dlg") and json.loads(g.evaluate("localStorage.toldi1"))["w"] == {"ház": [2, 1]}
-            # wie het vorige bericht al zag, krijgt één keer alleen de hint, en pas bij de volgende start de Facebookgroep
+            # wie een vorig bericht al zag, krijgt één keer alleen wat daarna kwam, en pas bij de volgende start de Facebookgroep
             hint = [("Hint", "Weet ik niet"), ("Indice", "Je ne sais pas"), ("Hint", "Don’t know"), ("Tipp", "Weiß ich nicht"), ("Подсказка", "Не знаю"), ("Pomoć", "Ne znam"), ("Помоћ", "Не знам")][i]
             assert all(x in tekst for x in hint), tekst
             c = venster(b, nieuws=True, groep=True, viewport={"width": 320, "height": 568}, locale=taal, service_workers="block")
+            metwoorden(c, ervoor)
             g = c.new_page()
             g.on("pageerror", lambda e: fouten.append(str(e)))
             g.goto(url)
-            g.evaluate("l=>localStorage.toldi1=JSON.stringify({lang:l,level:2,tour:1,nw:1,w:{'ház':[2,1]},g:{},p:{}})", taal)
-            g.reload()
-            tekst = g.inner_text("#dlg")
-            assert all(x in tekst for x in hint) and "olvasnom kell" not in tekst and g.locator("#dlg li").count() == 2 and g.locator("#dlg .acts button").count() == 1
-            assert g.evaluate("(x=>x.scrollWidth<=x.clientWidth&&x.scrollHeight<=x.clientHeight)(document.querySelector('#dlg'))"), taal
-            g.click("#dlg [data-go=close]")
-            g.reload()
-            assert g.query_selector("#dlg a") and not g.query_selector("#dlg li")
-            g.click("#dlg [data-go=close]")
-            g.reload()
-            assert not g.is_visible("#dlg") and lees(g)["w"] == {"ház": [2, 1]}
+            zet = lambda nw, fb: (g.evaluate("([l,nw,fb])=>localStorage.toldi1=JSON.stringify({lang:l,level:2,tour:1,nw,fb,w:{'ház':[2,1]},g:{},p:{}})", [taal, nw, fb]), g.reload())
+            zet(1, 1)  # nog niet alles staat online: het bericht wacht
+            assert not g.is_visible("#dlg") and lees(g)["nw"] == 1
+            metwoorden(c, erbij)
+            nieuw = [("Russisch en Servisch", "vertaling"), ("Russe et serbe", "traduction"), ("Russian and Serbian", "translation"), ("Russisch und Serbisch", "Übersetzung"), ("Русский и сербский", "перевода"), ("Ruski i srpski", "prevoda"), ("Руски и српски", "превода")][i]
+            for nw, punten in ((2, 3), (1, 5)):
+                zet(nw, 0)
+                tekst = g.inner_text("#dlg")
+                assert all(x in tekst for x in nieuw) and re.search(r"\b\d+\b", tekst) and all((x in tekst) == (nw == 1) for x in hint) and "olvasnom kell" not in tekst, tekst
+                assert g.locator("#dlg li").count() == punten and g.locator("#dlg .acts button").count() == 1
+                assert g.evaluate("(x=>x.scrollWidth<=x.clientWidth)(document.querySelector('#dlg'))"), taal
+                g.click("#dlg [data-go=close]")
+                g.reload()
+                assert g.query_selector("#dlg a") and not g.query_selector("#dlg li")
+                g.click("#dlg [data-go=close]")
+                g.reload()
+                assert not g.is_visible("#dlg") and lees(g)["w"] == {"ház": [2, 1]}
             c.close()
         # Facebookgroep: één keer per toestel, na de rondleiding of een start na het nieuws, en altijd bij de instellingen
         adres = "https://www.facebook.com/groups/999171486406224"
         for i, taal in enumerate(TALEN):
             c = venster(b, True, groep=True, viewport={"width": 320, "height": 568}, locale=taal, service_workers="block")
+            metwoorden(c, erbij)
             c.route("https://www.facebook.com/**", lambda r: r.fulfill(body="ok"))
             g = c.new_page()
             g.on("pageerror", lambda e: fouten.append(str(e)))
