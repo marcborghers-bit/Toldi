@@ -1,6 +1,6 @@
 # Toldi
 
-App om Hongaars te oefenen. Doelgroep: volwassenen, beginners en gevorderden. Brontalen: nl, fr, en, de. Gewone HTML, CSS en JavaScript, zonder bouwstap.
+App om Hongaars te oefenen. Doelgroep: volwassenen, beginners en gevorderden. Brontalen: nl, fr, en, de, ru en sr (Servisch, in Latijns en cyrillisch schrift). Gewone HTML, CSS en JavaScript, zonder bouwstap.
 
 - `public/data.js`: woorden en thema's. `public/sentences.js`: één voorbeeldzin per woord, met het woord tussen [ ]; elk woord heeft er een. `public/index.html`: teksten (`TX`), oefeningen en schermen. `public/sw.js`: werkt zonder internet; verhoog bij elke versie het nummer, ook achter `?v=` in `index.html`.
 - `public/grammar.js`: grammatica in vijfentwintig onderdelen met een eigen titel, uitleg en zinnen. Neem niets over uit een leerboek en verwijs er in de app niet naar. De volledige zin is de sleutel van de voortgang.
@@ -13,8 +13,8 @@ App om Hongaars te oefenen. Doelgroep: volwassenen, beginners en gevorderden. Br
 
 ## Afspraken
 
-- Toon: zakelijk en vlot, niet kinderachtig. Spreek aan met "je" (nl), "vous" (fr), "you" (en) en "Sie" (de).
-- Elke tekst en elk woord bestaat altijd in de vier talen, in de volgorde nl, fr, en, de.
+- Toon: zakelijk en vlot, niet kinderachtig. Spreek aan met "je" (nl), "vous" (fr), "you" (en) en "Sie" (de), "вы" (ru) en "vi" (sr).
+- Elke tekst en elk woord bestaat altijd in alle talen, in de volgorde nl, fr, en, de, ru, sr. Het Servisch staat er één keer, in Latijns schrift; `servisch()` in `data.js` maakt er cyrillisch van. Zet in het Servisch tussen _ _ wat Latijns moet blijven: Hongaarse woorden en uitgangen, merknamen.
 - Laat nieuwe Hongaarse woorden, vormen en regels nalezen door iemand die de taal goed kent.
 - De voortgang staat in localStorage onder `toldi1`, met het Hongaarse woord als sleutel. Bestaande voortgang moet blijven laden. Gebruikers bewaren ze ook in een bestand (`out` en `merge` in `index.html`): ook oude bestanden moeten blijven laden, en een nieuw veld in `d` hoort ook in `merge`. `d.p` (punten per dag) blijft altijd bewaard; `d.st` (mijn statistieken) alleen van deze maand en de twee ervoor.
 - Het beginscherm blijft eenvoudig: oefenen, scorebord en knoppen naar de overzichten. Oefenen mengt altijd woorden en grammatica. Instellingen staan samen op één pagina.

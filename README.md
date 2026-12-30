@@ -1,6 +1,6 @@
 # Toldi
 
-App waarmee volwassenen Hongaarse woorden en grammatica oefenen, vanuit het Nederlands, Frans, Engels of Duits. Voor beginners en gevorderden.
+App waarmee volwassenen Hongaarse woorden en grammatica oefenen, vanuit het Nederlands, Frans, Engels, Duits, Russisch of Servisch (Latijns en cyrillisch schrift). Voor beginners en gevorderden.
 
 Proefversie: meer dan 650 woorden in 25 thema’s, grammatica in vijfentwintig onderdelen, vier niveaus (Starter, A1, A2 en B1), een niveautest en herhaling met groeiende tussenpozen. De voortgang blijft op het toestel; er is geen account. Via de instellingen gaat ze in een bestand mee naar een ander toestel. Bij het scorebord toont Mijn statistieken de vragen, de juiste antwoorden en hoe vaak je ‘Weet ik niet’ koos, van de laatste zeven dagen en drie maanden, alleen op het toestel. Bij de eerste start en in de instellingen staat een link naar de Facebookgroep. Een kleine dienst telt anoniem het aantal toestellen, oefenbeurten en antwoorden per dag.
 
