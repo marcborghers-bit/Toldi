@@ -150,6 +150,7 @@ def grammatica(url, taal):
                 g.click(f'[data-go="x:{o["id"]}"]')
                 assert breed(), o["id"]
                 g.click(".back")
+                assert g.inner_text("#dlgt") == in_taal(c["title"], i), (taal, o["id"], g.evaluate("document.querySelector('#dlg').open"), g.inner_text("#dlgt"))
             g.click(".back")
         g.click("[data-go=close]")
         # elk niveau zet zijn onderdelen klaar; een ander niveau zet ze opnieuw
@@ -478,7 +479,7 @@ def main():
     url = f"http://127.0.0.1:{srv.server_address[1]}/"
     fouten = []
     pool = concurrent.futures.ProcessPoolExecutor(4, multiprocessing.get_context("spawn"))
-    taken = [pool.submit(f, url, taal) for f in (grammatica, uitspraak, ook_juist, statistiek) for taal in TALEN]
+    taken = [(f.__name__, taal, pool.submit(f, url, taal)) for f in (grammatica, uitspraak, ook_juist, statistiek) for taal in TALEN]
     with sync_playwright() as p:
         b = p.chromium.launch()
         for taal in TALEN:
@@ -1028,8 +1029,11 @@ def main():
             assert len(gemeld) == 6, gemeld
             c.close()
         b.close()
-    for taak in taken:
-        fouten += taak.result()
+    for naam, taal, taak in taken:
+        try:
+            fouten += taak.result()
+        except Exception as e:  # alle fouten samen, met de taal erbij
+            fouten.append(f"{naam} {taal}: {e!r}")
     pool.shutdown()
     srv.shutdown()
     assert not fouten, fouten
