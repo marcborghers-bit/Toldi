@@ -375,6 +375,85 @@ localStorage.toldi1=JSON.stringify({lang,level:4,nw:1,tour:1,off:CHAPTERS.map(c=
         return fouten
 
 
+def lees(g):
+    return json.loads(g.evaluate("localStorage.toldi1"))
+
+
+def laad(g, inhoud):
+    with g.expect_file_chooser() as k:
+        g.click("[data-go=inn]")
+    k.value.set_files({"name": "toldi.txt", "mimeType": "text/plain", "buffer": inhoud if isinstance(inhoud, bytes) else json.dumps(inhoud).encode()})
+    g.wait_for_selector("#dlg[open]")
+    tekst = g.inner_text("#dlg")
+    g.click("[data-go=close]")
+    return tekst
+
+
+def statistiek(url, taal):
+    """Mijn statistieken: 7 dagen, 3 maanden, opruimen, bewaren en laden. De klok staat op 10 maart 2027."""
+    i, fouten = ["nl", "fr", "en", "de"].index(taal), []
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        d0 = datetime.date(2027, 3, 10).toordinal() - datetime.date(1970, 1, 1).toordinal()
+        jan1, feb28, dec31 = d0 - 68, d0 - 10, d0 - 69
+        st0 = {str(d0 - 1): [10, 7, 6, 5, 2], str(d0 - 6): [4, 4, 4, 4, 0], str(d0 - 7): [5, 1, 0, 0, 1], str(feb28): [20, 11, 10, 6, 3], str(jan1): [30, 20, 15, 10, 4], str(dec31): [99, 99, 99, 99, 0]}
+        g = venster(b, viewport={"width": 320, "height": 640}, locale=taal, timezone_id="Europe/Brussels", service_workers="block").new_page()
+        g.on("pageerror", lambda e: fouten.append(str(e)))
+        g.clock.install(time=datetime.datetime(2027, 3, 10, 12, tzinfo=datetime.timezone.utc))
+        g.goto(url)
+        basis = {"lang": taal, "level": 3, "goal": 20, "off": [], "tour": 1, "nw": 1, "w": {}, "g": {}, "p": {str(dec31): 5, str(d0 - 1): 7}}
+        rijen = lambda: [[c.inner_text() for c in r.query_selector_all("th,td")] for r in g.query_selector_all("#dlg tbody tr")]
+
+        def open_st():
+            g.click("#home")
+            g.click("[data-go=board]")
+            g.click("[data-go=stats]")
+            return [r[1:] for r in rijen() if len(r) == 4]
+
+        leeg = ["–"] * 3
+        # voortgang van voor de tellers: alles leeg, geen fout
+        g.evaluate("d=>localStorage.toldi1=JSON.stringify(d)", basis)
+        g.reload()
+        assert open_st() == [leeg] * 10 and "Infinity" not in g.inner_text("#dlg") and "NaN" not in g.inner_text("#dlg")
+        g.evaluate("d=>localStorage.toldi1=JSON.stringify(d)", {**basis, "st": st0})
+        g.reload()
+        gisteren, zes = ["10", "7", "2"], ["4", "4", "0"]
+        assert open_st() == [leeg, gisteren, leeg, leeg, leeg, leeg, zes, ["19", "12", "3"], ["20", "11", "3"], ["30", "20", "4"]], rijen()
+        tekst = g.inner_text("#dlg")
+        assert ["Woorden: 5 van 6", "Vocabulaire: 5 sur 6", "Vocabulary: 5 of 6", "Wörter: 5 von 6"][i] in tekst.replace("\u00a0:", ":"), tekst
+        assert g.evaluate("document.documentElement.scrollWidth<=innerWidth&&document.querySelector('#dlg').scrollWidth<=document.querySelector('#dlg').clientWidth")
+        g.click("[data-go=close]")
+        # een hint en een juist antwoord; daarna is december opgeruimd, maar de punten van december niet
+        g.click("[data-go=all]")
+        g.click("#hint" if g.query_selector("#hint") else "#go")
+        g.click("#go")
+        assert open_st()[0] == ["1", "0", "1"]
+        na = lees(g)
+        assert str(dec31) not in na["st"] and str(jan1) in na["st"] and na["p"][str(dec31)] == 5 and na["st"][str(d0)][0] == na["q"][1] == 1
+        g.click("[data-go=close]")
+        g.evaluate("localStorage.toldi1=JSON.stringify({...JSON.parse(localStorage.toldi1),off:CHAPTERS.map(c=>c.n)})")
+        g.reload()
+        g.click("[data-go=all]")
+        juist = g.evaluate("""i=>{const W=THEMES.flatMap(t=>t.words),z=document.querySelector('#card .hu').textContent,o=[...document.querySelectorAll('.o')],w=W.filter(w=>w[0]===z||w[1+i]===z),a=o.find(b=>w.some(w=>b.dataset.o===w[0]||b.dataset.o===w[1+i]));if(a)a.click();else{document.querySelector('#in').value=w[0][0];document.querySelector('#go').click()}return document.querySelector('#fb').className==='ok'}""", i)
+        g.click("#go")
+        assert juist and open_st()[0] == ["2", "1", "1"], rijen()
+        g.click("[data-go=close]")
+        # laden: per dag de telling met de meeste vragen, twee keer laden telt niet dubbel, onzin en te oude dagen vallen weg
+        voor = lees(g)["st"]
+        mee = {str(d0 - 1): [12, 8, 6, 5, 1], str(d0 - 6): [3, 3, 3, 3, 0], str(d0 - 2): [6, 5, 6, 5, 0], str(dec31): [9, 9, 9, 9, 0], str(d0 - 3): [1, 2, 0, 0, 0], str(d0 - 4): [1, "x", 0, 0, 0], "x": [1, 1, 1, 1, 0]}
+        g.click("#home")
+        g.click("#cog")
+        for _ in range(2):
+            laad(g, {"toldi": 1, "w": {}, "g": {}, "p": {}, "st": mee})
+            assert lees(g)["st"] == {**voor, str(d0 - 1): mee[str(d0 - 1)], str(d0 - 2): mee[str(d0 - 2)]}, lees(g)["st"]
+        laad(g, {"toldi": 1, "w": {}, "g": {}, "p": {}, "st": "x"})
+        with g.expect_download() as dl:
+            g.click("[data-go=out]")
+        assert json.loads(pathlib.Path(dl.value.path()).read_bytes())["st"] == lees(g)["st"]
+        b.close()
+    return fouten
+
+
 def main():
     nummers = re.findall(r"toldi-v(\d+)", (PUB / "sw.js").read_text()) + re.findall(r"\.js\?v=(\d+)", (PUB / "index.html").read_text())
     assert len(nummers) == 5 and len(set(nummers)) == 1, f"nummer in sw.js en index.html verschilt: {nummers}"
@@ -383,7 +462,7 @@ def main():
     url = f"http://127.0.0.1:{srv.server_address[1]}/"
     fouten = []
     pool = concurrent.futures.ProcessPoolExecutor(4, multiprocessing.get_context("spawn"))
-    taken = [pool.submit(f, url, taal) for f in (grammatica, uitspraak, ook_juist) for taal in ["nl", "fr", "en", "de"]]
+    taken = [pool.submit(f, url, taal) for f in (grammatica, uitspraak, ook_juist, statistiek) for taal in ["nl", "fr", "en", "de"]]
     with sync_playwright() as p:
         b = p.chromium.launch()
         for taal in ["nl", "fr", "en", "de"]:
@@ -691,17 +770,6 @@ def main():
         dag = datetime.date.today().toordinal() - datetime.date(1970, 1, 1).toordinal()
         oud = {"level": "b", "goal": 30, "off": [3, 5], "tour": 1, "tel": {"web": 1, "a": [1, 1, 1, 1, 0]}, "q": [dag, 14],
                "w": {"ház": [5, dag + 16], "kert": [1, dag], "víz": [2, dag + 1]}, "g": {"szoba": [3, dag + 2]}, "p": {str(dag): 9, str(dag - 1): 4}}
-        lees = lambda g: json.loads(g.evaluate("localStorage.toldi1"))
-
-        def laad(g, inhoud):
-            with g.expect_file_chooser() as k:
-                g.click("[data-go=inn]")
-            k.value.set_files({"name": "toldi.txt", "mimeType": "text/plain", "buffer": inhoud if isinstance(inhoud, bytes) else json.dumps(inhoud).encode()})
-            g.wait_for_selector("#dlg[open]")
-            tekst = g.inner_text("#dlg")
-            g.click("[data-go=close]")
-            return tekst
-
         for i, taal in enumerate(["nl", "fr", "en", "de"]):
             g = venster(b, viewport={"width": 320, "height": 640}, locale=taal, service_workers="block").new_page()
             g.on("pageerror", lambda e: fouten.append(str(e)))
