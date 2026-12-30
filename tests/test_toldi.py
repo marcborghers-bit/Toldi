@@ -349,7 +349,7 @@ localStorage.toldi1=JSON.stringify({lang,level:4,nw:1,tour:1,off:CHAPTERS.map(c=
                 while g.query_selector("#quiz"):
                     if g.query_selector("#in") and g.inner_text("#card .hu").startswith(kop):
                         return
-                    g.click("#hint" if g.query_selector("#hint") else "#go")
+                    g.click("#idk" if g.query_selector("#idk") else "#go")
                     g.click("#go")
                 g.reload()
             raise AssertionError("vraag niet gevonden: " + k)
@@ -425,9 +425,9 @@ def statistiek(url, taal):
         assert ["Woorden: 5 van 6", "Vocabulaire: 5 sur 6", "Vocabulary: 5 of 6", "Wörter: 5 von 6"][i] in tekst.replace("\u00a0:", ":"), tekst
         assert g.evaluate("document.documentElement.scrollWidth<=innerWidth&&document.querySelector('#dlg').scrollWidth<=document.querySelector('#dlg').clientWidth")
         g.click("[data-go=close]")
-        # een hint en een juist antwoord; daarna is december opgeruimd, maar de punten van december niet
+        # één keer 'weet ik niet' en een juist antwoord; daarna is december opgeruimd, maar de punten van december niet
         g.click("[data-go=all]")
-        g.click("#hint" if g.query_selector("#hint") else "#go")
+        g.click("#idk" if g.query_selector("#idk") else "#go")
         g.click("#go")
         assert open_st()[0] == ["1", "0", "1"]
         na = lees(g)
@@ -671,8 +671,8 @@ def main():
                 if g.query_selector("#fb.no"):
                     g.click("#go")
         assert zinnen >= 20, f"te weinig andere grammatica: {zinnen}"
-        # hint: bij elke vraag, toont het antwoord en telt als fout, ook als het juiste antwoord al getypt is
-        for i, (taal, hint) in enumerate(zip(["nl", "fr", "en", "de"], ["Hint", "Indice", "Hint", "Tipp"])):
+        # weet ik niet: bij elke vraag, toont het antwoord en telt als fout, ook als het juiste antwoord al getypt is
+        for i, (taal, idk, hint) in enumerate(zip(["nl", "fr", "en", "de"], ["Weet ik niet", "Je ne sais pas", "Don’t know", "Weiß ich nicht"], ["Hint", "Indice", "Hint", "Tipp"])):
             g = venster(b, viewport={"width": 320, "height": 568}, locale=taal, service_workers="block").new_page()
             g.on("pageerror", lambda e: fouten.append(str(e)))
             g.goto(url)
@@ -682,23 +682,76 @@ def main():
             g.reload()
             g.click("[data-go=all]")
             soorten, terug = set(), {w[1 + i]: w[0] for t in g.evaluate("THEMES") for w in t["words"]}
-            onder = lambda: round(g.evaluate("(b=>b.bottom)(document.querySelector('#go').getBoundingClientRect())"))
+            onder = lambda: round(g.evaluate("(scrollTo(0,0),document.querySelector('#go').getBoundingClientRect().bottom)"))
             while g.query_selector("#quiz"):
                 typen = g.query_selector("#in") is not None
-                knop = "#hint" if typen else "#go"
-                assert g.inner_text(knop) == hint and g.evaluate("document.documentElement.scrollWidth") <= 320
+                knop = "#idk" if typen else "#go"
+                assert g.inner_text(knop) == idk and g.inner_text("#hint") == hint and g.evaluate("document.documentElement.scrollWidth") <= 320
                 plek = onder()
                 if typen and g.inner_text("#card .hu") in terug:
                     g.fill("#in", terug[g.inner_text("#card .hu")])
                 g.click(knop)
-                assert g.get_attribute("#fb", "class") == "no" and g.locator("#hint").count() == 0
+                assert g.get_attribute("#fb", "class") == "no" and g.locator("#hint, #idk, #tip").count() == 0
                 assert g.locator("#rl .right, #fb b").count() and onder() == plek
                 soorten.add((typen, g.query_selector("#rl .right") is not None))  # kiezen of schrijven, woord of grammatica
                 g.click("#go")
             st = json.loads(g.evaluate("localStorage.toldi1"))
             assert len(soorten) == 4, soorten
             assert g.inner_text(".big") == "0" and not sum(st.get("p", {}).values())
-            assert sum(x[0] == 1 for x in [*st["w"].values(), *st["g"].values()]) == 10, "een hint telt als fout"
+            assert sum(x[0] == 1 for x in [*st["w"].values(), *st["g"].values()]) == 10, "weet ik niet telt als fout"
+            # hint: helpt, verklapt niets, en daarna antwoord je zelf nog; juist geeft het punt, maar het woord of de zin schuift niet op.
+            # eerst gewone woorden, dan woorden van twee letters: daar kan bij het schrijven geen hint, en is de knop grijs
+            ruw = g.evaluate("fetch('grammar.js').then(r=>r.text()).then(x=>new Function(x+';return CHAPTERS')())")
+            delen = [(re.split(r"[\[\]]", z[0]), z[2 + i]) for c in ruw for o in c["topics"] for z in o["items"]]
+            goed = {f"{voor}…{na}|{uit}": keuze.split("|")[0] for (voor, keuze, na), uit in delen}
+            vormen = {f"{w[0]}|{w[1 + i]}": w[5] for t in g.evaluate("THEMES") for w in t["words"] if w[5]}
+            heen, soorten = {w: v for v, w in terug.items()}, set()
+            for kort in (False, True, False):
+                zonder = 0  # hoeveel woorden geen hint hadden; een nieuwe zin begint op 1
+                g.evaluate("""([l,kort])=>{const w=THEMES.flatMap(t=>t.words),o=x=>Object.fromEntries(x.map(w=>[w[0],[2,0]]));
+                    localStorage.toldi1=JSON.stringify({lang:l,level:3,off:[],tour:1,nw:1,w:o(w.filter(w=>!kort||w[0].length<3)),g:o(w.filter(w=>w[5]).slice(0,3))})}""", [taal, kort])
+                g.reload()
+                g.click("[data-go=all]")
+                while g.query_selector("#quiz"):
+                    kop, uitleg, plek = g.evaluate("document.querySelector('#card .hu').textContent"), g.query_selector("#card p"), onder()
+                    kop = re.sub(r" \([^)]*\)$", "", kop) if uitleg else kop  # zonder de hulp achter de zin
+                    sleutel = f"{kop}|{uitleg.text_content()}" if uitleg else ""
+                    opties, typen = [o.get_attribute("data-o") for o in g.query_selector_all(".o")], g.query_selector("#in") is not None
+                    a = goed.get(sleutel) or vormen.get(sleutel) or (heen[kop] if kop in heen and heen[kop] in opties else terug[kop])
+                    grijs = g.is_disabled("#hint")
+                    if not uitleg:
+                        assert grijs == (typen and len(re.findall(r"\w", a)) < 3), a
+                    if not grijs:
+                        assert g.inner_text("#tip") == ""
+                        g.click("#hint")
+                        tip, weg = g.inner_text("#tip"), [o.get_attribute("data-o") for o in g.query_selector_all(".o.weg:disabled")]
+                        assert g.evaluate("document.querySelector('#tip').getBoundingClientRect().bottom<=document.querySelector('#dock').getBoundingClientRect().top+1"), ("hint achter de knoppen", tip)
+                        assert tip and g.is_disabled("#hint") and g.inner_text("#fb") == "" and onder() == plek, a
+                        assert a not in weg and len(opties) - len(weg) != 1 and g.evaluate("document.documentElement.scrollWidth") <= 320
+                        woorden_tip = re.findall(r"\w+", tip.lower())
+                        if typen and sleutel not in vormen:
+                            assert len(a) < 2 or a.lower() not in woorden_tip, (a, tip)
+                        if not uitleg:
+                            assert len(weg) == (0 if typen else 2) and (not typen or f" {a[0]} _" in tip), (a, tip)
+                    soorten.add((typen, bool(uitleg), grijs))
+                    zonder += grijs and sleutel not in goed
+                    if typen:
+                        g.fill("#in", a)
+                        g.click("#go")
+                    else:
+                        g.click(f'.o[data-o="{a}"]')
+                    assert g.get_attribute("#fb", "class") == "ok" and g.locator("#hint, #idk, #tip, .weg").count() == 0 and onder() == plek, a
+                    g.click("#go")
+                st = json.loads(g.evaluate("localStorage.toldi1"))
+                assert g.inner_text(".big") == "10" and sum(st["p"].values()) == 10 and list(st["st"].values())[0][4] == 0
+                assert sum(x[0] == 3 for x in [*st["w"].values(), *st["g"].values()]) == zonder, "alleen zonder hint schuift een woord op"
+            assert {(True, False, False), (True, False, True), (False, False, False), (True, True, False), (False, True, False)} <= soorten, soorten
+            # in de niveautest is er geen hint
+            g.evaluate("localStorage.toldi1=JSON.stringify({...JSON.parse(localStorage.toldi1),level:3})")
+            g.reload()
+            g.click("#cog")
+            g.click("[data-go=test]")
+            assert g.is_disabled("#hint") and g.inner_text("#go") == idk
         # rondleiding: vanzelf bij de eerste start, daarna alleen nog via de instellingen
         for breedte, hoogte in ((320, 568), (375, 700), (1280, 800), (740, 360)):
             for i, taal in enumerate(["nl", "fr", "en", "de"]):
@@ -931,8 +984,8 @@ def main():
             g.reload()
             for status[0], samen in ((500, 1), (204, 2)):
                 g.click("[data-go=all]")
-                for _ in range(samen):  # telkens een hint
-                    g.click("#hint" if g.query_selector("#hint") else "#go")
+                for _ in range(samen):  # telkens 'weet ik niet'
+                    g.click("#idk" if g.query_selector("#idk") else "#go")
                     g.click("#go")
                 g.click("#home")
                 g.wait_for_timeout(300)
