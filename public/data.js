@@ -74,7 +74,9 @@ const THEMES=[
 ['joghurt','yoghurt','yaourt','yoghurt','Joghurt','','2026-12-28'],
 ['fűszer','specerij','épice','spice','Gewürz','','2026-12-28'],
 ['keksz','koekje','biscuit','biscuit','Keks','','2026-12-29'],
-['mustár','mosterd','moutarde','mustard','Senf','','2026-12-29']]},
+['mustár','mosterd','moutarde','mustard','Senf','','2026-12-29'],
+['pezsgő','schuimwijn','vin mousseux','sparkling wine','Sekt','','2026-12-30'],
+['lencse','linze','lentille','lentil','Linse','','2026-12-30']]},
 {id:'mensen',name:['Mensen en dieren','Personnes et animaux','People and animals','Menschen und Tiere'],words:[
 ['nő','vrouw','femme','woman','Frau',''],['férfi','man','homme','man','Mann',''],['gyerek','kind','enfant','child','Kind',''],['anya','moeder','mère','mother','Mutter',''],['apa','vader','père','father','Vater',''],['barát','vriend','ami','friend','Freund',''],['kutya','hond','chien','dog','Hund',''],['macska','kat','chat','cat','Katze',''],
 ['ember','mens','être humain','person','Mensch',''],
@@ -150,7 +152,9 @@ const THEMES=[
 ['első','eerste','premier','first','erste',''],
 ['második','tweede','deuxième','second','zweite',''],
 ['harmadik','derde','troisième','third','dritte',''],
-['utolsó','laatste','dernier','last','letzte','']]},
+['utolsó','laatste','dernier','last','letzte',''],
+['tizennyolc','achttien','dix-huit','eighteen','achtzehn','','2026-12-30'],
+['negyed','kwart','quart','quarter','Viertel','','2026-12-30']]},
 {id:'tijd',name:['Tijd','Le temps qui passe','Time','Zeit'],words:[
 ['nap','dag, zon','jour, soleil','day, sun','Tag, Sonne',''],
 ['hónap','maand','mois','month','Monat',''],
@@ -174,7 +178,9 @@ const THEMES=[
 ['néha','soms','parfois','sometimes','manchmal',''],
 ['soha','nooit','jamais','never','nie',''],
 ['már','al','déjà','already','schon',''],
-['még','nog','encore','still','noch','']]},
+['még','nog','encore','still','noch',''],
+['éjfél','middernacht','minuit','midnight','Mitternacht','','2026-12-30'],
+['pillanat','ogenblik','instant','moment','Augenblick','','2026-12-30']]},
 {id:'kalender',name:['Dagen, maanden en seizoenen','Jours, mois et saisons','Days, months and seasons','Tage, Monate, Jahreszeiten'],words:[
 ['hétfő','maandag','lundi','Monday','Montag',''],
 ['kedd','dinsdag','mardi','Tuesday','Dienstag',''],
@@ -202,7 +208,9 @@ const THEMES=[
 ['tél','winter','hiver','winter','Winter',''],
 ['ünnep','feestdag','jour férié','public holiday','Feiertag',''],
 ['húsvét','Pasen','Pâques','Easter','Ostern',''],
-['karácsony','Kerstmis','Noël','Christmas','Weihnachten','']]},
+['karácsony','Kerstmis','Noël','Christmas','Weihnachten',''],
+['szilveszter','oudejaarsavond','Saint-Sylvestre','New Year’s Eve','Silvester','','2026-12-30'],
+['újév','nieuwjaar','nouvel an','New Year','Neujahr','','2026-12-30']]},
 {id:'kleur',name:['Kleuren','Les couleurs','Colours','Farben'],words:[
 ['szín','kleur','couleur','colour','Farbe',''],
 ['fekete','zwart','noir','black','schwarz',''],
@@ -263,7 +271,9 @@ const THEMES=[
 ['teknős','schildpad','tortue','tortoise','Schildkröte','','2026-12-27'],
 ['hangya','mier','fourmi','ant','Ameise','','2026-12-27'],
 ['oroszlán','leeuw','lion','lion','Löwe','','2026-12-28'],
-['elefánt','olifant','éléphant','elephant','Elefant','','2026-12-28']]},
+['elefánt','olifant','éléphant','elephant','Elefant','','2026-12-28'],
+['majom','aap','singe','monkey','Affe','','2026-12-30'],
+['cápa','haai','requin','shark','Hai','','2026-12-30']]},
 {id:'groente',name:['Groenten en fruit','Fruits et légumes','Fruit and vegetables','Obst und Gemüse'],words:[
 ['zöldség','groente','légume','vegetable','Gemüse',''],
 ['gyümölcs','fruit','fruit','fruit','Obst',''],
@@ -357,7 +367,10 @@ const THEMES=[
 ['vasaló','strijkijzer','fer à repasser','iron','Bügeleisen','','2026-12-28'],
 ['vödör','emmer','seau','bucket','Eimer','vödörben','2026-12-29'],
 ['seprű','bezem','balai','broom','Besen','','2026-12-29'],
-['gyertya','kaars','bougie','candle','Kerze','','2026-12-29']]},
+['gyertya','kaars','bougie','candle','Kerze','','2026-12-29'],
+['konnektor','stopcontact','prise de courant','socket','Steckdose','','2026-12-30'],
+['csap','kraan','robinet','tap','Wasserhahn','','2026-12-30'],
+['fésű','kam','peigne','comb','Kamm','','2026-12-30']]},
 {id:'kleding',name:['Kleding','Les vêtements','Clothes','Kleidung'],words:[
 ['ruha','jurk, kleren','robe, vêtements','dress, clothes','Kleid, Kleidung',''],
 ['ing','hemd','chemise','shirt','Hemd',''],
@@ -385,7 +398,9 @@ const THEMES=[
 ['szandál','sandaal','sandale','sandal','Sandale','','2026-12-28'],
 ['nyaklánc','halsketting','collier','necklace','Halskette','','2026-12-28'],
 ['öltöny','pak','costume','suit','Anzug','','2026-12-29'],
-['nyakkendő','stropdas','cravate','tie','Krawatte','','2026-12-29']]},
+['nyakkendő','stropdas','cravate','tie','Krawatte','','2026-12-29'],
+['pénztárca','portemonnee','porte-monnaie','wallet','Geldbörse','','2026-12-30'],
+['cipzár','rits','fermeture éclair','zip','Reißverschluss','','2026-12-30']]},
 {id:'lichaam',name:['Lichaam en gezondheid','Le corps et la santé','Body and health','Körper und Gesundheit'],words:[
 ['fej','hoofd','tête','head','Kopf',''],
 ['haj','haar','cheveux','hair','Haare',''],
@@ -452,7 +467,8 @@ const THEMES=[
 ['büszke','trots','fier','proud','stolz','','2026-12-28'],
 ['udvarias','beleefd','poli','polite','höflich','','2026-12-28'],
 ['féltékeny','jaloers','jaloux','jealous','eifersüchtig','','2026-12-29'],
-['magányos','eenzaam','seul','lonely','einsam','','2026-12-29']]},
+['magányos','eenzaam','seul','lonely','einsam','','2026-12-29'],
+['hálás','dankbaar','reconnaissant','grateful','dankbar','','2026-12-30']]},
 {id:'natuur',name:['Natuur en weer','La nature et la météo','Nature and weather','Natur und Wetter'],words:[
 ['hegy','berg','montagne','mountain','Berg',''],
 ['völgy','dal','vallée','valley','Tal','völgyben'],
@@ -487,7 +503,8 @@ const THEMES=[
 ['szivárvány','regenboog','arc-en-ciel','rainbow','Regenbogen','','2026-12-28'],
 ['sivatag','woestijn','désert','desert','Wüste','sivatagban','2026-12-28'],
 ['hullám','golf','vague','wave','Welle','','2026-12-29'],
-['árnyék','schaduw','ombre','shade, shadow','Schatten','árnyékban','2026-12-29']]},
+['árnyék','schaduw','ombre','shade, shadow','Schatten','árnyékban','2026-12-29'],
+['ág','tak','branche','branch','Ast','','2026-12-30']]},
 {id:'stad',name:['In de stad','En ville','Around town','In der Stadt'],words:[
 ['utca','straat','rue','street','Straße',''],
 ['tér','plein','place','square','Platz',''],
@@ -510,7 +527,8 @@ const THEMES=[
 ['szobor','standbeeld','statue','statue','Statue','','2026-12-27'],
 ['temető','begraafplaats','cimetière','cemetery','Friedhof','temetőben','2026-12-27'],
 ['járda','stoep','trottoir','pavement','Gehweg','','2026-12-28'],
-['börtön','gevangenis','prison','prison','Gefängnis','börtönben','2026-12-29']]},
+['börtön','gevangenis','prison','prison','Gefängnis','börtönben','2026-12-29'],
+['csatorna','kanaal','canal','canal','Kanal','','2026-12-30']]},
 {id:'reis',name:['Reizen en vervoer','Voyages et transports','Travel and transport','Reisen und Verkehr'],words:[
 ['vonat','trein','train','train','Zug',''],
 ['busz','bus','bus','bus','Bus',''],
@@ -541,7 +559,9 @@ const THEMES=[
 ['ott','daar','là-bas','there','dort',''],
 ['közel','dichtbij','près','near','nah',''],
 ['messze','ver','loin','far','weit',''],
-['késés','vertraging','retard','delay','Verspätung','','2026-12-29']]},
+['késés','vertraging','retard','delay','Verspätung','','2026-12-29'],
+['jogosítvány','rijbewijs','permis de conduire','driving licence','Führerschein','','2026-12-30'],
+['poggyász','bagage','bagages','luggage','Gepäck','','2026-12-30']]},
 {id:'werk',name:['Werk en school','Le travail et l’école','Work and school','Arbeit und Schule'],words:[
 ['munka','werk','travail','work','Arbeit',''],
 ['cég','bedrijf','entreprise','company','Firma',''],
@@ -576,7 +596,8 @@ const THEMES=[
 ['hiba','fout','erreur','mistake','Fehler',''],
 ['vizsga','examen','examen','exam','Prüfung',''],
 ['boríték','envelop','enveloppe','envelope','Umschlag','borítékban','2026-12-28'],
-['önéletrajz','cv','CV','CV','Lebenslauf','','2026-12-29']]},
+['önéletrajz','cv','CV','CV','Lebenslauf','','2026-12-29'],
+['nyugdíj','pensioen','retraite','pension','Rente','','2026-12-30']]},
 {id:'vrijetijd',name:['Vrije tijd','Les loisirs','Leisure','Freizeit'],words:[
 ['zene','muziek','musique','music','Musik',''],
 ['dal','lied','chanson','song','Lied',''],
@@ -604,7 +625,8 @@ const THEMES=[
 ['regény','roman','roman','novel','Roman','','2026-12-27'],
 ['vers','gedicht','poème','poem','Gedicht','','2026-12-28'],
 ['színész','acteur','acteur','actor','Schauspieler','','2026-12-28'],
-['rajz','tekening','dessin','drawing','Zeichnung','','2026-12-29']]},
+['rajz','tekening','dessin','drawing','Zeichnung','','2026-12-29'],
+['tűzijáték','vuurwerk','feu d’artifice','fireworks','Feuerwerk','','2026-12-30']]},
 {id:'ww1',name:['Werkwoorden 1','Verbes 1','Verbs 1','Verben 1'],words:[
 ['lenni','zijn','être','to be','sein',''],
 ['menni','gaan','aller','to go','gehen',''],
@@ -677,7 +699,9 @@ const THEMES=[
 ['ugrani','springen','sauter','to jump','springen','','2026-12-28'],
 ['álmodni','dromen','rêver','to dream','träumen','','2026-12-28'],
 ['aláírni','ondertekenen','signer','to sign','unterschreiben','','2026-12-29'],
-['elveszíteni','verliezen','perdre','to lose','verlieren','','2026-12-29']]},
+['elveszíteni','verliezen','perdre','to lose','verlieren','','2026-12-29'],
+['dönteni','beslissen','décider','to decide','entscheiden','','2026-12-30'],
+['rajzolni','tekenen','dessiner','to draw','zeichnen','','2026-12-30']]},
 {id:'klein',name:['Vraagwoorden en kleine woorden','Mots interrogatifs et petits mots','Question words and little words','Fragewörter und kleine Wörter'],words:[
 ['ki','wie','qui','who','wer',''],
 ['mi','wat, wij','quoi, nous','what, we','was, wir',''],
@@ -718,5 +742,6 @@ const THEMES=[
 ['között','tussen','entre','between','zwischen',''],
 ['mellett','naast','à côté de','next to','neben',''],
 ['felett','boven','au-dessus de','above','über','','2026-12-28'],
-['mögött','achter','derrière','behind','hinter','','2026-12-28']]}
+['mögött','achter','derrière','behind','hinter','','2026-12-28'],
+['mindenki','iedereen','tout le monde','everyone','alle','','2026-12-30']]}
 ];
