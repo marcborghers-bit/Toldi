@@ -494,6 +494,8 @@ def main():
             g.on("request", lambda r: None if r.url.startswith(url) else fouten.append("extern: " + r.url))
             g.goto(url)
             assert g.input_value("#lang") == taal
+            # de browser mag de Hongaarse woorden niet automatisch vertalen
+            assert g.evaluate("document.documentElement.translate===false&&document.documentElement.classList.contains('notranslate')&&document.querySelector('meta[name=google]').content==='notranslate'")
             themes = g.evaluate("THEMES")
             woorden = [w for t in themes for w in t["words"]]
             aantal = len(woorden)
