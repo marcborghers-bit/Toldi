@@ -65,6 +65,12 @@ def venster(b, rondleiding=False, stem=True, nieuws=False, groep=False, **opties
     return c
 
 
+def rij(g, naar):
+    """Klik op een rij in de pop-up, eerst in het midden gezet: anders valt de klik soms net op de rand van de vaste balk met Sluiten."""
+    g.locator(f'#dlg [data-go="{naar}"]').evaluate("x=>x.scrollIntoView({block:'center'})")
+    g.click(f'#dlg [data-go="{naar}"]')
+
+
 def zinnenlijst(g, i):
     """Het antwoord bij elke zin uit grammar.js, zoals de vraag op de kaart staat in taal i."""
     uit = {}
@@ -144,10 +150,10 @@ def grammatica(url, taal):
         zet(level=2, off=[])
         g.click("[data-go=grams]")
         for c in ruw:
-            g.click(f'[data-go="c:{c["n"]}"]')
+            rij(g, f'c:{c["n"]}')
             assert g.inner_text("#dlgt") == in_taal(c["title"], i)
             for o in c["topics"]:
-                g.click(f'[data-go="x:{o["id"]}"]')
+                rij(g, f'x:{o["id"]}')
                 assert breed(), o["id"]
                 g.click(".back")
                 assert g.inner_text("#dlgt") == in_taal(c["title"], i), (taal, o["id"], g.evaluate("document.querySelector('#dlg').open"), g.inner_text("#dlgt"))
@@ -247,15 +253,15 @@ def uitspraak(url, taal):
         zet(level=3, off=[])
         g.click("[data-go=words]")
         for th in g.evaluate("THEMES"):
-            g.click(f'[data-go="t:{th["id"]}"]')
+            rij(g, f't:{th["id"]}')
             assert [zegt(x) for x in g.query_selector_all("#dlg .hear")] == [[x] for w in th["words"] for x in (w[0], voorbeeld[w[0]])]
             g.click(".back")
         g.click("[data-go=close]")
         g.click("[data-go=grams]")
         for c in [x.get_attribute("data-go") for x in g.query_selector_all("#dlg .th")]:
-            g.click(f'[data-go="{c}"]')
+            rij(g, c)
             for x in [x.get_attribute("data-go") for x in g.query_selector_all("#dlg .th")]:
-                g.click(f'[data-go="{x}"]')
+                rij(g, x)
                 assert not g.evaluate("[...document.querySelectorAll('#dlg td[lang=hu],#dlg span.hu')].filter(x=>/[a-z0-9]/i.test(x.textContent)&&!x.querySelector('.hear:enabled')).length"), x
                 for h in g.query_selector_all("#dlg .hear"):
                     tekst = zegt(h)[0]
@@ -578,7 +584,7 @@ def main():
             # woorden: per groep een lijst in de pop-up
             g.click("[data-go=words]")
             for t in themes:
-                g.click(f'[data-go="t:{t["id"]}"]')
+                rij(g, f't:{t["id"]}')
                 assert g.locator("#dlg tr").count() == len(t["words"])
                 assert g.evaluate("document.querySelector('#dlg').scrollWidth<=document.querySelector('#dlg').clientWidth"), t["id"]
                 g.click(".back")
