@@ -20,3 +20,4 @@ App om Hongaars te oefenen. Doelgroep: volwassenen, beginners en gevorderden. Br
 - Het beginscherm blijft eenvoudig: oefenen, scorebord en knoppen naar de overzichten. Oefenen mengt altijd woorden en grammatica. Instellingen staan samen op één pagina.
 - Alle Hongaarse tekst kan voorgelezen worden, met de stem van het toestel (`hear` in `index.html`). Bij een vraag nooit zo dat het antwoord verklapt wordt.
 - Knoppen verspringen niet tussen vragen. Geen tracking of externe bestanden. Uitzondering op vraag van Marc: anonieme dagtellers via `dienst/` (Cloudflare), alleen aantallen per dag.
+- Automatisch vertalen door de browser staat uit (`translate="no"` en `notranslate` in `index.html`): anders vertaalt de browser ook de Hongaarse woorden.
