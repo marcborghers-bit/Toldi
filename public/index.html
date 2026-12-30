@@ -131,6 +131,8 @@ nw:['Nieuw in Toldi','Du nouveau dans Toldi','What’s new in Toldi','Neu in Tol
 nw1:['<b>{n} nieuwe grammaticaonderdelen</b> voor wie verder staat, zoals {x} en {y}','<b>{n} nouvelles parties de grammaire</b> pour les plus avancés, comme {x} et {y}','<b>{n} new grammar chapters</b> for more advanced learners, such as {x} and {y}','<b>{n} neue Grammatikteile</b> für Fortgeschrittenere, zum Beispiel {x} und {y}'],
 nw2:['<b>4 niveaus</b> om uit te kiezen: Starter, Beginner, Basis en Halfgevorderd','<b>4 niveaux</b> au choix : Grand débutant, Débutant, Élémentaire et Intermédiaire','<b>4 levels</b> to choose from: Starter, Beginner, Elementary and Intermediate','<b>4 Niveaus</b> zur Auswahl: Einsteiger, Anfänger, Grundstufe und Mittelstufe'],
 nw3:['<b>{n} nieuwe woorden</b> in je woordenschat','<b>{n} nouveaux mots</b> dans votre vocabulaire','<b>{n} new words</b> in your vocabulary','<b>{n} neue Wörter</b> in Ihrem Wortschatz'],
+nw4:['<b>Hint</b> helpt je op weg, en daarna antwoord je zelf. Is er geen hint mogelijk, dan is de knop grijs.','<b>Indice</b> vous met sur la voie, puis vous répondez vous-même. Si aucun indice n’est possible, le bouton est grisé.','<b>Hint</b> gives you a clue, and then you answer yourself. If no hint is possible, the button is grey.','<b>Tipp</b> hilft Ihnen weiter, danach antworten Sie selbst. Ist kein Tipp möglich, ist der Knopf grau.'],
+nw5:['<b>Weet ik niet</b> toont het antwoord en telt als fout.','<b>Je ne sais pas</b> affiche la réponse et compte comme une erreur.','<b>Don’t know</b> shows the answer and counts as wrong.','<b>Weiß ich nicht</b> zeigt die Antwort und zählt als falsch.'],
 nwGo:['Mijn niveau kiezen','Choisir mon niveau','Choose my level','Mein Niveau wählen'],
 /* Facebookgroep: één keer een bericht, daarna bij de instellingen */
 fb:['Facebookgroep van Toldi','Groupe Facebook de Toldi','Toldi Facebook group','Facebook-Gruppe von Toldi'],
@@ -202,7 +204,7 @@ const TOP=CHAPTERS.flatMap(c=>c.topics.map(x=>(x.ch=c.n,x.id==='ban'?Object.assi
 const top=id=>TOP.find(x=>x.id===id),on=n=>!d.off.includes(n),chosen=()=>TOP.filter(x=>on(x.ch)).flatMap(x=>x.items),ofCh=n=>TOP.filter(x=>x.ch===n).flatMap(x=>x.items);
 
 /* bewaard: d. Oefening van dit moment: s */
-const KEY='toldi1',WAIT=[0,1,2,4,8,16],day=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+const KEY='toldi1',NW=2,WAIT=[0,1,2,4,8,16],day=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
 let d={lang:'',level:'',w:{},g:{},p:{},st:{},tel:{}},s=null,view='home';
 try{Object.assign(d,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 /* eerste keer: de taal van het toestel, in de volgorde die de gebruiker daar koos; anders Engels */
@@ -394,13 +396,13 @@ function merge(x){const obj=o=>o&&typeof o==='object'&&!Array.isArray(o),int=Num
   if(obj(x.st))for(const[k,v]of Object.entries(x.st))if(/^\d{1,5}$/.test(k)&&+k>=maand(2)&&+k<=day()+1&&Array.isArray(v)&&v.length===5&&v.every(n=>int(n)&&n>=0)&&v[0]>=v[1]&&v[2]>=v[3]&&v[0]-v[2]>=v[1]-v[3]&&v[1]>=v[3]&&v[0]>(d.st[k]?.[0]||0))d.st[k]=v;
   if(Array.isArray(x.q)&&x.q[0]===day()&&int(x.q[1]))d.q=[day(),Math.max(asked(),x.q[1])];
   if(!d.level){niveau(x);setLevel(x.level||1);if(LANGS.includes(x.lang))d.lang=x.lang;if([10,20,30,50,100].includes(x.goal))d.goal=x.goal;if(x.level&&Array.isArray(x.off))d.off=CHAPTERS.map(c=>c.n).filter(n=>x.off.includes(n))}
-  d.tour=d.nw=d.fb=1;save();return true}
+  d.tour=d.fb=1;d.nw=NW;save();return true}
 async function inn(file){let ok=false;try{ok=file.size<5e6&&merge(JSON.parse(await file.text()))}catch{}
   if(ok)view==='settings'?settings():home();
   pop(t(ok?'innOk':'innNo'),`<p>${ok?t('innOkP',{n:Object.keys(d.w).length+Object.keys(d.g).length,m:sum(1/0)}):t('innNoP')}</p>`)}
-/* wat er nieuw is: één keer voor wie Toldi al gebruikte; een nieuwe gebruiker krijgt de rondleiding. d.nw: al gezien */
-function nieuws(){if(d.nw)return;d.nw=1;save();if(!d.level)return;const hu=x=>`<i lang="hu">${x}</i>`,last=Math.max(...W.map(w=>w.n||0)),l=[['📚',t('nw1',{n:CHAPTERS.length-LV[3].top,x:hu('olvasnom kell'),y:hu('mielőtt')})],['🎯',t('nw2')],['✨',t('nw3',{n:W.filter(w=>w.n===last).length})]];
-  instOpen=false;$('dlg').innerHTML=`<h2 id="dlgt">${t('nw')}</h2><ol class="nw">${l.map(([e,x])=>`<li><span aria-hidden="true">${e}</span><span>${x}</span></li>`).join('')}</ol><div class="acts"><button class="main" data-go="nwGo">${t('nwGo')}</button><button data-go="close">${t('close')}</button></div>`;$('dlg').showModal()}
+/* wat er nieuw is: één keer voor wie Toldi al gebruikte; een nieuwe gebruiker krijgt de rondleiding. d.nw: tot waar gezien (1: niveaus en grammatica, 2: de hint). Wie alles nog moet zien, krijgt het in één bericht */
+function nieuws(){const al=d.nw||0;if(al>=NW)return;d.nw=NW;save();if(!d.level)return;const hu=x=>`<i lang="hu">${x}</i>`,last=Math.max(...W.map(w=>w.n||0)),l=[['💡',t('nw4')],['❓',t('nw5')],...al?[]:[['📚',t('nw1',{n:CHAPTERS.length-LV[3].top,x:hu('olvasnom kell'),y:hu('mielőtt')})],['🎯',t('nw2')],['✨',t('nw3',{n:W.filter(w=>w.n===last).length})]]];
+  instOpen=false;$('dlg').innerHTML=`<h2 id="dlgt">${t('nw')}</h2><ol class="nw">${l.map(([e,x])=>`<li><span aria-hidden="true">${e}</span><span>${x}</span></li>`).join('')}</ol><div class="acts">${al?'':`<button class="main" data-go="nwGo">${t('nwGo')}</button>`}<button${al?' class="main"':''} data-go="close">${t('close')}</button></div>`;$('dlg').showModal()}
 /* Facebookgroep: het bericht komt één keer per toestel, na de rondleiding of bij de volgende start na een ander bericht. d.fb: al gezien */
 const FB='https://www.facebook.com/groups/999171486406224',fbB=(c='')=>`<a class="btn${c}" href="${FB}" target="_blank" rel="noopener noreferrer"${c?' data-go="close"':''}>${t('fbGo')}</a>`;
 function groep(){if(d.fb||$('dlg').open)return;d.fb=1;save();instOpen=false;$('dlg').innerHTML=`<h2 id="dlgt">${t('fb')}</h2><p>${t('fbP')}</p><p class="note">${t('fbS')}</p><div class="acts">${fbB(' main')}<button data-go="close">${t('later')}</button></div>`;$('dlg').showModal()}

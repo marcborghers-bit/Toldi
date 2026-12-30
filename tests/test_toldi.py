@@ -46,7 +46,7 @@ def venster(b, rondleiding=False, stem=True, nieuws=False, groep=False, **opties
     if not groep:
         c.add_init_script("{const x=JSON.parse(localStorage.toldi1||'{}');if(!x.fb)localStorage.toldi1=JSON.stringify({...x,fb:1})}")
     if not rondleiding and not nieuws:
-        c.add_init_script("{const x=JSON.parse(localStorage.toldi1||'{}');if(!x.nw)localStorage.toldi1=JSON.stringify({...x,nw:1})}")
+        c.add_init_script("{const x=JSON.parse(localStorage.toldi1||'{}');if(!(x.nw>1))localStorage.toldi1=JSON.stringify({...x,nw:2})}")
     if not rondleiding:
         c.add_init_script("""{const x=JSON.parse(localStorage.toldi1||'{}');if(!x.level&&!x.tour)localStorage.toldi1=JSON.stringify({...x,tour:1})}""")
     return c
@@ -821,6 +821,25 @@ def main():
                 assert not g.is_visible("#dlg") and g.is_visible("[data-set=level]") == (knop == "nwGo")
                 g.reload()
                 assert not g.is_visible("#dlg") and json.loads(g.evaluate("localStorage.toldi1"))["w"] == {"ház": [2, 1]}
+            # wie het vorige bericht al zag, krijgt één keer alleen de hint, en pas bij de volgende start de Facebookgroep
+            hint = [("Hint", "Weet ik niet"), ("Indice", "Je ne sais pas"), ("Hint", "Don’t know"), ("Tipp", "Weiß ich nicht")][i]
+            assert all(x in tekst for x in hint), tekst
+            c = venster(b, nieuws=True, groep=True, viewport={"width": 320, "height": 568}, locale=taal, service_workers="block")
+            g = c.new_page()
+            g.on("pageerror", lambda e: fouten.append(str(e)))
+            g.goto(url)
+            g.evaluate("l=>localStorage.toldi1=JSON.stringify({lang:l,level:2,tour:1,nw:1,w:{'ház':[2,1]},g:{},p:{}})", taal)
+            g.reload()
+            tekst = g.inner_text("#dlg")
+            assert all(x in tekst for x in hint) and "olvasnom kell" not in tekst and g.locator("#dlg li").count() == 2 and g.locator("#dlg .acts button").count() == 1
+            assert g.evaluate("(x=>x.scrollWidth<=x.clientWidth&&x.scrollHeight<=x.clientHeight)(document.querySelector('#dlg'))"), taal
+            g.click("#dlg [data-go=close]")
+            g.reload()
+            assert g.query_selector("#dlg a") and not g.query_selector("#dlg li")
+            g.click("#dlg [data-go=close]")
+            g.reload()
+            assert not g.is_visible("#dlg") and lees(g)["w"] == {"ház": [2, 1]}
+            c.close()
         # Facebookgroep: één keer per toestel, na de rondleiding of een start na het nieuws, en altijd bij de instellingen
         adres = "https://www.facebook.com/groups/999171486406224"
         for i, taal in enumerate(["nl", "fr", "en", "de"]):
