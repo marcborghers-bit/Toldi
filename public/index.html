@@ -88,7 +88,7 @@ main h2{font-size:28px;margin:28px 0 8px}
 <input type="file" id="file" accept=".txt,text/plain" hidden>
 <dialog id="dlg" aria-labelledby="dlgt"></dialog>
 <dialog id="tour" aria-labelledby="tt" aria-describedby="tp"><div id="spot"></div><div id="tcard"><div><span id="tn"></span><button id="tskip" data-go="tstop"></button></div><section aria-live="polite"><h2 id="tt"></h2><p id="tp"></p></section><section id="tl"></section><div class="nav"><button id="tprev" data-go="tprev"></button><button class="main" id="tnext" data-go="tnext"></button></div></div></dialog>
-<script src="data.js?v=32"></script><script src="sentences.js?v=32"></script><script src="grammar.js?v=32"></script><script src="also.js?v=32"></script>
+<script src="data.js?v=33"></script><script src="sentences.js?v=33"></script><script src="grammar.js?v=33"></script><script src="also.js?v=33"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),rnd=n=>Math.random()*n|0;
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -137,6 +137,8 @@ nw2:['<b>4 niveaus</b> om uit te kiezen: Starter, Beginner, Basis en Halfgevorde
 nw3:['<b>{n} nieuwe woorden</b> in je woordenschat','<b>{n} nouveaux mots</b> dans votre vocabulaire','<b>{n} new words</b> in your vocabulary','<b>{n} neue Wörter</b> in Ihrem Wortschatz','<b>Новые слова: {n}</b> в вашем словаре','<b>Nove reči: {n}</b> u Vašem rečniku'],
 nw4:['<b>Hint</b> helpt je op weg, en daarna antwoord je zelf. Is er geen hint mogelijk, dan is de knop grijs.','<b>Indice</b> vous met sur la voie, puis vous répondez vous-même. Si aucun indice n’est possible, le bouton est grisé.','<b>Hint</b> gives you a clue, and then you answer yourself. If no hint is possible, the button is grey.','<b>Tipp</b> hilft Ihnen weiter, danach antworten Sie selbst. Ist kein Tipp möglich, ist der Knopf grau.','<b>Подсказка</b> помогает начать, а отвечаете вы сами. Если подсказка невозможна, кнопка серая.','<b>Pomoć</b> Vas usmeri, a zatim sami odgovarate. Ako pomoć nije moguća, dugme je sivo.'],
 nw5:['<b>Weet ik niet</b> toont het antwoord en telt als fout.','<b>Je ne sais pas</b> affiche la réponse et compte comme une erreur.','<b>Don’t know</b> shows the answer and counts as wrong.','<b>Weiß ich nicht</b> zeigt die Antwort und zählt als falsch.','<b>Не знаю</b> показывает ответ и считается ошибкой.','<b>Ne znam</b> prikazuje odgovor i računa se kao greška.'],
+nw6:['<b>Russisch en Servisch</b>: de hele app is er nu ook in deze talen. Je kiest de taal bij de instellingen.','<b>Russe et serbe</b> : toute l’application existe maintenant aussi dans ces langues. La langue se choisit dans les réglages.','<b>Russian and Serbian</b>: the whole app is now available in these languages too. Choose your language in the settings.','<b>Russisch und Serbisch</b>: Die ganze App gibt es jetzt auch in diesen Sprachen. Die Sprache wählen Sie in den Einstellungen.','<b>Русский и сербский</b>: всё приложение теперь доступно и на этих языках. Язык выбирается в настройках.','<b>Ruski i srpski</b>: cela aplikacija je sada dostupna i na ovim jezicima. Jezik se bira u podešavanjima.'],
+nw7:['<b>Geen automatische vertaling meer</b>: Toldi vraagt de browser om niets te vertalen, zodat het Hongaars Hongaars blijft.','<b>Plus de traduction automatique</b> : Toldi demande au navigateur de ne rien traduire, pour que le hongrois reste en hongrois.','<b>No more automatic translation</b>: Toldi asks the browser not to translate, so Hungarian stays Hungarian.','<b>Keine automatische Übersetzung mehr</b>: Toldi bittet den Browser, nichts zu übersetzen, damit Ungarisch Ungarisch bleibt.','<b>Без автоматического перевода</b>: Toldi просит браузер ничего не переводить, чтобы венгерский оставался венгерским.','<b>Bez automatskog prevoda</b>: _Toldi_ traži od pregledača da ništa ne prevodi, da bi mađarski ostao mađarski.'],
 nwGo:['Mijn niveau kiezen','Choisir mon niveau','Choose my level','Mein Niveau wählen','Выбрать свой уровень','Izaberi svoj nivo'],
 /* Facebookgroep: één keer een bericht, daarna bij de instellingen */
 fb:['Facebookgroep van Toldi','Groupe Facebook de Toldi','Toldi Facebook group','Facebook-Gruppe von Toldi','Группа Toldi в Facebook','_Facebook_ grupa _Toldi_'],
@@ -208,7 +210,7 @@ const TOP=CHAPTERS.flatMap(c=>c.topics.map(x=>(x.ch=c.n,x.id==='ban'?Object.assi
 const top=id=>TOP.find(x=>x.id===id),on=n=>!d.off.includes(n),chosen=()=>TOP.filter(x=>on(x.ch)).flatMap(x=>x.items),ofCh=n=>TOP.filter(x=>x.ch===n).flatMap(x=>x.items);
 
 /* bewaard: d. Oefening van dit moment: s */
-const KEY='toldi1',NW=2,WAIT=[0,1,2,4,8,16],day=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+const KEY='toldi1',NW=3,WAIT=[0,1,2,4,8,16],day=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
 let d={lang:'',level:'',w:{},g:{},p:{},st:{},tel:{}},s=null,view='home';
 try{Object.assign(d,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 /* eerste keer: de taal van het toestel, in de volgorde die de gebruiker daar koos; anders Engels */
@@ -406,9 +408,11 @@ function merge(x){const obj=o=>o&&typeof o==='object'&&!Array.isArray(o),int=Num
 async function inn(file){let ok=false;try{ok=file.size<5e6&&merge(JSON.parse(await file.text()))}catch{}
   if(ok)view==='settings'?settings():home();
   pop(t(ok?'innOk':'innNo'),`<p>${ok?t('innOkP',{n:Object.keys(d.w).length+Object.keys(d.g).length,m:sum(1/0)}):t('innNoP')}</p>`)}
-/* wat er nieuw is: één keer voor wie Toldi al gebruikte; een nieuwe gebruiker krijgt de rondleiding. d.nw: tot waar gezien (1: niveaus en grammatica, 2: de hint). Wie alles nog moet zien, krijgt het in één bericht */
-function nieuws(){const al=d.nw||0;if(al>=NW)return;d.nw=NW;save();if(!d.level)return;const hu=x=>`<i lang="hu">${x}</i>`,last=Math.max(...W.map(w=>w.n||0)),l=[['💡',t('nw4')],['❓',t('nw5')],...al?[]:[['📚',t('nw1',{n:CHAPTERS.length-LV[3].top,x:hu('olvasnom kell'),y:hu('mielőtt')})],['🎯',t('nw2')],['✨',t('nw3',{n:W.filter(w=>w.n===last).length})]]];
-  instOpen=false;$('dlg').innerHTML=`<h2 id="dlgt">${t('nw')}</h2><ol class="nw">${l.map(([e,x])=>`<li><span aria-hidden="true">${e}</span><span>${x}</span></li>`).join('')}</ol><div class="acts">${al?'':`<button class="main" data-go="nwGo">${t('nwGo')}</button>`}<button${al?' class="main"':''} data-go="close">${t('close')}</button></div>`;$('dlg').showModal()}
+/* wat er nieuw is: één keer voor wie Toldi al gebruikte; een nieuwe gebruiker krijgt de rondleiding. d.nw: tot waar gezien (1: niveaus en grammatica, 2: de hint, 3: talen, woorden en vertaling). Wie meer moet zien, krijgt het in één bericht.
+   Het bericht wacht op de woorden van 31 december 2026: die komen als laatste online, en zo staat er niets in wat er nog niet is */
+function nieuws(){const al=d.nw||0;if(al>=NW)return;if(!d.level){d.nw=NW;save();return}const hu=x=>`<i lang="hu">${x}</i>`,last=Math.max(...W.map(w=>w.n));if(last<Date.parse('2026-12-31')/864e5)return;d.nw=NW;save();
+  const l=[...al>1?[]:[['💡',t('nw4')],['❓',t('nw5')]],['🌍',t('nw6')],...al?[]:[['📚',t('nw1',{n:CHAPTERS.length-LV[3].top,x:hu('olvasnom kell'),y:hu('mielőtt')})],['🎯',t('nw2')]],['✨',t('nw3',{n:W.filter(w=>w.n===last).length})],['🔤',t('nw7')]];
+  instOpen=false;$('dlg').innerHTML=`<h2 id="dlgt">${t('nw')}</h2><ol class="nw">${l.map(([e,x])=>`<li><span aria-hidden="true">${e}</span><span>${x}</span></li>`).join('')}</ol><div class="acts">${al?'':`<button class="main" data-go="nwGo">${t('nwGo')}</button>`}<button${al?' class="main"':''} data-go="close">${t('close')}</button></div>`;$('dlg').showModal();$('dlg').scrollTop=0}
 /* Facebookgroep: het bericht komt één keer per toestel, na de rondleiding of bij de volgende start na een ander bericht. d.fb: al gezien */
 const FB='https://www.facebook.com/groups/999171486406224',fbB=(c='')=>`<a class="btn${c}" href="${FB}" target="_blank" rel="noopener noreferrer"${c?' data-go="close"':''}>${t('fbGo')}</a>`;
 function groep(){if(d.fb||$('dlg').open)return;d.fb=1;save();instOpen=false;$('dlg').innerHTML=`<h2 id="dlgt">${t('fb')}</h2><p>${t('fbP')}</p><p class="note">${t('fbS')}</p><div class="acts">${fbB(' main')}<button data-go="close">${t('later')}</button></div>`;$('dlg').showModal()}
