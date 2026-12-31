@@ -28,6 +28,18 @@ CYR = dict(zip("dž lj nj a b c č ć d đ e f g h i j k l m n o p r s š t u v 
 GEEN_WERKWOORD = {"zokni", "nagynéni"}
 
 
+def getoond(g, i):
+    """Zoals de app: het woord op het scherm (szia!) bij elke sleutel (szia), en welk Hongaars in de lijst en na het antwoord bij een woord staat."""
+    toon, regit, verwant, werkw, zinnen = g.evaluate("[TOON,REGIT,VERWANT,VERBS,SENTENCES]")
+    zuiver = lambda z: re.sub(r"[\[\]]|,?\s*–", "", z)
+
+    def bij(hu):
+        uit = [f"{werkw[hu]} {regit[hu]}".replace("/", " vagy ") if hu in werkw else regit[hu]] if hu in regit else []
+        r = verwant.get(hu, [])
+        return uit + [zuiver(zinnen[hu][0])] + r[:1] + [zuiver(z[0]) for z in r[7:]]
+    return lambda hu: toon.get(hu, hu), bij
+
+
 def in_taal(lijst, i):
     """De tekst in taal i uit een lijst nl, fr, en, de, ru, sr. Het Servisch staat er in Latijns schrift, met wat Latijns blijft tussen _ _."""
     if i < 5:
@@ -143,7 +155,8 @@ def grammatica(url, taal):
         vertaald(g, ruw)
         ban = {f"{w[0]}|{in_taal(w[1:], i)}": w[7] for t in g.evaluate("THEMES") for w in t["words"] if w[7]}
         woorden = [w for t in g.evaluate("THEMES") for w in t["words"]]
-        alles = {**goed, **ban, **{">" + w[0]: in_taal(w[1:], i) for w in woorden}, **{"<" + in_taal(w[1:], i): w[0] for w in woorden}}
+        toon, _ = getoond(g, i)
+        alles = {**goed, **ban, **{">" + toon(w[0]): in_taal(w[1:], i) for w in woorden}, **{"<" + in_taal(w[1:], i): toon(w[0]) for w in woorden}}
         stand = lambda: json.loads(g.evaluate("localStorage.toldi1"))
         zet = lambda **d: (g.evaluate("d=>localStorage.toldi1=JSON.stringify(d)", {"lang": taal, "w": {}, "g": {}, "p": {}, **d}), g.reload())
         breed = lambda: g.evaluate("document.documentElement.scrollWidth<=innerWidth&&document.querySelector('#dlg').scrollWidth<=document.querySelector('#dlg').clientWidth")
@@ -272,13 +285,14 @@ def uitspraak(url, taal):
         zet = lambda **d: (g.evaluate("d=>localStorage.toldi1=JSON.stringify(d)", {"lang": taal, "w": {}, "g": {}, "p": {}, "tour": 1, **d}), g.reload())
         zegt = lambda x: g.evaluate("x=>{gezegd=[];x.click();return gezegd.map(y=>y[0])}", x)
         woorden = [w for t in g.evaluate("THEMES") for w in t["words"]]
-        naar = {w[0]: in_taal(w[1:], i) for w in woorden}
+        scherm, bij = getoond(g, i)
+        naar = {scherm(w[0]): in_taal(w[1:], i) for w in woorden}
         werkw = g.evaluate("VERBS")
         zeg = {hu: f"{hu}, {werkw[hu]}" if hu in werkw else hu for hu in naar}  # een werkwoord klinkt met zijn woordenboekvorm
         hoort = {v: k for k, v in zeg.items()}
         toon = {hu: f"{hu} ({werkw[hu]})" if hu in werkw else hu for hu in naar}
         vormen = {w[7] for w in woorden}
-        voorbeeld = {hu: re.sub(r"[\[\]]|,?\s*–", "", z[0]) for hu, z in g.evaluate("SENTENCES").items()}
+        voorbeeld = {scherm(w[0]): bij(w[0]) for w in woorden}
         zinnen = {re.sub(r"\[([^|\]]*)[^\]]*\]", r"\1", z[0]) for c in g.evaluate("fetch('grammar.js').then(r=>r.text()).then(x=>new Function(x+';return CHAPTERS')())") for o in c["topics"] for z in o["items"]}
         zuiver = lambda x: re.sub(r",?\s*–", "", x).strip()
         zinnen = {zuiver(z) for z in zinnen}
@@ -287,8 +301,8 @@ def uitspraak(url, taal):
         g.click("[data-go=words]")
         for th in g.evaluate("THEMES"):
             rij(g, f't:{th["id"]}')
-            assert [zegt(x) for x in g.query_selector_all("#dlg .hear")] == [[x] for w in th["words"] for x in (zeg[w[0]], voorbeeld[w[0]])]
-            assert [x.inner_text().strip() for x in g.query_selector_all("#dlg .wrd .hu")] == [toon[w[0]] for w in th["words"]]
+            assert [zegt(x) for x in g.query_selector_all("#dlg .hear")] == [[x] for w in th["words"] for x in (zeg[scherm(w[0])], *voorbeeld[scherm(w[0])])]
+            assert [x.inner_text().strip() for x in g.query_selector_all("#dlg .wrd .hu")] == [toon[scherm(w[0])] for w in th["words"]]
             g.click(".back")
         g.click("[data-go=close]")
         g.click("[data-go=grams]")
@@ -319,7 +333,7 @@ def uitspraak(url, taal):
                 else:
                     assert kop not in naar or naar[kop] == kop or "…" in kop or kop in naar.values(), kop
                 if nieuw:  # een nieuw woord komt met een voorbeeldzin
-                    assert zegt(g.query_selector("#opts .hear")) == [voorbeeld[kop]]
+                    assert [zegt(x) for x in g.query_selector_all("#opts .hear")] == [[x] for x in voorbeeld[kop]]
                 else:
                     assert not g.query_selector(".vb"), "de voorbeeldzin komt pas na het antwoord"
                     g.click("#go")
@@ -328,7 +342,7 @@ def uitspraak(url, taal):
                     soort = "zin" if "…" in kop else "vorm" if gezegd in vormen else "woord"
                     assert gezegd in {"zin": zinnen, "vorm": vormen, "woord": hoort}[soort], gezegd
                     soorten.add(soort)
-                    assert [zegt(x) for x in g.query_selector_all(".vb .hear")] == ([[voorbeeld[hoort[gezegd]]]] if soort == "woord" else [])
+                    assert [zegt(x) for x in g.query_selector_all(".vb .hear")] == ([[x] for x in voorbeeld[hoort[gezegd]]] if soort == "woord" else [])
                     if soort == "woord":  # elk mogelijk antwoord is een Hongaars woord dat je kunt beluisteren
                         for o in g.query_selector_all(".o"):
                             x = zegt(o)[0]
@@ -436,6 +450,12 @@ localStorage.toldi1=JSON.stringify({lang,level:4,nw:1,tour:1,off:CHAPTERS.map(c=
             g.fill("#in", x)
             g.click("#go")
             assert g.get_attribute("#fb", "class") == soort and f"{k} ({v})" in g.inner_text("#fb"), (k, x)
+        # een groet of vraagwoord staat er met ! of ?; bij het schrijven is het met en zonder leesteken juist
+        toon = g.evaluate("TOON")
+        for k, v in list(toon.items())[TALEN.index(taal)::len(TALEN)]:
+            for x in {v, v.rstrip("!?"), v.rstrip("!?") + " " + v[-1] if v[-1] in "!?" else v}:
+                soort, tekst, erbij = tik(k, x)
+                assert (soort, erbij) == ("ok", 1), (k, x, tekst)
         vraag("repülőtér")
         assert INFINITIEF[taal] not in g.inner_text("#ask")
         if taal != "nl":
@@ -508,7 +528,7 @@ def statistiek(url, taal):
         g.evaluate("localStorage.toldi1=JSON.stringify({...JSON.parse(localStorage.toldi1),off:CHAPTERS.map(c=>c.n)})")
         g.reload()
         g.click("[data-go=all]")
-        juist = g.evaluate("""i=>{const W=THEMES.flatMap(t=>t.words),z=document.querySelector('#card .hu').textContent,o=[...document.querySelectorAll('.o')],w=W.filter(w=>w[0]===z||(i<5?w[1+i]:servisch(w[6],i===6))===z),a=o.find(b=>w.some(w=>b.dataset.o===w[0]||b.dataset.o===(i<5?w[1+i]:servisch(w[6],i===6))));if(a)a.click();else{document.querySelector('#in').value=w[0][0];document.querySelector('#go').click()}return document.querySelector('#fb').className==='ok'}""", i)
+        juist = g.evaluate("""i=>{const W=THEMES.flatMap(t=>t.words),z=document.querySelector('#card .hu').textContent,o=[...document.querySelectorAll('.o')],w=W.filter(w=>(TOON[w[0]]||w[0])===z||(i<5?w[1+i]:servisch(w[6],i===6))===z),a=o.find(b=>w.some(w=>b.dataset.o===(TOON[w[0]]||w[0])||b.dataset.o===(i<5?w[1+i]:servisch(w[6],i===6))));if(a)a.click();else{document.querySelector('#in').value=w[0][0];document.querySelector('#go').click()}return document.querySelector('#fb').className==='ok'}""", i)
         g.click("#go")
         assert juist and open_st()[0] == ["2", "1", "1"], rijen()
         g.click("[data-go=close]")
@@ -674,7 +694,7 @@ def herhaling(url, taal):
 
 def main():
     nummers = re.findall(r"toldi-v(\d+)", (PUB / "sw.js").read_text()) + re.findall(r"\.js\?v=(\d+)", (PUB / "index.html").read_text())
-    assert len(nummers) == 8 and len(set(nummers)) == 1, f"nummer in sw.js en index.html verschilt: {nummers}"
+    assert len(nummers) == 9 and len(set(nummers)) == 1, f"nummer in sw.js en index.html verschilt: {nummers}"
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Stil, directory=str(PUB)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{srv.server_address[1]}/"
@@ -707,9 +727,17 @@ def main():
             werkw = g.evaluate("VERBS")
             assert set(werkw) == {w[0] for w in woorden if w[0].endswith("ni")} - GEEN_WERKWOORD, "verbs.js klopt niet met data.js"
             assert all(v and v not in werkw for v in werkw.values())
+            # extra.js en de uitgangen: alleen bij bestaande woorden, en in elke taal
+            toon, _ = getoond(g, i)
+            extra, regit, verwant = g.evaluate("[TOON,REGIT,VERWANT]")
+            assert (set(extra) | set(regit) | set(verwant)) <= set(zinnen)
+            assert all(re.sub(r" \(.*\)$", "", k) == v.rstrip("!?") for k, v in extra.items())
+            assert len({toon(k) for k in zinnen}) == aantal, "twee kaarten zien er gelijk uit"
+            assert all(re.search(r"\bvala", v) for v in regit.values())
+            assert all(len(r) in (7, 8) and all(r) and r[0] not in zinnen and (len(r) == 7 or len(r[7]) == 7 and all(r[7]) and "[" in r[7][0]) for r in verwant.values())
             for hu, f in vorm.items():
                 assert f[:-3] in (hu, hu[:-1] + "á") and f.endswith(("ban", "ben")), f
-            naar = {w[0]: in_taal(w[1:], i) for w in woorden}
+            naar = {toon(w[0]): in_taal(w[1:], i) for w in woorden}
             terug = {v: k for k, v in naar.items()}
             plaats = set()
             stand = lambda: json.loads(g.evaluate("localStorage.toldi1"))
@@ -787,6 +815,9 @@ def main():
             for t in themes:
                 rij(g, f't:{t["id"]}')
                 assert g.locator("#dlg tr").count() == len(t["words"])
+                # de uitgang staat er voluit en kort: találkozik valakivel (vkivel)
+                kort = [re.sub(r"\bvala", "v", regit[w[0]]) for w in t["words"] if w[0] in regit]
+                assert [x.inner_text() for x in g.query_selector_all("#dlg .ko")] == [f"({x})" for x in kort], t["id"]
                 assert g.evaluate("document.querySelector('#dlg').scrollWidth<=document.querySelector('#dlg').clientWidth"), t["id"]
                 g.click(".back")
             g.keyboard.press("Escape")
@@ -868,7 +899,7 @@ def main():
             while g.query_selector("#card p") and g.query_selector(".o"):  # grammatica overslaan: een zin, of een vorm op -ban of -ben
                 g.click("#go")
                 g.click("#go")
-            assert g.inner_text("#card .hu") in sum(nieuw.values(), [])  # nieuwe woorden komen eerst
+            assert g.inner_text("#card .hu") in g.evaluate("l=>l.map(h=>TOON[h]||h)", sum(nieuw.values(), []))  # nieuwe woorden komen eerst
             g.click("#home")
             g.evaluate("l=>{const d=JSON.parse(localStorage.toldi1);l.forEach(h=>d.w[h]=[1,0]);localStorage.toldi1=JSON.stringify(d)}", nieuw[th])
             g.reload()
@@ -903,7 +934,8 @@ def main():
                 localStorage.toldi1=JSON.stringify({lang:l,level:'b',ch:16,tour:1,w:o(w),g:o(w.filter(w=>w[7]).slice(0,3))})}""", taal)
             g.reload()
             g.click("[data-go=all]")
-            soorten, terug = set(), {in_taal(w[1:], i): w[0] for t in g.evaluate("THEMES") for w in t["words"]}
+            toon, _ = getoond(g, i)
+            soorten, terug = set(), {in_taal(w[1:], i): toon(w[0]) for t in g.evaluate("THEMES") for w in t["words"]}
             onder = lambda: round(g.evaluate("(scrollTo(0,0),document.querySelector('#go').getBoundingClientRect().bottom)"))
             while g.query_selector("#quiz"):
                 typen = g.query_selector("#in") is not None

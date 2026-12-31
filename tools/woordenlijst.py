@@ -12,12 +12,13 @@ PUB = pathlib.Path(__file__).parent.parent / "public"
 bron = (PUB / "data.js").read_text(encoding="utf-8")
 zinnen = {r[0]: [re.sub(r"[\[\]_]", "", x) for x in r[1:]] for r in (re.findall(r"'([^']*)'", x) for x in (PUB / "sentences.js").read_text(encoding="utf-8").splitlines() if x.startswith("'"))}
 vorm = dict(re.findall(r"^'([^']*)':'([^']*)'", (PUB / "verbs.js").read_text(encoding="utf-8"), re.M))  # woordenboekvorm van de werkwoorden
+toon = dict(re.findall(r"^'([^']*)':'([^']*)'", (PUB / "extra.js").read_text(encoding="utf-8"), re.M))  # het woord zoals het op het scherm staat
 rijen = []
 for blok in re.split(r"\n(?=\{id:')", bron)[1:]:
     thema = re.search(r"name:\['([^']*)'", blok)[1]
     for r in re.findall(r"\[('[^']*'(?:,'[^']*'){7,8})\]", blok):
         w = [x.replace("_", "") for x in re.findall(r"'([^']*)'", r)]
-        rijen.append([datetime.date.fromisoformat(w[8] if len(w) > 8 else EERSTE), thema, *w[:8], len(w) > 8, [*(zinnen.get(w[0]) or [None] * 7), vorm.get(w[0])]])
+        rijen.append([datetime.date.fromisoformat(w[8] if len(w) > 8 else EERSTE), thema, toon.get(w[0], w[0]), *w[1:8], len(w) > 8, [*(zinnen.get(w[0]) or [None] * 7), vorm.get(w[0])]])
 rijen.sort(key=lambda r: (r[0], r[10]), reverse=True)
 wb = Workbook()
 s = wb.active
