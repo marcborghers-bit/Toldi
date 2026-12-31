@@ -165,10 +165,24 @@ def grammatica(url, taal):
         assert g.query_selector("#quiz") and not g.is_visible("#cog")
         # voortgang van voor de instellingen blijft geldig
         aan = lambda: [int(x.get_attribute("value")) for x in g.query_selector_all("[name=ch]:checked")]
-        for oud, verwacht in [({}, 16), ({"ch": 0}, 16), ({"ch": 1}, 1), ({"ch": 10}, 10), ({"ch": 16}, 16)]:
+        for oud, verwacht in [({}, 16), ({"ch": 0}, 16), ({"ch": 1}, 1), ({"ch": 8}, 8), ({"ch": 16}, 16)]:
             zet(level="a", **oud)
             g.click("#cog")
             assert aan() == list(range(1, verwacht + 1)), (oud, aan())
+        # de nieuwe indeling van onderdeel 1 tot 16: een oude keuze wordt één keer omgezet, latere onderdelen blijven
+        for uit, verwacht in [([], []), ([3], []), ([1], []), ([4], [4]), ([12, 13], [11]), ([2, 3, 4], [2, 3, 4]), ([*range(5, 26)], [*range(5, 26)]), ([5, 20], [5, 20]), ([*range(1, 26)], [*range(1, 26)])]:
+            zet(level=3, off=uit)
+            for doel in "10", "30":  # bewaren en opnieuw openen verandert niets meer
+                g.click("#cog")
+                assert aan() == [n for n in range(1, 26) if n not in verwacht], (uit, aan())
+                g.select_option("[data-set=goal]", doel)
+                assert (stand()["off"], stand()["ind"]) == (verwacht, 1), (uit, stand())
+                g.reload()
+            zet(level=3, off=uit, ind=1)
+            g.click("#cog")
+            assert aan() == [n for n in range(1, 26) if n not in uit]
+        zet(level="a")
+        g.click("#cog")
         # alles aan en uit met één knop, en onthouden
         g.click("#chall")
         assert aan() == list(range(1, 26)) and stand()["off"] == [] and "ch" not in stand()
@@ -202,9 +216,9 @@ def grammatica(url, taal):
             g.click(".back")
         g.click("[data-go=close]")
         # elk niveau zet zijn onderdelen klaar; een ander niveau zet ze opnieuw
-        zet(level="a", off=[3])
+        zet(level="a", off=[5])
         g.click("#cog")
-        assert g.input_value("[data-set=level]") == "2" and aan() == [n for n in range(1, 17) if n != 3]
+        assert g.input_value("[data-set=level]") == "2" and aan() == [n for n in range(1, 17) if n != 5]
         for niveau, laatste in ((4, 25), (1, 4), (3, 16), (2, 8)):
             g.select_option("[data-set=level]", str(niveau))
             assert aan() == list(range(1, laatste + 1)) and stand()["level"] == niveau
@@ -416,7 +430,7 @@ def ook_juist(url, taal):
             """Zet de vraag klaar als schrijfvraag en laat ze op het scherm staan."""
             z = zinnen.get(k)
             g.evaluate("""([k,n,lang])=>{const w=Object.fromEntries(THEMES.flatMap(t=>t.words).map(w=>[w[0],[2,w[0]===k?0:1e9]]));
-localStorage.toldi1=JSON.stringify({lang,level:4,nw:1,tour:1,off:CHAPTERS.map(c=>c.n).filter(x=>n&&x!==n),w,g:n?{[k]:[2,0]}:{}})}""", [k, z[1] if z else 0, taal])
+localStorage.toldi1=JSON.stringify({lang,level:4,nw:1,tour:1,ind:1,off:CHAPTERS.map(c=>c.n).filter(x=>n&&x!==n),w,g:n?{[k]:[2,0]}:{}})}""", [k, z[1] if z else 0, taal])
             kop = re.sub(r"\[.*\]", "…", z[0][0]) if z else in_taal(next(w for w in woorden if w[0] == k)[1:], TALEN.index(taal))
             for _ in range(9):  # een woord komt soms in de andere richting: dan opnieuw
                 g.reload()
@@ -1171,7 +1185,8 @@ def main():
                 assert n.evaluate("localStorage.toldi1") == voor and n.is_visible("[data-go=test]"), fout
             tekst = laad(n, bestand)
             assert "4" in tekst and "13" in tekst and ["geladen", "chargée", "loaded", "geladen", "загружен", "učitan", "учитан"][i] in tekst, tekst
-            verwacht = {"lang": taal, "level": 3, "off": [3, 5, *range(17, 26)], **{k: oud[k] for k in ("goal", "w", "g", "p", "q")}}
+            # oud onderdeel 3 is over andere verdeeld en blijft aan, oud onderdeel 5 is grotendeels het nieuwe 5
+            verwacht = {"lang": taal, "level": 3, "off": [5, *range(17, 26)], **{k: oud[k] for k in ("goal", "w", "g", "p", "q")}}
             assert {k: lees(n)[k] for k in verwacht} == verwacht
             assert [x.inner_text() for x in n.query_selector_all(".sb b")] == ["9", "13", "2"]
             # een bestand van voor de vier niveaus geeft hetzelfde
