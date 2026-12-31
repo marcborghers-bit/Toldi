@@ -79,7 +79,7 @@ def venster(b, rondleiding=False, stem=True, nieuws=False, groep=False, nieuwjaa
     if not groep:
         c.add_init_script("{const x=JSON.parse(localStorage.toldi1||'{}');if(!x.fb)localStorage.toldi1=JSON.stringify({...x,fb:1})}")
     if not rondleiding and not nieuws:
-        c.add_init_script("{const x=JSON.parse(localStorage.toldi1||'{}');if(!(x.nw>2))localStorage.toldi1=JSON.stringify({...x,nw:3})}")
+        c.add_init_script("{const x=JSON.parse(localStorage.toldi1||'{}');if(!(x.nw>3))localStorage.toldi1=JSON.stringify({...x,nw:4})}")
     if not rondleiding:
         c.add_init_script("""{const x=JSON.parse(localStorage.toldi1||'{}');if(!x.level&&!x.tour)localStorage.toldi1=JSON.stringify({...x,tour:1})}""")
     return c
@@ -455,6 +455,15 @@ localStorage.toldi1=JSON.stringify({lang,level:4,nw:1,tour:1,ind:1,off:CHAPTERS.
             for v in vormen:
                 soort, tekst, erbij = tik(k, v.lstrip("!"))
                 assert soort == "ok" and erbij == 1 and v.lstrip("!") in tekst and OOK[taal][v[0] == "!"] in tekst, (k, v, tekst, erbij)
+        # een tweede betekenis in één taal: alleen daar juist, met het verschil erbij
+        alle = g.evaluate("ALSO_TAAL")
+        for t, lijst in alle.items():
+            for k, vormen in lijst.items():
+                for v, verschil in vormen.items():
+                    assert k in hu and v not in hu and v not in ook.get(k, []) and verschil
+                    soort, tekst, erbij = tik(k, v)
+                    eigen = alle.get(taal, {}).get(k, {}).get(v)  # juist in elke taal waar het paar staat, met de uitleg in die taal
+                    assert (soort, erbij) == (("ok", 1) if eigen else ("no", 0)) and (eigen or "") in tekst, (t, k, v, tekst)
         # bij een werkwoord zegt de vraag dat de infinitief verwacht wordt; de woordenboekvorm is fout, en beide vormen staan daarna op het scherm
         werkw = g.evaluate("VERBS")
         k, v = list(werkw.items())[TALEN.index(taal)]
@@ -1094,7 +1103,7 @@ def main():
                 g.reload()
                 tekst = g.inner_text("#dlg")
                 assert all(x in tekst for x in ("9", "25", "4", "olvasnom kell", ["Halfgevorderd", "Intermédiaire", "Intermediate", "Mittelstufe", "Средний", "Srednji", "Средњи"][i])), tekst
-                assert g.locator("#dlg li").count() == 7 and g.evaluate("document.querySelector('#dlg').scrollTop") == 0
+                assert g.locator("#dlg li").count() == 8 and g.evaluate("document.querySelector('#dlg').scrollTop") == 0
                 assert g.evaluate("(x=>x.scrollWidth<=x.clientWidth)(document.querySelector('#dlg'))")
                 g.click(f"#dlg [data-go={knop}]")
                 assert not g.is_visible("#dlg") and g.is_visible("[data-set=level]") == (knop == "nwGo")
@@ -1113,10 +1122,11 @@ def main():
             assert not g.is_visible("#dlg") and lees(g)["nw"] == 1
             metwoorden(c, erbij)
             nieuw = [("Russisch en Servisch", "vertaling"), ("Russe et serbe", "traduction"), ("Russian and Serbian", "translation"), ("Russisch und Serbisch", "Übersetzung"), ("Русский и сербский", "перевода"), ("Ruski i srpski", "prevoda"), ("Руски и српски", "превода")][i]
-            for nw, punten in ((2, 3), (1, 5)):
+            ook = ['kérdezni', 'kérni'] if taal in ('nl', 'fr', 'en') else ['krumpli', 'burgonya']
+            for nw, punten in ((3, 1), (2, 4), (1, 6)):
                 zet(nw, 0)
                 tekst = g.inner_text("#dlg")
-                assert all(x in tekst for x in nieuw) and re.search(r"\b\d+\b", tekst) and all((x in tekst) == (nw == 1) for x in hint) and "olvasnom kell" not in tekst, tekst
+                assert all(x in tekst for x in ook) and all((x in tekst) == (nw < 3) for x in nieuw) and (nw == 3 or re.search(r"\b\d+\b", tekst)) and all((x in tekst) == (nw == 1) for x in hint) and "olvasnom kell" not in tekst, tekst
                 assert g.locator("#dlg li").count() == punten and g.locator("#dlg .acts button").count() == 1
                 assert g.evaluate("(x=>x.scrollWidth<=x.clientWidth)(document.querySelector('#dlg'))"), taal
                 g.click("#dlg [data-go=close]")
