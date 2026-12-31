@@ -100,7 +100,7 @@ main h2{font-size:28px;margin:28px 0 8px}
 <dialog id="dlg" tabindex="-1" aria-labelledby="dlgt"></dialog>
 <dialog id="tour" aria-labelledby="tt" aria-describedby="tp"><div id="spot"></div><div id="tcard"><div><span id="tn"></span><button id="tskip" data-go="tstop"></button></div><section aria-live="polite"><h2 id="tt"></h2><p id="tp"></p></section><section id="tl"></section><div class="nav"><button id="tprev" data-go="tprev"></button><button class="main" id="tnext" data-go="tnext"></button></div></div></dialog>
 <dialog id="ujev" tabindex="-1" aria-labelledby="ujt"><svg viewBox="202 0 596 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M-3000 226H-600Q0 210 520 226T1600 222H4000V300H-3000Z" fill="#16382a"/><path d="M-3000 262H-600Q100 240 620 258T1600 252H4000V300H-3000Z" fill="#0c1f16"/></svg><canvas id="vuur" aria-hidden="true"></canvas><section><h2 id="ujt"></h2><button class="main" id="ujx" data-go="ujx"></button></section></dialog>
-<script src="data.js?v=41"></script><script src="sentences.js?v=41"></script><script src="grammar.js?v=41"></script><script src="also.js?v=41"></script><script src="verbs.js?v=41"></script><script src="feest.js?v=41"></script><script src="extra.js?v=41"></script><script src="gloss.js?v=41"></script>
+<script src="data.js?v=42"></script><script src="sentences.js?v=42"></script><script src="grammar.js?v=42"></script><script src="also.js?v=42"></script><script src="verbs.js?v=42"></script><script src="feest.js?v=42"></script><script src="extra.js?v=42"></script><script src="gloss.js?v=42"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),rnd=n=>Math.random()*n|0;
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -236,8 +236,14 @@ if(!LANGS.includes(d.lang))d.lang=(navigator.languages||[navigator.language]).ma
 const LV={1:{top:4,intro:1,ty:3,gr:()=>0},2:{top:8,intro:1,ty:2,gr:(w,i)=>box(w,1)&&i%3===0},3:{top:16,ty:1,gr:(w,i)=>i%3},4:{top:25,ty:1,gr:()=>1}};
 /* d.off: de onderdelen van de grammatica die uit staan. Een niveau kiezen zet ze klaar; daarna zet je ze apart aan of uit. d.goal: vragen per dag; d.q: [dag, aantal beantwoorde vragen] */
 const offVan=l=>CHAPTERS.map(c=>c.n).filter(n=>n>LV[l].top),setLevel=l=>{d.level=l;d.off=offVan(l);save()};
+/* onderdeel 1 tot 16 kregen op 31 december 2026 een nieuwe indeling. HER: per nieuw onderdeel van elk onderwerp het oude onderdeel (1-9, a=10 … g=16). Zet d.off één keer om, d.ind onthoudt dat:
+   een onderdeel gaat uit als meer dan de helft van zijn onderwerpen uit stond; stond er in een niveau iets aan, dan blijft daar minstens het onderdeel met de meeste gekozen onderwerpen aan */
+const HER='111323323323322 234323444 233344324444 22424444444444 65555555555778888 6688887666656 688786656667 7778758886 99bb9999bbe 9aaaaaadd cccccdcddc 9faabed99g cecefbdfe baabfbdbfee eeeff gggggggg'.split(' '),
+  herdeel=x=>{if(!x.ind&&Array.isArray(x.off)){const aan=HER.map(o=>[...o].filter(c=>!x.off.includes(parseInt(c,17))).length),uit=HER.map((o,i)=>aan[i]*2<o.length);
+    for(const[a,b]of[[0,4],[4,8],[8,16]]){const m=Math.max(...aan.slice(a,b));if(m&&uit.slice(a,b).every(Boolean))uit[aan.indexOf(m,a)]=false}
+    x.off=[...uit.flatMap((u,i)=>u?[i+1]:[]),...x.off.filter(n=>n>16)]}x.ind=1;return x};
 /* voortgang van voor de vier niveaus: a wordt 2 en b wordt 3. De keuze van onderdeel 1 tot 16 blijft (nog ouder: alles tot en met ch), de latere onderdelen staan uit tot je ze kiest */
-const niveau=x=>{const oud=x.level==='a'?2:x.level==='b'?3:0;if(oud){x.level=oud;const o=Array.isArray(x.off)?x.off:x.ch?CHAPTERS.map(c=>c.n).filter(n=>n>x.ch):[];x.off=[...o.filter(n=>n<17),...offVan(3)]}else if(![1,2,3,4].includes(x.level)){delete x.level;x.off=[]}delete x.ch;return x};
+const niveau=x=>{const oud=x.level==='a'?2:x.level==='b'?3:0;if(oud){x.level=oud;const o=Array.isArray(x.off)?x.off:x.ch?CHAPTERS.map(c=>c.n).filter(n=>n>x.ch):[];x.off=[...o.filter(n=>n<17),...offVan(3)]}else if(![1,2,3,4].includes(x.level)){delete x.level;x.off=[]}delete x.ch;return herdeel(x)};
 niveau(d);if(!Array.isArray(d.off))d.off=offVan(d.level||1);d.goal||=20;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch{}};
 /* kies: de tekst in de gekozen taal, uit een lijst in de volgorde nl, fr, en, de, ru, sr */
