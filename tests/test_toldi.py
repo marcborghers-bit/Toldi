@@ -24,6 +24,10 @@ TALEN = ["nl", "fr", "en", "de", "ru", "sr-Latn", "sr-Cyrl"]
 CYR = dict(zip("dž lj nj a b c č ć d đ e f g h i j k l m n o p r s š t u v z ž".split(), "џ љ њ а б ц ч ћ д ђ е ф г х и ј к л м н о п р с ш т у в з ж".split()))
 
 
+# woorden op -ni die geen werkwoord zijn; vul aan als er zo een bijkomt
+GEEN_WERKWOORD = {"zokni", "nagynéni"}
+
+
 def in_taal(lijst, i):
     """De tekst in taal i uit een lijst nl, fr, en, de, ru, sr. Het Servisch staat er in Latijns schrift, met wat Latijns blijft tussen _ _."""
     if i < 5:
@@ -199,7 +203,7 @@ def grammatica(url, taal):
                     if "…" in u["zin"]:
                         assert (u["regel"], u["rijen"]) in regels[u["zin"].split(" (")[0], u["a"]], u
                     elif u["uithu"] is not None and not u["ty"]:  # na een woordvraag de vertaling van elk antwoord
-                        assert len(u["vert"]) == u["keus"] >= 2 and all(alles[("<" if u["uithu"] else ">") + x] == y for x, y in u["vert"]), u
+                        assert len(u["vert"]) == u["keus"] >= 2 and all(alles[("<" if u["uithu"] else ">") + x] == (re.sub(r" \([^)]+\)$", "", y) if u["uithu"] else y) for x, y in u["vert"]), u  # zonder de woordenboekvorm
                 assert sum(u["uithu"] is not None for u in vragen) < 3 or {True, False} <= {u["uithu"] for u in vragen}, "woorden niet in twee richtingen"
                 soort = ["…" in u["zin"] for u in vragen]
                 gemengd += soort != sorted(soort) and soort != sorted(soort, reverse=True)
@@ -248,6 +252,10 @@ def uitspraak(url, taal):
         zegt = lambda x: g.evaluate("x=>{gezegd=[];x.click();return gezegd.map(y=>y[0])}", x)
         woorden = [w for t in g.evaluate("THEMES") for w in t["words"]]
         naar = {w[0]: in_taal(w[1:], i) for w in woorden}
+        werkw = g.evaluate("VERBS")
+        zeg = {hu: f"{hu}, {werkw[hu]}" if hu in werkw else hu for hu in naar}  # een werkwoord klinkt met zijn woordenboekvorm
+        hoort = {v: k for k, v in zeg.items()}
+        toon = {hu: f"{hu} ({werkw[hu]})" if hu in werkw else hu for hu in naar}
         vormen = {w[7] for w in woorden}
         voorbeeld = {hu: re.sub(r"[\[\]]|,?\s*–", "", z[0]) for hu, z in g.evaluate("SENTENCES").items()}
         zinnen = {re.sub(r"\[([^|\]]*)[^\]]*\]", r"\1", z[0]) for c in g.evaluate("fetch('grammar.js').then(r=>r.text()).then(x=>new Function(x+';return CHAPTERS')())") for o in c["topics"] for z in o["items"]}
@@ -258,7 +266,8 @@ def uitspraak(url, taal):
         g.click("[data-go=words]")
         for th in g.evaluate("THEMES"):
             rij(g, f't:{th["id"]}')
-            assert [zegt(x) for x in g.query_selector_all("#dlg .hear")] == [[x] for w in th["words"] for x in (w[0], voorbeeld[w[0]])]
+            assert [zegt(x) for x in g.query_selector_all("#dlg .hear")] == [[x] for w in th["words"] for x in (zeg[w[0]], voorbeeld[w[0]])]
+            assert [x.inner_text().strip() for x in g.query_selector_all("#dlg .wrd .hu")] == [toon[w[0]] for w in th["words"]]
             g.click(".back")
         g.click("[data-go=close]")
         g.click("[data-go=grams]")
@@ -284,7 +293,8 @@ def uitspraak(url, taal):
                 nieuw = not g.query_selector("#in") and not g.query_selector(".o")
                 plek = g.locator(".spk").bounding_box()
                 if spk.is_visible():
-                    assert kop in naar and zegt(spk.element_handle()) == [kop], kop
+                    assert kop in naar and zegt(spk.element_handle()) in ([kop], [zeg[kop]]), kop  # bij -ban en -ben klinkt alleen het woord
+                    assert g.locator("#card .wb").all_inner_texts() == ([f"({werkw[kop]})"] if kop in werkw else [])
                 else:
                     assert kop not in naar or naar[kop] == kop or "…" in kop or kop in naar.values(), kop
                 if nieuw:  # een nieuw woord komt met een voorbeeldzin
@@ -295,13 +305,15 @@ def uitspraak(url, taal):
                     assert spk.is_visible() and spk.bounding_box() == plek
                     gezegd = zegt(spk.element_handle())[0]
                     soort = "zin" if "…" in kop else "vorm" if gezegd in vormen else "woord"
-                    assert gezegd in {"zin": zinnen, "vorm": vormen, "woord": naar}[soort], gezegd
+                    assert gezegd in {"zin": zinnen, "vorm": vormen, "woord": hoort}[soort], gezegd
                     soorten.add(soort)
-                    assert [zegt(x) for x in g.query_selector_all(".vb .hear")] == ([[voorbeeld[gezegd]]] if soort == "woord" else [])
+                    assert [zegt(x) for x in g.query_selector_all(".vb .hear")] == ([[voorbeeld[hoort[gezegd]]]] if soort == "woord" else [])
                     if soort == "woord":  # elk mogelijk antwoord is een Hongaars woord dat je kunt beluisteren
                         for o in g.query_selector_all(".o"):
                             x = zegt(o)[0]
-                            assert x in naar and {x, naar[x]} <= {o.get_attribute("data-o"), o.query_selector("small").inner_text()}, x
+                            x = hoort[x]
+                            regels = {o.get_attribute("data-o"), o.query_selector("small").inner_text()}
+                            assert naar[x] in regels and regels & {x, toon[x]} and toon[x] in o.inner_text(), x
                 g.click("#go")
             assert all(zegt(x) for x in g.query_selector_all("#app .hear"))
         assert soorten == {"zin", "vorm", "woord"}, soorten
@@ -338,6 +350,9 @@ def uitspraak(url, taal):
 
 OOK = {"nl": ("Ook juist:", "Vandaag zeg je"), "fr": ("Aussi correct :", "Aujourd’hui"), "en": ("Also correct:", "The usual form"), "de": ("Auch richtig:", "Heute sagt man"),
        "ru": ("Тоже верно:", "Сегодня обычно говорят"), "sr-Latn": ("Takođe tačno:", "Danas se obično kaže"), "sr-Cyrl": ("Такође тачно:", "Данас се обично каже")}
+
+
+INFINITIEF = {"nl": "infinitief", "fr": "infinitif", "en": "infinitive", "de": "Infinitiv", "ru": "инфинитив", "sr-Latn": "infinitiv", "sr-Cyrl": "инфинитив"}
 
 
 def ook_juist(url, taal):
@@ -391,6 +406,17 @@ localStorage.toldi1=JSON.stringify({lang,level:4,nw:1,tour:1,off:CHAPTERS.map(c=
             for v in vormen:
                 soort, tekst, erbij = tik(k, v.lstrip("!"))
                 assert soort == "ok" and erbij == 1 and v.lstrip("!") in tekst and OOK[taal][v[0] == "!"] in tekst, (k, v, tekst, erbij)
+        # bij een werkwoord zegt de vraag dat de infinitief verwacht wordt; de woordenboekvorm is fout, en beide vormen staan daarna op het scherm
+        werkw = g.evaluate("VERBS")
+        k, v = list(werkw.items())[TALEN.index(taal)]
+        for x, soort in ((k, "ok"), (v, "no"), ("xx", "no")):
+            vraag(k)
+            assert INFINITIEF[taal] in g.inner_text("#ask") and v not in g.inner_text("#quiz").split(), k
+            g.fill("#in", x)
+            g.click("#go")
+            assert g.get_attribute("#fb", "class") == soort and f"{k} ({v})" in g.inner_text("#fb"), (k, x)
+        vraag("repülőtér")
+        assert INFINITIEF[taal] not in g.inner_text("#ask")
         if taal != "nl":
             b.close()
             return fouten
@@ -627,7 +653,7 @@ def herhaling(url, taal):
 
 def main():
     nummers = re.findall(r"toldi-v(\d+)", (PUB / "sw.js").read_text()) + re.findall(r"\.js\?v=(\d+)", (PUB / "index.html").read_text())
-    assert len(nummers) == 6 and len(set(nummers)) == 1, f"nummer in sw.js en index.html verschilt: {nummers}"
+    assert len(nummers) == 7 and len(set(nummers)) == 1, f"nummer in sw.js en index.html verschilt: {nummers}"
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Stil, directory=str(PUB)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{srv.server_address[1]}/"
@@ -656,6 +682,10 @@ def main():
                 assert len(z) == 7 and all(z) and re.search(r"\[.+?\]", z[0]) and not re.search(r"[\[\]<>&]", "".join(z[1:])), hu
             assert len({in_taal(w[1:], i).lower() for w in woorden}) == aantal, "dubbele vertaling " + taal
             vorm = {w[0]: w[7] for w in woorden if w[7]}
+            # elk werkwoord heeft zijn woordenboekvorm, en niets anders
+            werkw = g.evaluate("VERBS")
+            assert set(werkw) == {w[0] for w in woorden if w[0].endswith("ni")} - GEEN_WERKWOORD, "verbs.js klopt niet met data.js"
+            assert all(v and v not in werkw for v in werkw.values())
             for hu, f in vorm.items():
                 assert f[:-3] in (hu, hu[:-1] + "á") and f.endswith(("ban", "ben")), f
             naar = {w[0]: in_taal(w[1:], i) for w in woorden}
