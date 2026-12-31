@@ -74,5 +74,7 @@ const VERBS={
 'aláírni':'aláír',
 'elveszíteni':'elveszít',
 'dönteni':'dönt',
-'rajzolni':'rajzol'
+'rajzolni':'rajzol',
+'ünnepelni':'ünnepel',
+'dohányozni':'dohányzik'
 };
