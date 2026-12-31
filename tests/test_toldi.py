@@ -733,9 +733,20 @@ def opmerkingen(url, taal):
         g.wait_for_function("document.activeElement.id==='go'")
         g.keyboard.press("Enter")
         assert g.evaluate("proef('s.i')") == 1
-        # een woord zonder uitleg: grijze knop; een werkwoord en de vraag met -ban hebben er een
-        vraag("orvos", "hu")
+        # een woord zonder uitleg: grijze knop; bijna elk woord heeft er een
+        vraag("tele", "hu")
         assert g.is_disabled("#meer")
+        zonder, fout = g.evaluate("""()=>proef(`(()=>{const z=[],f=[];for(const w of W){const m=uitlegVan({w});if(!m){z.push(w.hu);continue}
+            if(!m.r.length||m.r.some(([x,y])=>!x||!y||Array.isArray(y)&&(y.length!==6||!y.every(Boolean)||y[5].split('_').length%2===0)))f.push(w.hu)}
+            for(const k of [...Object.keys(BOUW),...Object.keys(STAM),...Object.keys(RIJ)])if(BIJ[k])f.push('dubbel '+k);return[z,f]})()`)""")
+        assert not fout and set(zonder) <= {"tele"}, (zonder, fout)
+        for w, stuk in (("kórház", "ház"), ("kanál", "kanalat, kanalak"), ("kutya", "kutyát, kutyák"), ("sajt", "s"), ("repülőtér", "tér"), ("hétfő", "hétfőn"), ("munkanélküliség", "nélküli")):
+            if not g.evaluate("w=>proef(`!!by('${w}')`)", w):
+                continue
+            vraag(w, "hu")
+            g.click("#meer")
+            assert stuk in [x.strip() for x in g.locator("#dlg .mr td").all_inner_texts()] and not breed(), (w, breed(), g.locator("#dlg .mr td").all_inner_texts())
+            g.click("#dlg [data-go=close]")
         vraag("tanulni", "ty", "fout")
         g.click("#meer")
         assert g.is_visible("#dlg .brug") and not breed()
