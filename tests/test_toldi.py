@@ -174,7 +174,7 @@ def grammatica(url, taal):
         for niveau in (1, 2, 3, 4):
             zelf[niveau] = [0, 0]
             for beurt in range(8):
-                zet(level=niveau, off=[], g={z: [1, 0 if z in schrijf else 10**9] for z in zinnen}, w={w[0]: [1, 0] for w in woorden})
+                zet(level=niveau, off=[], g={**{w[0]: [1, 10**9] for w in woorden if w[7]}, **{z: [1, 0 if z in schrijf else 10**9] for z in zinnen}}, w={w[0]: [1, 0] for w in woorden})
                 g.click("[data-go=all]")
                 for u in g.evaluate(SPEEL, alles):
                     zelf[niveau]["…" in u["zin"]] += u["ty"]
@@ -196,7 +196,7 @@ def grammatica(url, taal):
                         assert (u["regel"], u["rijen"]) in regels[u["zin"].split(" (")[0], u["a"]], u
                     elif u["uithu"] is not None and not u["ty"]:  # na een woordvraag de vertaling van elk antwoord
                         assert len(u["vert"]) == u["keus"] >= 2 and all(alles[("<" if u["uithu"] else ">") + x] == y for x, y in u["vert"]), u
-                assert {True, False} <= {u["uithu"] for u in vragen}, "woorden niet in twee richtingen"
+                assert sum(u["uithu"] is not None for u in vragen) < 3 or {True, False} <= {u["uithu"] for u in vragen}, "woorden niet in twee richtingen"
                 soort = ["…" in u["zin"] for u in vragen]
                 gemengd += soort != sorted(soort) and soort != sorted(soort, reverse=True)
                 hoogte |= {u["h"] for u in vragen}
@@ -477,6 +477,40 @@ def statistiek(url, taal):
     return fouten
 
 
+def herhaling(url, taal):
+    """Hoe vaak een vraag terugkomt: de pauzes, nieuw naast herhaling, en dezelfde dag zo weinig mogelijk hetzelfde."""
+    fouten = []
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        g = venster(b, service_workers="block").new_page()
+        g.on("pageerror", lambda e: fouten.append(str(e)))
+        # het script van Toldi staat in een blok: proef() geeft de test toegang tot wat erin staat
+        html = (PUB / "index.html").read_text(encoding="utf8")
+        assert html.count("}</script>") == 1
+        g.route(url, lambda r: r.fulfill(body=html.replace("}</script>", "self.proef=x=>eval(x)}</script>"), content_type="text/html; charset=utf-8"))
+        g.goto(url)
+        uit = g.evaluate("x=>proef(x)()", """()=>{const D=day(),uit=[],klopt=(naam,x,y)=>{if(JSON.stringify(x)!==JSON.stringify(y))uit.push([naam,x,y])};
+            const zet=(o={})=>{Object.assign(d,{level:3,off:[],w:{},g:{},p:{}},o);s={q:[]}},na=(x,...a)=>{zet(x?{w:{'ház':x}}:{});if(a[2])s.q=[{m:'new',w:by('ház')}];mark(by('ház'),0,a[0],a[1]);return d.w['ház']};
+            klopt('meteen juist',na(0,true),[2,D+3,D]);klopt('juist na kennismaking',na(0,true,false,true),[1,D+1,D]);klopt('meteen fout',na(0,false),[1,D,D]);klopt('nieuw met hint',na(0,true,true),[1,D+1,D]);
+            [[1,2,3],[2,3,7],[3,4,21],[4,5,60],[5,5,60]].forEach(([v,n,w])=>klopt('vakje '+v,na([v,D],true),[n,D+w,D]));
+            klopt('hint',na([3,D-1],true,true),[3,D+1,D]);klopt('te vroeg juist',na([3,D+2],true),[3,D+7,D]);klopt('oude lange pauze blijft',na([1,D+9],true),[1,D+9,D]);klopt('te vroeg met hint',na([3,D+2],true,true),[3,D+2,D]);klopt('te vroeg fout',na([4,D+9],false),[1,D,D]);
+            const alles=(l,f)=>Object.fromEntries(l.map((w,i)=>[w.hu,f(w,i)])),half=l=>l.filter((w,i)=>i%2),T=chosen().filter(w=>w.top),telt=q=>[q.filter(x=>x.m!=='new'&&!x.g).length,q.filter(x=>x.g).length];
+            // veel aan herhaling toe en ook nieuw: drie op de vijf herhaling, twee nieuw
+            for(let k=0;k<20;k++){zet({w:alles(half(W),()=>[2,D-1]),g:alles(half(T),()=>[2,D-1])});const q=mixQ();klopt('nieuw naast herhaling',[q.filter(x=>!x.g&&!d.w[x.w.hu]).length,q.filter(x=>x.g&&!d.g[x.w.hu]).length,...telt(q)],[2,2,5,5])}
+            // fouten gaan voor, daarna wat het langst wacht
+            zet({w:alles(W,(w,i)=>i<2?[1,D,D]:i<5?[3,D-9]:[3,D-1])});klopt('volgorde',pick(W,5).map(w=>W.indexOf(w)<5),[true,true,true,true,true]);
+            // niets aan de beurt: wat het langst niet geoefend is, ook met oude voortgang zonder derde getal
+            zet({w:alles(W,(w,i)=>i<3?[5,D+10]:i<5?[3,D+7,D-5]:[2,D+3,D])});klopt('langst geleden',pick(W,5).map(w=>W.indexOf(w)<5),[true,true,true,true,true]);
+            // grammatica op: meer woorden, en omgekeerd; allebei op: gelijk
+            const later=l=>alles(l,()=>[2,D+3,D]),G1=chosen();zet({g:later(G1)});klopt('grammatica op',telt(mixQ()),[9,1]);zet({w:later(W)});klopt('woorden op',telt(mixQ()),[1,9]);zet({w:later(W),g:later(G1)});klopt('alles op',telt(mixQ()),[5,5]);
+            // een dag lang alles juist, met één klein onderdeel: geen woord twee keer, en geen lege of dubbele reeks
+            zet({level:1,off:CHAPTERS.map(c=>c.n).filter(n=>n>1)});let dubbel=0;const gehad=new Set;for(let i=0;i<40;i++){const q=mixQ();s={q};klopt('tien vragen',telt(q).reduce((a,b)=>a+b),10);klopt('geen dubbels',new Set(q.filter(x=>x.m!=='new').map(x=>!!x.g+x.w.hu)).size,10);
+              for(const x of q)if(x.m!=='new'){if(!x.g&&gehad.has(x.w.hu))dubbel++;if(!x.g)gehad.add(x.w.hu);mark(x.w,x.g,true,false)}}klopt('woorden dezelfde dag',dubbel,0);return uit}""")
+        assert not uit, uit[:5]
+        b.close()
+    return fouten
+
+
 def main():
     nummers = re.findall(r"toldi-v(\d+)", (PUB / "sw.js").read_text()) + re.findall(r"\.js\?v=(\d+)", (PUB / "index.html").read_text())
     assert len(nummers) == 5 and len(set(nummers)) == 1, f"nummer in sw.js en index.html verschilt: {nummers}"
@@ -485,7 +519,7 @@ def main():
     url = f"http://127.0.0.1:{srv.server_address[1]}/"
     fouten = []
     pool = concurrent.futures.ProcessPoolExecutor(4, multiprocessing.get_context("spawn"))
-    taken = [(f.__name__, taal, pool.submit(f, url, taal)) for f in (grammatica, uitspraak, ook_juist, statistiek) for taal in TALEN]
+    taken = [(f.__name__, taal, pool.submit(f, url, taal)) for f in (grammatica, uitspraak, ook_juist, statistiek) for taal in TALEN] + [("herhaling", "nl", pool.submit(herhaling, url, "nl"))]
     with sync_playwright() as p:
         b = p.chromium.launch()
         for taal in TALEN:
@@ -959,8 +993,14 @@ def main():
             assert st["w"] == {"ház": [5, dag + 16], "kert": [1, dag], "víz": [1, dag], "só": [1, dag]}, st["w"]
             assert st["p"] == {str(dag): 12, str(dag - 1): 4, str(dag - 2): 3} and st["q"] == [dag, 20] and st["g"] == oud["g"]
             assert [st[k] for k in ("lang", "level", "goal", "off", "tel")] == ["en", 2, 10, list(range(17, 26)), {"app": 1}]
+        # de dag van de laatste keer (derde getal) beslist ook tegenover oude voortgang zonder; een pauze van 60 dagen blijft
+        laad(n, {"toldi": 1, "w": {"kert": [5, dag + 60, dag], "só": [5, dag + 58, dag - 2]}, "g": {}, "p": {}})
+        assert lees(n)["w"] == {**st["w"], "kert": [5, dag + 60, dag]}  # só is op dit toestel later geoefend
+        laad(n, {"toldi": 1, "w": {"kert": [5, dag + 61, dag + 1]}, "g": {}, "p": {}})
+        assert lees(n)["w"] == {**st["w"], "kert": [5, dag + 61, dag + 1]}
+        st = lees(n)
         # onzin binnen een geldig bestand wordt overgeslagen
-        laad(n, {"toldi": 1, "level": "x", "w": {"<b>": [9, 1], "a": "x", "e": ["length", 1], "b": [2, 1e9], "c": [1.5, 3], "víz": None}, "g": {"d": [0, 1]}, "p": {"x": 3, "1": "9", "99999": 5}, "q": 3, "off": "x"})
+        laad(n, {"toldi": 1, "level": "x", "w": {"<b>": [9, 1], "a": "x", "e": ["length", 1], "b": [2, 1e9], "f": [2, dag, "x"], "h": [5, dag + 62], "c": [1.5, 3], "víz": None}, "g": {"d": [0, 1]}, "p": {"x": 3, "1": "9", "99999": 5}, "q": 3, "off": "x"})
         assert lees(n) == st
         # telefoon: het deelvenster; bij annuleren gebeurt er niets, bij een andere fout toch een download
         for ua, vingers, *_ in (SYSTEMEN["iphone"], SYSTEMEN["android"]):
