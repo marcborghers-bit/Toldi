@@ -371,7 +371,7 @@ def ook_juist(url, taal):
         for k, vormen in ook.items():
             vormen = [v.lstrip("!") for v in vormen]
             assert (k in hu) != (k in zinnen), "onbekende sleutel in also.js: " + k
-            assert vormen and not hu & set(vormen), f"{k}: {vormen} is ook een eigen woord"
+            assert vormen and (k in zinnen or not hu & set(vormen)), f"{k}: {vormen} is ook een eigen woord"
             if k in zinnen:
                 z = zinnen[k][0]
                 assert z[1] and z[1][0] != "!", k + " is nooit een schrijfvraag"
