@@ -51,13 +51,15 @@ STEM = """window.gezegd=[];window.stemmen=[];Object.defineProperty(window,'speec
 window.SpeechSynthesisUtterance=function(x){this.text=x};stemmen=[{lang:'nl-NL'},{lang:'hu-HU',localService:true}];"""
 
 
-def venster(b, rondleiding=False, stem=True, nieuws=False, groep=False, nieuwjaar=False, **opties):
+def venster(b, rondleiding=False, stem=True, nieuws=False, groep=False, nieuwjaar=False, feest=False, **opties):
     """Een nieuw toestel; de rondleiding van de eerste start en de berichten over wat nieuw is en over de Facebookgroep zijn al gezien, tenzij de test die zelf nakijkt."""
     c = b.new_context(**opties)
     if stem:
         c.add_init_script(STEM)
     if not nieuwjaar:  # anders mislukken alle tests die op 1 januari draaien
         c.add_init_script("localStorage.toldi1=JSON.stringify({...JSON.parse(localStorage.toldi1||'{}'),ny:9999})")
+    if not feest:  # en op een feestdag
+        c.add_init_script("localStorage.toldi1=JSON.stringify({...JSON.parse(localStorage.toldi1||'{}'),fd:99999})")
     if not groep:
         c.add_init_script("{const x=JSON.parse(localStorage.toldi1||'{}');if(!x.fb)localStorage.toldi1=JSON.stringify({...x,fb:1})}")
     if not rondleiding and not nieuws:
@@ -526,15 +528,78 @@ def nieuwjaar(url, taal):
     return fouten
 
 
+def feestdagen(url, taal):
+    """Feestdagen: op het beginscherm vanaf drie dagen vooraf, en op de dag zelf één keer vanzelf open."""
+    fouten, i = [], TALEN.index(taal)
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        c = venster(b, True, groep=True, feest=True, viewport={"width": 320, "height": 568}, locale=taal, timezone_id="Europe/Brussels", service_workers="block")
+        g = c.new_page()
+        g.on("pageerror", lambda e: fouten.append(str(e)))
+        om = lambda *x: g.clock.set_fixed_time(datetime.datetime(*x, 11, tzinfo=datetime.timezone.utc))
+        open_ = lambda: g.eval_on_selector_all("dialog[open]", "l=>l.map(x=>x.id)")
+        zet = lambda **d: (g.evaluate("d=>localStorage.toldi1=JSON.stringify(d)", {"lang": taal, "level": 2, "nw": 9, "fb": 1, **d}), g.reload())
+        om(2027, 3, 24)
+        g.goto(url)
+        lijst = g.evaluate("FEEST")
+        for f in lijst:
+            assert all(len(f[k]) == n and all(f[k]) for k, n in (("naam", 6), ("uitleg", 6), ("zin", 7))) and len(f["woorden"]) == 3 and all(len(w) == 7 and all(w) for w in f["woorden"]), f["hu"]
+        # paaszondag, gecontroleerd met bekende datums; Moederdag is de eerste zondag van mei
+        dag = lambda *x: (datetime.date(*x) - datetime.date(1970, 1, 1)).days
+        for x in ((2024, 3, 31), (2025, 4, 20), (2026, 4, 5), (2027, 3, 28), (2028, 4, 16), (2038, 4, 25)):
+            assert g.evaluate("pasen(%d)" % x[0]) == dag(*x), x
+        for x in ((2026, 5, 3), (2027, 5, 2), (2033, 5, 1)):
+            assert g.evaluate("feesten(%d).find(f=>f.op==='anya').van" % x[0]) == dag(*x), x
+        # Pasen: vier dagen vooraf niets, drie dagen vooraf op het beginscherm, daarna één keer vanzelf open
+        zet()
+        assert g.locator(".feest").count() == 0 and open_() == []
+        om(2027, 3, 25)
+        g.reload()
+        assert "Húsvét" in g.inner_text(".feest") and "28" in g.inner_text(".feest") and open_() == []
+        om(2027, 3, 28)
+        zet(nw=0)  # ander nieuws wacht
+        assert open_() == ["dlg"] and "Húsvét" in g.inner_text("#dlgt")
+        g.click("#dlg [data-go=close]")
+        g.reload()
+        assert "Húsvét" not in g.inner_text("#dlg") and open_() == ["dlg"]
+        om(2027, 3, 29)
+        zet(fd=dag(2027, 3, 28))
+        assert open_() == [] and g.locator(".feest").count() == 1
+        om(2027, 3, 30)
+        g.reload()
+        assert g.locator(".feest").count() == 0
+        # stond nog open van gisteren
+        om(2027, 8, 20)
+        g.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+        assert open_() == ["dlg"] and "Augusztus 20." in g.inner_text("#dlgt") and g.locator(".feest").count() == 1
+        # een nieuwe gebruiker krijgt gewoon de rondleiding
+        g.evaluate("localStorage.removeItem('toldi1')")
+        g.reload()
+        assert open_() == ["tour"] and g.locator(".feest").count() == 0, (open_(), g.locator(".feest").count())
+        # elke feestdag past op een klein scherm, in deze taal
+        for f in g.evaluate("feesten(2027)"):
+            x = datetime.date(1970, 1, 1) + datetime.timedelta(f["van"])
+            om(x.year, x.month, x.day)
+            zet()
+            tekst = g.inner_text("#dlg")
+            assert in_taal(f["uitleg"], i).replace("_", "") in tekst and in_taal(f["naam"], i) in tekst and "_" not in tekst, f["hu"]
+            assert g.evaluate("[document.documentElement,document.querySelector('#dlg')].every(x=>x.scrollWidth<=x.clientWidth)"), f["hu"]
+            g.click("#dlg .wens .hear")
+            assert g.evaluate("gezegd.at(-1)[0]") == f["zin"][0]
+        c.close()
+        b.close()
+    return fouten
+
+
 def main():
     nummers = re.findall(r"toldi-v(\d+)", (PUB / "sw.js").read_text()) + re.findall(r"\.js\?v=(\d+)", (PUB / "index.html").read_text())
-    assert len(nummers) == 5 and len(set(nummers)) == 1, f"nummer in sw.js en index.html verschilt: {nummers}"
+    assert len(nummers) == 6 and len(set(nummers)) == 1, f"nummer in sw.js en index.html verschilt: {nummers}"
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Stil, directory=str(PUB)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{srv.server_address[1]}/"
     fouten = []
     pool = concurrent.futures.ProcessPoolExecutor(4, multiprocessing.get_context("spawn"))
-    taken = [(f.__name__, taal, pool.submit(f, url, taal)) for f in (grammatica, uitspraak, ook_juist, statistiek, nieuwjaar) for taal in TALEN]
+    taken = [(f.__name__, taal, pool.submit(f, url, taal)) for f in (grammatica, uitspraak, ook_juist, statistiek, nieuwjaar, feestdagen) for taal in TALEN]
     with sync_playwright() as p:
         b = p.chromium.launch()
         for taal in TALEN:
