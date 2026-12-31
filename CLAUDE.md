@@ -9,6 +9,7 @@ App om Hongaars te oefenen. Doelgroep: volwassenen, beginners en gevorderden. Br
 - `dienst/`: de dagtellers op Cloudflare (Worker met D1-databank). Test: `node tests/test_dienst.mjs`.
 - `tests/test_toldi.py`: draai na elke wijziging.
 - `tools/voeg_woorden_toe.py`: voeg woorden hiermee toe, altijd met een voorbeeldzin. Het controleert op dubbels en lengte, zet de datum erbij en verhoogt het nummer in `sw.js` en `index.html`.
+- `tools/voeg_zinnen_toe.py`: voeg grammaticazinnen hiermee toe aan een bestaand onderwerp. Zonder bestand toont het welke onderwerpen de minste zinnen hebben. Het controleert op dubbels, lengte en schrift en verhoogt het nummer.
 - `tools/woordenlijst.py`: maakt een Excel-lijst van alle woorden in alle talen, met de datum waarop ze online kwamen.
 
 ## Afspraken
