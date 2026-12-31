@@ -455,6 +455,13 @@ localStorage.toldi1=JSON.stringify({lang,level:4,nw:1,tour:1,ind:1,off:CHAPTERS.
             for v in vormen:
                 soort, tekst, erbij = tik(k, v.lstrip("!"))
                 assert soort == "ok" and erbij == 1 and v.lstrip("!") in tekst and OOK[taal][v[0] == "!"] in tekst, (k, v, tekst, erbij)
+        # een tweede betekenis in één taal: alleen daar juist, met het verschil erbij
+        for t, lijst in g.evaluate("ALSO_TAAL").items():
+            for k, vormen in lijst.items():
+                for v, verschil in vormen.items():
+                    assert k in hu and v not in hu and v not in ook.get(k, []) and verschil
+                    soort, tekst, erbij = tik(k, v)
+                    assert (soort, erbij, verschil in tekst) == (("ok", 1, True) if t == taal else ("no", 0, False)), (t, k, v, tekst)
         # bij een werkwoord zegt de vraag dat de infinitief verwacht wordt; de woordenboekvorm is fout, en beide vormen staan daarna op het scherm
         werkw = g.evaluate("VERBS")
         k, v = list(werkw.items())[TALEN.index(taal)]

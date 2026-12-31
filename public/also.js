@@ -90,3 +90,7 @@ const ALSO={
 'A kulcsomat keresem.':['kulcsom'],
 'Hol veszed a kenyeredet?':['kenyered']
 };
+/* Ook juist in één taal: daar heeft één woord twee betekenissen, met in het Hongaars elk een eigen woord. Per taal: het woord uit data.js, het andere woord en het verschil, uitgelegd in die taal */
+const ALSO_TAAL={
+nl:{'csak':{'egyedül':'Csak betekent ‘slechts’, egyedül betekent ‘zonder anderen’.'}}
+};
