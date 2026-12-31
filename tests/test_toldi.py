@@ -725,8 +725,8 @@ def main():
             # hint: helpt, verklapt niets, en daarna antwoord je zelf nog; juist geeft het punt, maar het woord of de zin schuift niet op.
             # eerst gewone woorden, dan woorden van twee letters: daar kan bij het schrijven geen hint, en is de knop grijs
             ruw = g.evaluate("fetch('grammar.js').then(r=>r.text()).then(x=>new Function(x+';return CHAPTERS')())")
-            delen = [(re.split(r"[\[\]]", z[0]), in_taal(z[2:], i)) for c in ruw for o in c["topics"] for z in o["items"]]
-            goed = {f"{voor}…{na}|{uit}": keuze.split("|")[0] for (voor, keuze, na), uit in delen}
+            delen = [(re.split(r"[\[\]]", z[0]), z[1].replace("!", ""), in_taal(z[2:], i)) for c in ruw for o in c["topics"] for z in o["items"]]
+            goed = {f"{voor}…{na}" + (f" ({hulp})" if hulp else "") + f"|{uit}": keuze.split("|")[0] for (voor, keuze, na), hulp, uit in delen}
             vormen = {f"{w[0]}|{in_taal(w[1:], i)}": w[7] for t in g.evaluate("THEMES") for w in t["words"] if w[7]}
             heen, soorten = {w: v for v, w in terug.items()}, set()
             for kort in (False, True, False):
@@ -737,7 +737,6 @@ def main():
                 g.click("[data-go=all]")
                 while g.query_selector("#quiz"):
                     kop, uitleg, plek = g.evaluate("document.querySelector('#card .hu').textContent"), g.query_selector("#card p"), onder()
-                    kop = re.sub(r" \([^)]*\)$", "", kop) if uitleg else kop  # zonder de hulp achter de zin
                     sleutel = f"{kop}|{uitleg.text_content()}" if uitleg else ""
                     opties, typen = [o.get_attribute("data-o") for o in g.query_selector_all(".o")], g.query_selector("#in") is not None
                     a = goed.get(sleutel) or vormen.get(sleutel) or (heen[kop] if kop in heen and heen[kop] in opties else terug[kop])
