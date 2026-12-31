@@ -56,7 +56,8 @@ main h2{font-size:28px;margin:28px 0 8px}
 #quiz.reg #opts{display:none}#quiz.reg #fb{min-height:0}#fb s{color:var(--redt);font-weight:400}#rl .right{font-size:20px;margin-top:4px}#rl .right b{color:var(--ok)}
 /* na een woordvraag staat onder elk antwoord de vertaling, binnen dezelfde hoogte */
 #opts .vt{font-size:18px;line-height:1.1;padding-block:2px}.vt small{display:inline-block;vertical-align:top;line-height:17px;width:100%;font-weight:400;font-size:15px;color:var(--ink);overflow:hidden}
-#rl h2{font-size:21px;margin:10px 0 4px}#rl p{margin:0 0 6px;font-size:17px}#rl .rule{margin:4px 0}#rl .rule td{padding-block:4px}#rl .rule .hu{font-size:17px}#dock button{min-height:54px;font-size:20px}#dock button:not(.main){border-color:var(--ok);color:var(--ok)}
+#rl h2{font-size:21px;margin:10px 0 4px}#rl p{margin:0 0 6px;font-size:17px}#rl .rule{margin:4px 0}#rl .rule td{padding-block:4px}#rl .rule .hu{font-size:17px}#dock button{min-height:54px;font-size:20px}#dock button:not(.main){border-color:var(--ok);color:var(--ok)}#dock.drie button{font-size:17px;padding-inline:4px}#dock #hint:disabled{border-color:var(--line);color:var(--mute);opacity:.5;cursor:default}
+#tip{scroll-margin-bottom:90px;margin:4px 0 0;font-size:18px;line-height:1.3}#tip:empty{position:absolute}#tip b{white-space:pre-wrap}.o.weg{opacity:.35;cursor:default}
 .rule{border-collapse:collapse;width:100%;margin:8px 0 14px}.rule td,.rule th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}.rule .hu{font-size:22px}.rule em{font-style:normal;color:var(--redt)}
 .big{font:800 58px/1 Alegreya,Georgia,serif;color:var(--ok);margin:20px 0 4px}
 .sb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;padding:12px 6px;margin:0;border:0;border-radius:16px;background:var(--soft);text-align:center}
@@ -84,7 +85,7 @@ main h2{font-size:28px;margin:28px 0 8px}
 <input type="file" id="file" accept=".txt,text/plain" hidden>
 <dialog id="dlg" aria-labelledby="dlgt"></dialog>
 <dialog id="tour" aria-labelledby="tt" aria-describedby="tp"><div id="spot"></div><div id="tcard"><div><span id="tn"></span><button id="tskip" data-go="tstop"></button></div><section aria-live="polite"><h2 id="tt"></h2><p id="tp"></p></section><section id="tl"></section><div class="nav"><button id="tprev" data-go="tprev"></button><button class="main" id="tnext" data-go="tnext"></button></div></div></dialog>
-<script src="data.js?v=30"></script><script src="sentences.js?v=30"></script><script src="grammar.js?v=30"></script><script src="also.js?v=30"></script>
+<script src="data.js?v=31"></script><script src="sentences.js?v=31"></script><script src="grammar.js?v=31"></script><script src="also.js?v=31"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),rnd=n=>Math.random()*n|0;
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -104,7 +105,8 @@ me:['Hoe zeg je dit in het Hongaars?','Comment dit-on en hongrois ?','How do you
 ty:['Schrijf dit in het Hongaars.','Écrivez ce mot en hongrois.','Write this in Hungarian.','Schreiben Sie das auf Ungarisch.'],
 form:['Kies de juiste vorm voor ‘in …’.','Choisissez la forme correcte pour « dans … ».','Choose the correct form for ‘in …’.','Wählen Sie die richtige Form für „in …“.'],
 tyf:['Schrijf de vorm voor ‘in …’.','Écrivez la forme pour « dans … ».','Write the form for ‘in …’.','Schreiben Sie die Form für „in …“.'],
-check:['Controleren','Vérifier','Check','Prüfen'],next:['Verder','Continuer','Continue','Weiter'],hint:['Hint','Indice','Hint','Tipp'],
+check:['Controleren','Vérifier','Check','Prüfen'],next:['Verder','Continuer','Continue','Weiter'],hint:['Hint','Indice','Hint','Tipp'],idk:['Weet ik niet','Je ne sais pas','Don’t know','Weiß ich nicht'],
+tipL:['Begint zo: {a}','Commence ainsi : {a}','Starts like this: {a}','Beginnt so: {a}'],tipX:['Wat grijs is, is fout.','Ce qui est grisé est faux.','What is greyed out is wrong.','Was grau ist, ist falsch.'],
 good:['Juist','Correct','Correct','Richtig'],bad:['Niet juist','Incorrect','Not correct','Nicht richtig'],right:['Juist antwoord: {a}','Bonne réponse : {a}','Correct answer: {a}','Richtige Antwort: {a}'],also:['Ook juist: {a}','Aussi correct : {a}','Also correct: {a}','Auch richtig: {a}'],usual:['Vandaag zeg je meestal {a}.','Aujourd’hui, on dit plutôt {a}.','The usual form today is {a}.','Heute sagt man meist {a}.'],acc:['Bijna: let op de accenten','Presque : attention aux accents','Almost: mind the accents','Fast: Achten Sie auf die Akzente'],
 back:['Klinkers a, á, o, ó, u, ú: dus -ban.','Voyelles a, á, o, ó, u, ú : donc -ban.','Vowels a, á, o, ó, u, ú: so -ban.','Vokale a, á, o, ó, u, ú: also -ban.'],
 front:['Klinkers e, é, i, í, ö, ő, ü, ű: dus -ben.','Voyelles e, é, i, í, ö, ő, ü, ű : donc -ben.','Vowels e, é, i, í, ö, ő, ü, ű: so -ben.','Vokale e, é, i, í, ö, ő, ü, ű: also -ben.'],
@@ -123,12 +125,14 @@ lp3:['Je krijgt meteen vragen en schrijft vaak zelf. Met de eerste zestien onder
 lp4:['Je krijgt meteen vragen en schrijft de meeste antwoorden zelf. Met alle onderdelen van de grammatica.','Vous passez directement aux questions et vous écrivez la plupart des réponses. Avec toutes les parties de la grammaire.','You go straight to questions and write most answers yourself. With all parts of the grammar.','Sie bekommen gleich Fragen und schreiben die meisten Antworten selbst. Mit allen Teilen der Grammatik.'],
 lvP:['Kies je een ander niveau, dan past Toldi ook de grammatica hieronder aan.','Si vous changez de niveau, Toldi adapte aussi la grammaire ci-dessous.','When you change your level, Toldi also adjusts the grammar below.','Wenn Sie das Niveau ändern, passt Toldi auch die Grammatik unten an.'],
 lvE:['Je niveau en de grammatica kun je altijd wijzigen bij de instellingen.','Vous pouvez modifier le niveau et la grammaire à tout moment dans les réglages.','You can change your level and the grammar at any time in the settings.','Niveau und Grammatik können Sie jederzeit in den Einstellungen ändern.'],
-testP:['De test begint gemakkelijk en stopt zodra je niveau duidelijk is. Daarna kiest Toldi de grammatica die bij je past. Weet je iets niet, tik dan op Hint.','Le test commence facilement et s’arrête dès que votre niveau est clair. Toldi choisit ensuite la grammaire qui vous convient. Si vous ne savez pas, touchez Indice.','The test starts easy and stops as soon as your level is clear. Toldi then picks the grammar that suits you. If you don’t know an answer, tap Hint.','Der Test beginnt leicht und endet, sobald Ihr Niveau klar ist. Danach wählt Toldi die passende Grammatik. Wenn Sie etwas nicht wissen, tippen Sie auf Tipp.'],
+testP:['De test begint gemakkelijk en stopt zodra je niveau duidelijk is. Daarna kiest Toldi de grammatica die bij je past. Weet je iets niet, tik dan op ‘Weet ik niet’.','Le test commence facilement et s’arrête dès que votre niveau est clair. Toldi choisit ensuite la grammaire qui vous convient. Si vous ne savez pas, touchez « Je ne sais pas ».','The test starts easy and stops as soon as your level is clear. Toldi then picks the grammar that suits you. If you don’t know an answer, tap ‘Don’t know’.','Der Test beginnt leicht und endet, sobald Ihr Niveau klar ist. Danach wählt Toldi die passende Grammatik. Wenn Sie etwas nicht wissen, tippen Sie auf „Weiß ich nicht“.'],
 /* wat er nieuw is: één keer, voor wie Toldi al gebruikte */
 nw:['Nieuw in Toldi','Du nouveau dans Toldi','What’s new in Toldi','Neu in Toldi'],
 nw1:['<b>{n} nieuwe grammaticaonderdelen</b> voor wie verder staat, zoals {x} en {y}','<b>{n} nouvelles parties de grammaire</b> pour les plus avancés, comme {x} et {y}','<b>{n} new grammar chapters</b> for more advanced learners, such as {x} and {y}','<b>{n} neue Grammatikteile</b> für Fortgeschrittenere, zum Beispiel {x} und {y}'],
 nw2:['<b>4 niveaus</b> om uit te kiezen: Starter, Beginner, Basis en Halfgevorderd','<b>4 niveaux</b> au choix : Grand débutant, Débutant, Élémentaire et Intermédiaire','<b>4 levels</b> to choose from: Starter, Beginner, Elementary and Intermediate','<b>4 Niveaus</b> zur Auswahl: Einsteiger, Anfänger, Grundstufe und Mittelstufe'],
 nw3:['<b>{n} nieuwe woorden</b> in je woordenschat','<b>{n} nouveaux mots</b> dans votre vocabulaire','<b>{n} new words</b> in your vocabulary','<b>{n} neue Wörter</b> in Ihrem Wortschatz'],
+nw4:['<b>Hint</b> helpt je op weg, en daarna antwoord je zelf. Is er geen hint mogelijk, dan is de knop grijs.','<b>Indice</b> vous met sur la voie, puis vous répondez vous-même. Si aucun indice n’est possible, le bouton est grisé.','<b>Hint</b> gives you a clue, and then you answer yourself. If no hint is possible, the button is grey.','<b>Tipp</b> hilft Ihnen weiter, danach antworten Sie selbst. Ist kein Tipp möglich, ist der Knopf grau.'],
+nw5:['<b>Weet ik niet</b> toont het antwoord en telt als fout.','<b>Je ne sais pas</b> affiche la réponse et compte comme une erreur.','<b>Don’t know</b> shows the answer and counts as wrong.','<b>Weiß ich nicht</b> zeigt die Antwort und zählt als falsch.'],
 nwGo:['Mijn niveau kiezen','Choisir mon niveau','Choose my level','Mein Niveau wählen'],
 /* Facebookgroep: één keer een bericht, daarna bij de instellingen */
 fb:['Facebookgroep van Toldi','Groupe Facebook de Toldi','Toldi Facebook group','Facebook-Gruppe von Toldi'],
@@ -140,9 +144,9 @@ best:['Je beste dagen','Vos meilleurs jours','Your best days','Ihre besten Tage'
 how:['Elk antwoord dat in een oefening meteen juist is, levert één punt op.','Chaque réponse juste du premier coup dans un exercice rapporte un point.','Every answer you get right first time in an exercise earns one point.','Jede Antwort, die in einer Übung auf Anhieb richtig ist, bringt einen Punkt.'],
 none:['Nog geen punten. Doe een oefening om te beginnen.','Pas encore de points. Faites un exercice pour commencer.','No points yet. Do an exercise to get started.','Noch keine Punkte. Machen Sie eine Übung, um zu beginnen.'],
 /* mijn statistieken */
-st:['Mijn statistieken','Mes statistiques','My statistics','Meine Statistik'],stP:['Juist is wat je meteen juist had. Een hint telt niet als juist.','Une réponse est juste si elle l’est du premier coup. Un indice ne compte pas comme réponse juste.','Correct means right first time. A hint does not count as correct.','Richtig ist, was auf Anhieb stimmte. Ein Tipp zählt nicht als richtig.'],
+st:['Mijn statistieken','Mes statistiques','My statistics','Meine Statistik'],stP:['Juist is wat je meteen juist had. ‘Weet ik niet’ telt als fout.','Une réponse est juste si elle l’est du premier coup. « Je ne sais pas » compte comme une erreur.','Correct means right first time. ‘Don’t know’ counts as wrong.','Richtig ist, was auf Anhieb stimmte. „Weiß ich nicht“ zählt als falsch.'],
 stD:['Laatste 7 dagen','7 derniers jours','Last 7 days','Letzte 7 Tage'],stM:['Laatste 3 maanden','3 derniers mois','Last 3 months','Letzte 3 Monate'],
-stQ:['Vragen','Questions','Questions','Fragen'],stR:['Juist','Justes','Correct','Richtig'],stH:['Hints','Indices','Hints','Tipps'],stN:['{k}: {n} van {m}','{k} : {n} sur {m}','{k}: {n} of {m}','{k}: {n} von {m}'],
+stQ:['Vragen','Questions','Questions','Fragen'],stR:['Juist','Justes','Correct','Richtig'],stH:['Weet ik niet','Je ne sais pas','Don’t know','Weiß ich nicht'],stN:['{k}: {n} van {m}','{k} : {n} sur {m}','{k}: {n} of {m}','{k}: {n} von {m}'],
 stS:['Toldi houdt deze cijfers bij sinds {x}.','Toldi enregistre ces chiffres depuis le {x}.','Toldi has kept these figures since {x}.','Toldi erfasst diese Zahlen seit dem {x}.'],
 stK:['Deze cijfers staan alleen op dit toestel. Ze gaan mee als je je voortgang bewaart.','Ces chiffres restent sur cet appareil. Ils sont inclus lorsque vous enregistrez votre progression.','These figures stay on this device. They are included when you save your progress.','Diese Zahlen bleiben auf diesem Gerät. Sie sind enthalten, wenn Sie Ihren Fortschritt speichern.'],
 set:['Instellingen','Réglages','Settings','Einstellungen'],level:['Niveau','Niveau','Level','Niveau'],
@@ -200,7 +204,7 @@ const TOP=CHAPTERS.flatMap(c=>c.topics.map(x=>(x.ch=c.n,x.id==='ban'?Object.assi
 const top=id=>TOP.find(x=>x.id===id),on=n=>!d.off.includes(n),chosen=()=>TOP.filter(x=>on(x.ch)).flatMap(x=>x.items),ofCh=n=>TOP.filter(x=>x.ch===n).flatMap(x=>x.items);
 
 /* bewaard: d. Oefening van dit moment: s */
-const KEY='toldi1',WAIT=[0,1,2,4,8,16],day=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+const KEY='toldi1',NW=2,WAIT=[0,1,2,4,8,16],day=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
 let d={lang:'',level:'',w:{},g:{},p:{},st:{},tel:{}},s=null,view='home';
 try{Object.assign(d,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 /* eerste keer: de taal van het toestel, in de volgorde die de gebruiker daar koos; anders Engels */
@@ -217,7 +221,8 @@ const L=()=>LANGS.indexOf(d.lang),t=(k,o={})=>TX[k][L()].replace(/\{(\w)\}/g,(_,
 const box=(q,g)=>(g?d.g:d.w)[q.hu]?.[0]||0,isDue=(w,g)=>{const x=(g?d.g:d.w)[w.hu];return x&&x[1]<=day()},known=(l,g)=>l.filter(w=>box(w,g)>=3).length;
 /* nieuw: in de laatste 7 dagen toegevoegd en nog niet geoefend */
 const fresh=w=>w.n>day()-7&&!d.w[w.hu];
-function mark(w,g,ok){const o=g?d.g:d.w,x=o[w.hu];if(!ok)o[w.hu]=[1,day()];else if(!x||x[1]<=day()){const b=Math.min(5,(x?.[0]||0)+1);o[w.hu]=[b,day()+WAIT[b]]}save()}
+/* juist na een hint: het woord of de zin schuift niet op en komt morgen terug */
+function mark(w,g,ok,hulp){const o=g?d.g:d.w,x=o[w.hu];if(!ok)o[w.hu]=[1,day()];else if(!x||x[1]<=day()){const b=hulp?x?.[0]||1:Math.min(5,(x?.[0]||0)+1);o[w.hu]=[b,day()+WAIT[hulp?1:b]]}save()}
 
 const asked=()=>d.q?.[0]===day()?d.q[1]:d.p[day()]||0; // zonder teller van vandaag: minstens de punten van vandaag
 /* scorebord: d.p telt per dag de antwoorden die meteen juist zijn; een dag met 0 telt mee voor 'dagen op rij' */
@@ -225,7 +230,7 @@ const point=ok=>{d.p[day()]=(d.p[day()]||0)+(ok?1:0);save()},sum=n=>Object.entri
 const streak=()=>{let k=day(),n=0;if(!(k in d.p))k--;while(k-n in d.p)n++;return n};
 const figs=()=>[['today',sum(1)],['week',sum(7)],['row',streak()]].map(([k,n])=>`<span><b>${n}</b>${t(k)}</span>`).join('');
 
-/* mijn statistieken: d.st houdt per dag [vragen, juist, woorden, woorden juist, hints] bij, van deze maand en de twee ervoor; oudere dagen vallen weg. De maanden zijn de som van hun dagen. Los van d.p, dat alles bewaart voor het scorebord */
+/* mijn statistieken: d.st houdt per dag [vragen, juist, woorden, woorden juist, 'weet ik niet'] bij, van deze maand en de twee ervoor; oudere dagen vallen weg. De maanden zijn de som van hun dagen. Los van d.p, dat alles bewaart voor het scorebord */
 const maand=n=>{const x=new Date(day()*864e5);return Date.UTC(x.getUTCFullYear(),x.getUTCMonth()-n,1)/864e5};
 const stat=a=>{const o=d.st[day()]||=[0,0,0,0,0];a.forEach((x,i)=>o[i]+=x);for(const k in d.st)if(+k<maand(2))delete d.st[k];save()};
 const stSum=(a,b)=>Object.entries(d.st).reduce((o,[k,v])=>+k>=a&&+k<b?o.map((x,i)=>x+v[i]):o,[0,0,0,0,0]);
@@ -267,6 +272,15 @@ function options(q){const w=q.w;
   if(w.top)return mix(w.opts);
   if(q.m==='form'){const v=ban(w),l=w.hu.slice(-1),alt={a:w.hu+v,ó:w.hu.slice(0,-1)+'o'+v,ő:w.hu.slice(0,-1)+'ö'+v,u:w.hu.slice(0,-1)+'ú'+v}[l]||w.hu+(v==='ban'?'o':'e')+v;return mix([w.f,stem(w)+flip(v),alt])}
   const val=q.m==='hu'?tr:x=>x.hu,right=val(w),o=[right];for(const x of[...mix(W.filter(x=>x.th===w.th)),...mix(W)]){if(o.length>3)break;if(!o.includes(val(x))&&tr(x)!==tr(w))o.push(val(x))}return mix(o)}
+/* een echte hint, waarna je zelf nog antwoordt. Grammatica: de regel, tenzij die het antwoord noemt. Zelf schrijven: de eerste letter van elk woord. Kiezen: foute antwoorden vallen weg.
+   null als elke hint het antwoord zou verklappen, en in de niveautest: dan is de knop grijs */
+const staatIn=(x,a)=>` ${x} `.toLowerCase().split(/[^\p{L}]+/u).join(' ').includes(` ${a.toLowerCase()} `);
+function hintOf(q,opts){if(q.m==='new'||s.test)return null;const w=q.w,a=answer(q),fout=opts.filter(o=>o!==a);
+  if(q.g&&!w.top)return{x:t('r1')};
+  if(q.g){const r=w.top.rule[L()];if(!staatIn(r,a)||fout.some(o=>staatIn(r,o)))return{x:r}}
+  if(opts.length)return fout.length>1?{x:t('tipX'),weg:mix(fout).slice(0,fout.length>2?2:1)}:null;
+  return a.match(/\p{L}/gu).length>2?{x:t('tipL',{a:`<b lang="hu">${esc(a.split(' ').map(x=>x[0]+x.slice(1).replace(/\p{L}/gu,' _')).join('   '))}</b>`})}:null}
+function hint(){const h=s.hint;if(!h||s.done||s.hulp)return;s.hulp=true;$('tip').innerHTML=h.x;$('hint').disabled=true;document.querySelectorAll('.o').forEach(b=>{if(h.weg?.includes(b.dataset.o)){b.disabled=true;b.classList.add('weg')}});($('in')||document.querySelector('.o:enabled')).focus({preventScroll:true});$('tip').scrollIntoView({block:'nearest'})}
 const answer=q=>q.w.top?q.w.ans:q.g?q.w.f:q.m==='hu'?tr(q.w):q.w.hu;
 function why(w){const v=ban(w)==='ban'?'back':'front';return(w.hu==='fürdőszoba'?t('comp'):t(v))+(w.hu.endsWith('a')?' '+t('aa'):'')}
 
@@ -290,7 +304,7 @@ const DIENST=self.DIENST??(location.hostname==='marcborghers-bit.github.io'?'htt
 const meld=wat=>fetch(DIENST+'/tel',{method:'POST',body:wat,keepalive:true,credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>r.ok).catch(()=>false);
 async function telToestel(){const w=isApp()?'app':'web';if(!DIENST||d.tel[w])return;if(await meld(w)){d.tel[w]=1;save()}}
 function telBeurt(){if(!DIENST)return;const nu=Date.now(),nieuw=Math.abs(nu-(d.tel.t||0))>18e5;d.tel.t=nu;save();if(nieuw)meld('beurt')}
-/* antwoorden: d.tel.a verzamelt vragen, juist, woorden, woorden juist en hints, en gaat in één bericht weg na een oefening of bij het verlaten; lukt dat niet, dan met de volgende keer mee. Zo blijft de dienst ruim onder de gratis daglimiet. */
+/* antwoorden: d.tel.a verzamelt vragen, juist, woorden, woorden juist en 'weet ik niet', en gaat in één bericht weg na een oefening of bij het verlaten; lukt dat niet, dan met de volgende keer mee. Zo blijft de dienst ruim onder de gratis daglimiet. */
 const telAntw=l=>{if(!DIENST)return;const a=d.tel.a||=[0,0,0,0,0];if(a[0]<999)l.forEach((x,i)=>a[i]+=x)};
 async function stuurAntw(){const a=d.tel.a;if(!DIENST||!a)return;delete d.tel.a;save();if(!await meld('antw '+a.join(' '))){const b=d.tel.a||[0,0,0,0,0];if(a[0]+b[0]<1000)d.tel.a=a.map((x,i)=>x+b[i]);save()}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stuurAntw()});
@@ -306,7 +320,7 @@ function home(vol){stuurAntw();s=null;after=null;show('home');document.title='To
 const dayBar=()=>{const n=asked();return`<div class="th day"><span>${t('today')}</span><small>${t('goalN',{n,m:d.goal})}</small><i><b style="width:${Math.min(100,n/d.goal*100)}%"></b></i></div>${n>=d.goal?`<p>${t('goalOk')}</p>`:''}`};
 function board(){show('board');const l=Object.entries(d.p).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||b[0]-a[0]).slice(0,5),date=k=>+k===day()?t('today'):datum(k,{weekday:'short',day:'numeric',month:'long',year:'numeric'});
   $('app').innerHTML=`<h2>${t('board')}</h2><div class="sb">${figs()}</div><p>${t('how')}</p>${l.length?`<h2>${t('best')}</h2><table class="rule">${l.map(([k,n],i)=>`<tr><td>${i+1}</td><td>${date(k)}</td><td class="n">${n}</td></tr>`).join('')}<tr><td></td><td>${t('total')}</td><td class="n">${sum(1/0)}</td></tr></table>`:`<p>${t('none')}</p>`}<div class="acts"><button class="main" data-go="all">${t('go')}</button><button data-go="stats">${t('st')}</button><button data-go="home">${t('start')}</button></div>`}
-/* per dag of maand een regel met vragen, juist en hints, en daaronder juist per soort */
+/* per dag of maand een regel met vragen, juist en 'weet ik niet', en daaronder juist per soort */
 function stats(){const nu=day(),row=(nm,[q,r,w,wr,h])=>`<tbody><tr><th scope="row">${nm[0].toUpperCase()+nm.slice(1)}</th>${(q?[q,r,h]:['–','–','–']).map(x=>`<td>${x}</td>`).join('')}</tr>${q?`<tr><td colspan="4">${[['words',wr,w],['gram',r-wr,q-w]].filter(x=>x[2]).map(([k,n,m])=>`<span>${t('stN',{k:t(k),n,m})}</span>`).join(' ')}</td></tr>`:''}</tbody>`;
   const tab=(k,l)=>`<h2>${t(k)}</h2><table class="st"><thead><tr><td></td>${['stQ','stR','stH'].map(k=>`<th scope="col">${t(k)}</th>`).join('')}</tr></thead>${l.join('')}</table>`;
   const van=Math.min(...Object.keys(d.st)),eerder=Object.keys(d.p).some(k=>+k>=maand(2)&&+k<van); // geoefend voor deze tellers bestonden
@@ -327,25 +341,26 @@ let after=null;
 function settings(){show('settings');const sel=(k,name,l)=>`<label>${name}<select data-set="${k}">${l.map(([v,x])=>`<option value="${v}"${d[k]==v?' selected':''}>${x}</option>`).join('')}</select></label>`;
   $('app').innerHTML=`<h2>${t('set')}</h2><div class="set">${d.level?sel('lang',{nl:'Taal',fr:'Langue',en:'Language',de:'Sprache'}[d.lang],[...$('lang').options].map(o=>[o.value,o.text]))+sel('level',t('level'),[1,2,3,4].map(n=>[n,t('lv'+n)]))+`<p>${t('lp'+d.level)} ${t('lvP')}</p>`:''}${sel('goal',t('goal'),[10,20,30,50,100].map(n=>[n,n]))}</div>${d.level?`<h2 id="chq">${t('to')}</h2><p>${t('toP')}</p><div class="acts"><button id="chall" data-go="chall">${t(d.off.length?'chAll':'chNone')}</button></div><fieldset class="pickc" aria-labelledby="chq">${CHAPTERS.map(c=>`${[1,2,3,4].filter(l=>c.n===(l>1?LV[l-1].top:0)+1).map(l=>`<h3>${t('lv'+l)}</h3>`).join('')}<label><input type="checkbox" name="ch" value="${c.n}"${on(c.n)?' checked':''}>${c.title[L()]}<small>${c.topics.map(x=>x.name[L()]).join(' · ')}</small></label>`).join('')}</fieldset><div class="acts"><button data-go="test">${t('retest')}</button><button data-go="tour">${t('tour')}</button>${instB()}</div><h2>${t('fb')}</h2><p>${t('fbP')}</p><div class="acts">${fbB()}</div><h2>${t('keep')}</h2><p>${t('keepP')}</p><div class="acts"><button data-go="out">${t('out')}</button><button data-go="inn">${t('inn')}</button></div><p id="novoice"${voice?' hidden':''}>${t('sayNo')}</p><p>${t('priv')}</p>`:`<p>${t('testP')}</p>`}<div class="acts save"><button class="main" data-go="ready">${t(after?'next':'ready')}</button></div>`}
 function begin(q,test){telBeurt();s={q,i:0,test:!!test,juist:[0,0,0],first:{},n:q.filter(x=>x.m!=='new').length,miss:[],done:false};show('quiz');ask()}
-function ask(){const q=s.q[s.i],w=q.w,ty=['ty','tyf','gapt'].includes(q.m),nw=q.m==='new';s.done=nw;s.sel='';hush();scrollTo(0,0);
+function ask(){const q=s.q[s.i],w=q.w,ty=['ty','tyf','gapt'].includes(q.m),nw=q.m==='new';s.done=nw;s.sel='';s.hulp=false;hush();scrollTo(0,0);
   const opts=nw||ty?[]:options(q),pre=nw||q.m==='hu'||q.g&&!w.top?w.hu:''; // voorlezen kan meteen, tenzij het het antwoord zou verklappen: dan pas na het antwoord
+  s.hint=hintOf(q,opts);
   $('app').innerHTML=`<div id="quiz"><div class="top"><button data-go="home" aria-label="${t('stop')}">×</button><i><b style="width:${s.i/s.q.length*100}%"></b></i></div><div id="ask"><span>${t(nw?'new':q.m)}</span><button class="spk${pre?'':' wait'}" data-say="${esc(pre)}" aria-label="${t('say')}"${voice?'':' hidden'}>${SPK}</button></div>
   <div id="card">${nw?`<div class="hu" lang="hu">${w.hu}</div><p>${esc(tr(w))}</p>`:q.m==='hu'?`<div class="hu" lang="hu">${w.hu}</div>`:w.top?`<div class="hu s" lang="hu">${w.a}<u>…</u>${w.b}${w.cue?` <small>(${w.cue})</small>`:''}</div><p>${esc(tr(w))}</p>`:q.g?`<div class="hu" lang="hu">${w.hu}</div><p>${esc(tr(w))}</p>`:`<div class="hu">${esc(tr(w))}</div>`}</div>
-  <div id="opts">${nw?zin(w):ty?`<input id="in" lang="hu" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="${t(q.m)}"><div class="keys">${[...'áéíóöőúüű'].map(c=>`<button data-c="${c}">${c}</button>`).join('')}</div>`:opts.map(o=>`<button class="o" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>
-  <div id="fb" aria-live="polite"></div><div id="rl"></div><div id="dock">${ty?`<button id="hint">${t('hint')}</button>`:''}<button${nw||ty?' class="main"':''} id="go">${nw?t('next'):ty?t('check'):t('hint')}</button></div></div>`;
+  <div id="opts">${nw?zin(w):ty?`<input id="in" lang="hu" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="${t(q.m)}"><div class="keys">${[...'áéíóöőúüű'].map(c=>`<button data-c="${c}">${c}</button>`).join('')}</div>`:opts.map(o=>`<button class="o" data-o="${esc(o)}">${esc(o)}</button>`).join('')}${nw?'':'<p id="tip" aria-live="polite"></p>'}</div>
+  <div id="fb" aria-live="polite"></div><div id="rl"></div><div id="dock"${ty?' class="drie"':''}>${nw?'':`<button id="hint"${s.hint?'':' disabled'}>${t('hint')}</button>`}${ty?`<button id="idk">${t('idk')}</button>`:''}<button${nw||ty?' class="main"':''} id="go">${nw?t('next'):ty?t('check'):t('idk')}</button></div></div>`;
   if(ty&&matchMedia('(pointer:fine)').matches)$('in').focus()}
 const norm=x=>x.normalize('NFC').toLowerCase().replace(/[.!?]/g,'').replace(/\s+/g,' ').trim(),bare=x=>norm(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 /* andere juiste vormen uit also.js, alleen als je zelf schrijft. Een accentfout mag daar enkel bij woorden: in een zin kan die een andere vorm zijn (mégy, megy) */
 const also=(q,x,f=norm)=>q.m==='hu'||q.g&&!q.w.top?'':(ALSO[q.w.hu]||[]).find(o=>f(o.replace('!',''))===f(x))||'';
-/* de hint toont het antwoord en telt als fout: judge('') */
+/* 'weet ik niet' toont het antwoord en telt als fout: judge('') */
 function judge(x){if(s.done)return;const q=s.q[s.i],a=answer(q),typ=!!$('in'),main=norm(x)===norm(a),nearA=typ&&bare(x)===bare(a),alt=main||!typ?'':also(q,x)||(nearA||q.g?'':also(q,x,bare)),vorm=alt.replace('!',''),exact=main||!!alt&&norm(x)===norm(vorm),near=!exact&&(nearA||!!alt),ok=exact||near,id=(q.g?'g:':'w:')+q.w.hu;s.done=true;
-  if(!(id in s.first)){s.first[id]=exact;if(s.test&&exact)s.juist[s.i/BLOK|0]++;const l=[1,exact,!q.g,!q.g&&exact,!x].map(Number);telAntw(l);stat(l);d.q=[day(),asked()+1];point(exact);if(!s.test)mark(q.w,q.g,exact);else if(exact)mark(q.w,q.g,true)}
+  if(!(id in s.first)){s.first[id]=exact;if(s.test&&exact)s.juist[s.i/BLOK|0]++;const l=[1,exact,!q.g,!q.g&&exact,!x].map(Number);telAntw(l);stat(l);d.q=[day(),asked()+1];point(exact);if(!s.test)mark(q.w,q.g,exact,s.hulp);else if(exact)mark(q.w,q.g,true)}
   if(!exact&&!s.miss.includes(q))s.miss.push(q);
   if(!ok&&!s.test&&!q.re)s.q.push({...q,re:1});
-  document.querySelectorAll('.o').forEach(b=>{b.disabled=true;if(b.dataset.o===a)b.classList.add('good');else if(b.dataset.o===x)b.classList.add('bad')});if($('in'))$('in').readOnly=true;const sp=document.querySelector('.spk');setSay(sp,spoken(q.w.top?full(q.w):q.g?q.w.f:q.w.hu));sp.classList.remove('wait');const gap=document.querySelector('#card u');if(gap){gap.textContent=a;gap.className='ok'}
+  document.querySelectorAll('.o').forEach(b=>{b.disabled=true;b.classList.remove('weg');if(b.dataset.o===a)b.classList.add('good');else if(b.dataset.o===x)b.classList.add('bad')});if($('in'))$('in').readOnly=true;const sp=document.querySelector('.spk');setSay(sp,spoken(q.w.top?full(q.w):q.g?q.w.f:q.w.hu));sp.classList.remove('wait');const gap=document.querySelector('#card u');if(gap){gap.textContent=a;gap.className='ok'}
   $('fb').className=ok?'ok':'no';$('fb').innerHTML=`<b>${t(exact?'good':near?'acc':'bad')}${exact&&!alt?'':q.g&&!ok?(x?`: <s>${esc(x)}</s>`:''):': '+esc(vorm||a)}</b>${alt?`<p class="also">${t(alt[0]==='!'?'usual':'also',{a:`<b lang="hu">${esc(a)}</b>`})}</p>`:''}${q.g?'':zin(q.w)}`;
   if(q.g){$('quiz').className='reg';$('rl').innerHTML=(ok?'':`<p class="right">${t('right',{a:`<b lang="hu">${esc(a)}</b>`})}</p>`)+(q.w.top?`<h2>${q.w.top.name[L()]}</h2>${regel(q.w.top)}`:`<h2>${t('rule')}</h2><p>${why(q.w)}</p><p>${t('r1')} ${t('r2')}</p>`)}
-  else document.querySelectorAll('.o').forEach(b=>{const w=W.find(w=>(q.m==='hu'?tr(w):w.hu)===b.dataset.o);b.classList.add('vt');b.insertAdjacentHTML('beforeend',`<small>${esc(q.m==='hu'?w.hu:tr(w))}</small>${SPK}`);setSay(b,w.hu)});$('hint')?.remove();$('go').className='main';$('go').textContent=t('next')}
+  else document.querySelectorAll('.o').forEach(b=>{const w=W.find(w=>(q.m==='hu'?tr(w):w.hu)===b.dataset.o);b.classList.add('vt');b.insertAdjacentHTML('beforeend',`<small>${esc(q.m==='hu'?w.hu:tr(w))}</small>${SPK}`);setSay(b,w.hu)});for(const k of['hint','idk','tip'])$(k)?.remove();$('dock').className='';$('go').className='main';$('go').textContent=t('next')}
 function step(){if(!s.done)return judge($('in')?$('in').value:'');s.i++;s.i<s.q.length&&!(s.test&&s.i%BLOK===0&&s.juist[s.i/BLOK-1]<GOED)?ask():finish()}
 function finish(){stuurAntw();const v=Object.values(s.first),r=v.filter(Boolean).length,test=s.test,miss=s.miss.filter((q,i,a)=>a.findIndex(x=>x.w===q.w&&x.g===q.g)===i);if(test)setLevel(1+s.juist.filter(n=>n>=GOED).length);
   show('end');$('app').innerHTML=`<p class="big">${r}</p><p class="lead" style="margin-top:0">${t('score',{m:v.length})}</p><p>${t('ptoday',{n:sum(1)})}</p>${test?`<h2>${t('level')}: ${t('lv'+d.level)}</h2><p>${t('lp'+d.level)} ${t('lvE')}</p>`:''}${miss.length?`<h2>${t('again')}</h2><table class="rule">${miss.map(q=>q.w.top?`<tr><td colspan="2"><span class="hu" lang="hu">${hear(`${q.w.a}<em>${q.w.ans}</em>${q.w.b}`,full(q.w))}</span><br>${esc(tr(q.w))}</td></tr>`:`<tr><td class="hu">${hear(q.g?q.w.f:q.w.hu,q.g?q.w.f:q.w.hu)}</td><td>${q.g?`${q.w.hu} + -${ban(q.w)}`:esc(tr(q.w))}</td></tr>`).join('')}</table>`:''}${dayBar()}<div class="acts">${asked()<d.goal?`<button class="main" data-go="all">${t('go')}</button><button data-go="home">${t('start')}</button>`:`<button class="main" data-go="home">${t('start')}</button><button data-go="all">${t('go')}</button>`}</div>`;s=null}
@@ -381,24 +396,24 @@ function merge(x){const obj=o=>o&&typeof o==='object'&&!Array.isArray(o),int=Num
   if(obj(x.st))for(const[k,v]of Object.entries(x.st))if(/^\d{1,5}$/.test(k)&&+k>=maand(2)&&+k<=day()+1&&Array.isArray(v)&&v.length===5&&v.every(n=>int(n)&&n>=0)&&v[0]>=v[1]&&v[2]>=v[3]&&v[0]-v[2]>=v[1]-v[3]&&v[1]>=v[3]&&v[0]>(d.st[k]?.[0]||0))d.st[k]=v;
   if(Array.isArray(x.q)&&x.q[0]===day()&&int(x.q[1]))d.q=[day(),Math.max(asked(),x.q[1])];
   if(!d.level){niveau(x);setLevel(x.level||1);if(LANGS.includes(x.lang))d.lang=x.lang;if([10,20,30,50,100].includes(x.goal))d.goal=x.goal;if(x.level&&Array.isArray(x.off))d.off=CHAPTERS.map(c=>c.n).filter(n=>x.off.includes(n))}
-  d.tour=d.nw=d.fb=1;save();return true}
+  d.tour=d.fb=1;d.nw=NW;save();return true}
 async function inn(file){let ok=false;try{ok=file.size<5e6&&merge(JSON.parse(await file.text()))}catch{}
   if(ok)view==='settings'?settings():home();
   pop(t(ok?'innOk':'innNo'),`<p>${ok?t('innOkP',{n:Object.keys(d.w).length+Object.keys(d.g).length,m:sum(1/0)}):t('innNoP')}</p>`)}
-/* wat er nieuw is: één keer voor wie Toldi al gebruikte; een nieuwe gebruiker krijgt de rondleiding. d.nw: al gezien */
-function nieuws(){if(d.nw)return;d.nw=1;save();if(!d.level)return;const hu=x=>`<i lang="hu">${x}</i>`,last=Math.max(...W.map(w=>w.n||0)),l=[['📚',t('nw1',{n:CHAPTERS.length-LV[3].top,x:hu('olvasnom kell'),y:hu('mielőtt')})],['🎯',t('nw2')],['✨',t('nw3',{n:W.filter(w=>w.n===last).length})]];
-  instOpen=false;$('dlg').innerHTML=`<h2 id="dlgt">${t('nw')}</h2><ol class="nw">${l.map(([e,x])=>`<li><span aria-hidden="true">${e}</span><span>${x}</span></li>`).join('')}</ol><div class="acts"><button class="main" data-go="nwGo">${t('nwGo')}</button><button data-go="close">${t('close')}</button></div>`;$('dlg').showModal()}
+/* wat er nieuw is: één keer voor wie Toldi al gebruikte; een nieuwe gebruiker krijgt de rondleiding. d.nw: tot waar gezien (1: niveaus en grammatica, 2: de hint). Wie alles nog moet zien, krijgt het in één bericht */
+function nieuws(){const al=d.nw||0;if(al>=NW)return;d.nw=NW;save();if(!d.level)return;const hu=x=>`<i lang="hu">${x}</i>`,last=Math.max(...W.map(w=>w.n||0)),l=[['💡',t('nw4')],['❓',t('nw5')],...al?[]:[['📚',t('nw1',{n:CHAPTERS.length-LV[3].top,x:hu('olvasnom kell'),y:hu('mielőtt')})],['🎯',t('nw2')],['✨',t('nw3',{n:W.filter(w=>w.n===last).length})]]];
+  instOpen=false;$('dlg').innerHTML=`<h2 id="dlgt">${t('nw')}</h2><ol class="nw">${l.map(([e,x])=>`<li><span aria-hidden="true">${e}</span><span>${x}</span></li>`).join('')}</ol><div class="acts">${al?'':`<button class="main" data-go="nwGo">${t('nwGo')}</button>`}<button${al?' class="main"':''} data-go="close">${t('close')}</button></div>`;$('dlg').showModal()}
 /* Facebookgroep: het bericht komt één keer per toestel, na de rondleiding of bij de volgende start na een ander bericht. d.fb: al gezien */
 const FB='https://www.facebook.com/groups/999171486406224',fbB=(c='')=>`<a class="btn${c}" href="${FB}" target="_blank" rel="noopener noreferrer"${c?' data-go="close"':''}>${t('fbGo')}</a>`;
 function groep(){if(d.fb||$('dlg').open)return;d.fb=1;save();instOpen=false;$('dlg').innerHTML=`<h2 id="dlgt">${t('fb')}</h2><p>${t('fbP')}</p><p class="note">${t('fbS')}</p><div class="acts">${fbB(' main')}<button data-go="close">${t('later')}</button></div>`;$('dlg').showModal()}
 const GO={out,nwGo:()=>{closeD();settings()},inn:()=>$('file').click(),chall:()=>{const a=d.off.length>0;document.querySelectorAll('[name=ch]').forEach(x=>x.checked=a);setCh()},tour,tstop:()=>$('tour').close(),tprev:()=>{ti--;tourStep();if(!ti)$('tnext').focus()},tnext:()=>{if(ti===(d.level?5:6))$('tour').close();else{ti++;tourStep()}},home:()=>home(),board,stats,words,grams,settings,install,close:closeD,prompt:()=>{const p=prompt;prompt=null;closeD();p?.prompt()},ready:()=>{const a=after;after=null;a?a():home()},all:()=>begin(mixQ()),
   test:()=>{const f=()=>begin(testQ(),true);if(d.level)f();else{after=f;settings()}},zero:()=>{setLevel(1);begin(wordQ(W.filter(w=>w.th==='groet')))}};
 document.addEventListener('click',e=>{if(e.target===$('dlg')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeD();return}const b=e.target.closest('button,a');if(!b)return;const x=b.dataset;
-  if(b.id==='home')home();else if(b.id==='go')step();else if(b.id==='hint')judge('');else if(x.say)say(x.say);else if(x.o)judge(x.o);
+  if(b.id==='home')home();else if(b.id==='go')step();else if(b.id==='idk')judge('');else if(b.id==='hint')hint();else if(x.say)say(x.say);else if(x.o)judge(x.o);
   else if(x.c){const n=$('in');if(n.readOnly)return;const a=n.selectionStart??n.value.length,z=n.selectionEnd??a;n.setRangeText(x.c,a,z,'end');n.focus()}
   else if(x.go?.startsWith('t:'))group(x.go.slice(2));else if(x.go?.startsWith('c:'))chapter(+x.go.slice(2));else if(x.go?.startsWith('x:'))topic(top(x.go.slice(2)));else if(x.go)GO[x.go]()});
-document.addEventListener('mousedown',e=>{if(e.target.closest('[data-c]'))e.preventDefault()});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&view==='quiz'&&(!e.target.closest('button,select')||s.done&&e.target.closest('.o'))){e.preventDefault();step()}else if(/^[1-4]$/.test(e.key)&&view==='quiz'&&!$('in')&&!s.done){const b=document.querySelectorAll('.o')[e.key-1];if(b)judge(b.dataset.o)}});
+document.addEventListener('mousedown',e=>{if(e.target.closest('[data-c],#hint'))e.preventDefault()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&view==='quiz'&&(!e.target.closest('button,select')||s.done&&e.target.closest('.o'))){e.preventDefault();step()}else if(/^[1-4]$/.test(e.key)&&view==='quiz'&&!$('in')&&!s.done){const b=document.querySelectorAll('.o')[e.key-1];if(b&&!b.disabled)judge(b.dataset.o)}});
 document.addEventListener('change',e=>{if(e.target.id==='file'){const x=e.target.files[0];if(x)inn(x).finally(()=>e.target.value='');return}if(e.target.name==='ch')return setCh();const k=e.target.id||e.target.dataset.set,v=e.target.value;if(!k||k==='in')return;if(k==='level'){setLevel(+v);settings();document.querySelector('[data-set=level]').focus();return}d[k]=k==='goal'?+v:v;save();if(k==='lang'){if($('tour').open){tourStep();$('tl').querySelector('select').focus()}else view==='settings'?settings():home()}});
 home();telToestel();nieuws();if(!d.level&&!d.tour)tour();else groep();
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch{}
