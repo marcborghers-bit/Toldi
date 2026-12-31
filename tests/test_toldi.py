@@ -61,7 +61,7 @@ def venster(b, rondleiding=False, stem=True, nieuws=False, groep=False, nieuwjaa
     if not groep:
         c.add_init_script("{const x=JSON.parse(localStorage.toldi1||'{}');if(!x.fb)localStorage.toldi1=JSON.stringify({...x,fb:1})}")
     if not rondleiding and not nieuws:
-        c.add_init_script("{const x=JSON.parse(localStorage.toldi1||'{}');if(!(x.nw>1))localStorage.toldi1=JSON.stringify({...x,nw:2})}")
+        c.add_init_script("{const x=JSON.parse(localStorage.toldi1||'{}');if(!(x.nw>2))localStorage.toldi1=JSON.stringify({...x,nw:3})}")
     if not rondleiding:
         c.add_init_script("""{const x=JSON.parse(localStorage.toldi1||'{}');if(!x.level&&!x.tour)localStorage.toldi1=JSON.stringify({...x,tour:1})}""")
     return c
@@ -176,7 +176,7 @@ def grammatica(url, taal):
         for niveau in (1, 2, 3, 4):
             zelf[niveau] = [0, 0]
             for beurt in range(8):
-                zet(level=niveau, off=[], g={z: [1, 0 if z in schrijf else 10**9] for z in zinnen}, w={w[0]: [1, 0] for w in woorden})
+                zet(level=niveau, off=[], g={**{w[0]: [1, 10**9] for w in woorden if w[7]}, **{z: [1, 0 if z in schrijf else 10**9] for z in zinnen}}, w={w[0]: [1, 0] for w in woorden})
                 g.click("[data-go=all]")
                 for u in g.evaluate(SPEEL, alles):
                     zelf[niveau]["…" in u["zin"]] += u["ty"]
@@ -198,7 +198,7 @@ def grammatica(url, taal):
                         assert (u["regel"], u["rijen"]) in regels[u["zin"].split(" (")[0], u["a"]], u
                     elif u["uithu"] is not None and not u["ty"]:  # na een woordvraag de vertaling van elk antwoord
                         assert len(u["vert"]) == u["keus"] >= 2 and all(alles[("<" if u["uithu"] else ">") + x] == y for x, y in u["vert"]), u
-                assert {True, False} <= {u["uithu"] for u in vragen}, "woorden niet in twee richtingen"
+                assert sum(u["uithu"] is not None for u in vragen) < 3 or {True, False} <= {u["uithu"] for u in vragen}, "woorden niet in twee richtingen"
                 soort = ["…" in u["zin"] for u in vragen]
                 gemengd += soort != sorted(soort) and soort != sorted(soort, reverse=True)
                 hoogte |= {u["h"] for u in vragen}
@@ -526,6 +526,40 @@ def nieuwjaar(url, taal):
     return fouten
 
 
+def herhaling(url, taal):
+    """Hoe vaak een vraag terugkomt: de pauzes, nieuw naast herhaling, en dezelfde dag zo weinig mogelijk hetzelfde."""
+    fouten = []
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        g = venster(b, service_workers="block").new_page()
+        g.on("pageerror", lambda e: fouten.append(str(e)))
+        # het script van Toldi staat in een blok: proef() geeft de test toegang tot wat erin staat
+        html = (PUB / "index.html").read_text(encoding="utf8")
+        assert html.count("}</script>") == 1
+        g.route(url, lambda r: r.fulfill(body=html.replace("}</script>", "self.proef=x=>eval(x)}</script>"), content_type="text/html; charset=utf-8"))
+        g.goto(url)
+        uit = g.evaluate("x=>proef(x)()", """()=>{const D=day(),uit=[],klopt=(naam,x,y)=>{if(JSON.stringify(x)!==JSON.stringify(y))uit.push([naam,x,y])};
+            const zet=(o={})=>{Object.assign(d,{level:3,off:[],w:{},g:{},p:{}},o);s={q:[]}},na=(x,...a)=>{zet(x?{w:{'ház':x}}:{});if(a[2])s.q=[{m:'new',w:by('ház')}];mark(by('ház'),0,a[0],a[1]);return d.w['ház']};
+            klopt('meteen juist',na(0,true),[2,D+3,D]);klopt('juist na kennismaking',na(0,true,false,true),[1,D+1,D]);klopt('meteen fout',na(0,false),[1,D,D]);klopt('nieuw met hint',na(0,true,true),[1,D+1,D]);
+            [[1,2,3],[2,3,7],[3,4,21],[4,5,60],[5,5,60]].forEach(([v,n,w])=>klopt('vakje '+v,na([v,D],true),[n,D+w,D]));
+            klopt('hint',na([3,D-1],true,true),[3,D+1,D]);klopt('te vroeg juist',na([3,D+2],true),[3,D+7,D]);klopt('oude lange pauze blijft',na([1,D+9],true),[1,D+9,D]);klopt('te vroeg met hint',na([3,D+2],true,true),[3,D+2,D]);klopt('te vroeg fout',na([4,D+9],false),[1,D,D]);
+            const alles=(l,f)=>Object.fromEntries(l.map((w,i)=>[w.hu,f(w,i)])),half=l=>l.filter((w,i)=>i%2),T=chosen().filter(w=>w.top),telt=q=>[q.filter(x=>x.m!=='new'&&!x.g).length,q.filter(x=>x.g).length];
+            // veel aan herhaling toe en ook nieuw: drie op de vijf herhaling, twee nieuw
+            for(let k=0;k<20;k++){zet({w:alles(half(W),()=>[2,D-1]),g:alles(half(T),()=>[2,D-1])});const q=mixQ();klopt('nieuw naast herhaling',[q.filter(x=>!x.g&&!d.w[x.w.hu]).length,q.filter(x=>x.g&&!d.g[x.w.hu]).length,...telt(q)],[2,2,5,5])}
+            // fouten gaan voor, daarna wat het langst wacht
+            zet({w:alles(W,(w,i)=>i<2?[1,D,D]:i<5?[3,D-9]:[3,D-1])});klopt('volgorde',pick(W,5).map(w=>W.indexOf(w)<5),[true,true,true,true,true]);
+            // niets aan de beurt: wat het langst niet geoefend is, ook met oude voortgang zonder derde getal
+            zet({w:alles(W,(w,i)=>i<3?[5,D+10]:i<5?[3,D+7,D-5]:[2,D+3,D])});klopt('langst geleden',pick(W,5).map(w=>W.indexOf(w)<5),[true,true,true,true,true]);
+            // grammatica op: meer woorden, en omgekeerd; allebei op: gelijk
+            const later=l=>alles(l,()=>[2,D+3,D]),G1=chosen();zet({g:later(G1)});klopt('grammatica op',telt(mixQ()),[9,1]);zet({w:later(W)});klopt('woorden op',telt(mixQ()),[1,9]);zet({w:later(W),g:later(G1)});klopt('alles op',telt(mixQ()),[5,5]);
+            // een dag lang alles juist, met één klein onderdeel: geen woord twee keer, en geen lege of dubbele reeks
+            zet({level:1,off:CHAPTERS.map(c=>c.n).filter(n=>n>1)});let dubbel=0;const gehad=new Set;for(let i=0;i<40;i++){const q=mixQ();s={q};klopt('tien vragen',telt(q).reduce((a,b)=>a+b),10);klopt('geen dubbels',new Set(q.filter(x=>x.m!=='new').map(x=>!!x.g+x.w.hu)).size,10);
+              for(const x of q)if(x.m!=='new'){if(!x.g&&gehad.has(x.w.hu))dubbel++;if(!x.g)gehad.add(x.w.hu);mark(x.w,x.g,true,false)}}klopt('woorden dezelfde dag',dubbel,0);return uit}""")
+        assert not uit, uit[:5]
+        b.close()
+    return fouten
+
+
 def main():
     nummers = re.findall(r"toldi-v(\d+)", (PUB / "sw.js").read_text()) + re.findall(r"\.js\?v=(\d+)", (PUB / "index.html").read_text())
     assert len(nummers) == 5 and len(set(nummers)) == 1, f"nummer in sw.js en index.html verschilt: {nummers}"
@@ -534,7 +568,7 @@ def main():
     url = f"http://127.0.0.1:{srv.server_address[1]}/"
     fouten = []
     pool = concurrent.futures.ProcessPoolExecutor(4, multiprocessing.get_context("spawn"))
-    taken = [(f.__name__, taal, pool.submit(f, url, taal)) for f in (grammatica, uitspraak, ook_juist, statistiek, nieuwjaar) for taal in TALEN]
+    taken = [(f.__name__, taal, pool.submit(f, url, taal)) for f in (grammatica, uitspraak, ook_juist, statistiek, nieuwjaar) for taal in TALEN] + [("herhaling", "nl", pool.submit(herhaling, url, "nl"))]
     with sync_playwright() as p:
         b = p.chromium.launch()
         for taal in TALEN:
@@ -543,6 +577,8 @@ def main():
             g.on("request", lambda r: None if r.url.startswith(url) else fouten.append("extern: " + r.url))
             g.goto(url)
             assert g.input_value("#lang") == taal
+            # de browser mag de Hongaarse woorden niet automatisch vertalen
+            assert g.evaluate("document.documentElement.translate===false&&document.documentElement.classList.contains('notranslate')&&document.querySelector('meta[name=google]').content==='notranslate'")
             themes = g.evaluate("THEMES")
             woorden = [w for t in themes for w in t["words"]]
             aantal = len(woorden)
@@ -772,8 +808,8 @@ def main():
             # hint: helpt, verklapt niets, en daarna antwoord je zelf nog; juist geeft het punt, maar het woord of de zin schuift niet op.
             # eerst gewone woorden, dan woorden van twee letters: daar kan bij het schrijven geen hint, en is de knop grijs
             ruw = g.evaluate("fetch('grammar.js').then(r=>r.text()).then(x=>new Function(x+';return CHAPTERS')())")
-            delen = [(re.split(r"[\[\]]", z[0]), in_taal(z[2:], i)) for c in ruw for o in c["topics"] for z in o["items"]]
-            goed = {f"{voor}…{na}|{uit}": keuze.split("|")[0] for (voor, keuze, na), uit in delen}
+            delen = [(re.split(r"[\[\]]", z[0]), z[1].replace("!", ""), in_taal(z[2:], i)) for c in ruw for o in c["topics"] for z in o["items"]]
+            goed = {f"{voor}…{na}" + (f" ({hulp})" if hulp else "") + f"|{uit}": keuze.split("|")[0] for (voor, keuze, na), hulp, uit in delen}
             vormen = {f"{w[0]}|{in_taal(w[1:], i)}": w[7] for t in g.evaluate("THEMES") for w in t["words"] if w[7]}
             heen, soorten = {w: v for v, w in terug.items()}, set()
             for kort in (False, True, False):
@@ -784,7 +820,6 @@ def main():
                 g.click("[data-go=all]")
                 while g.query_selector("#quiz"):
                     kop, uitleg, plek = g.evaluate("document.querySelector('#card .hu').textContent"), g.query_selector("#card p"), onder()
-                    kop = re.sub(r" \([^)]*\)$", "", kop) if uitleg else kop  # zonder de hulp achter de zin
                     sleutel = f"{kop}|{uitleg.text_content()}" if uitleg else ""
                     opties, typen = [o.get_attribute("data-o") for o in g.query_selector_all(".o")], g.query_selector("#in") is not None
                     a = goed.get(sleutel) or vormen.get(sleutel) or (heen[kop] if kop in heen and heen[kop] in opties else terug[kop])
@@ -872,9 +907,20 @@ def main():
         g.evaluate("localStorage.toldi1=JSON.stringify({lang:'nl',level:'a',w:{},g:{},p:{}})")
         g.reload()
         assert not g.is_visible("#tour")
-        # wat er nieuw is: één keer, alleen voor wie Toldi al gebruikte
+        # wat er nieuw is: één keer, alleen voor wie Toldi al gebruikte, en pas als de woorden van 31 december er zijn
+        data = (PUB / "data.js").read_text()
+        laatst = max(re.findall(r"'(20\d\d-\d\d-\d\d)'", data))
+        erbij = data if laatst >= "2026-12-31" else data.replace(laatst, "2026-12-31")
+        ervoor = re.sub(r"'20\d\d-\d\d-\d\d'", "'2026-12-30'", data)
+
+        def metwoorden(c, js):
+            c.unroute("**/data.js*")
+            c.route("**/data.js*", lambda r: r.fulfill(body=js, content_type="text/javascript"))
+
         for i, taal in enumerate(TALEN):
-            g = venster(b, nieuws=True, viewport={"width": 320, "height": 568}, locale=taal, service_workers="block").new_page()
+            c = venster(b, nieuws=True, viewport={"width": 320, "height": 568}, locale=taal, service_workers="block")
+            metwoorden(c, erbij)
+            g = c.new_page()
             g.on("pageerror", lambda e: fouten.append(str(e)))
             g.goto(url)
             assert not g.is_visible("#dlg")  # nieuw toestel
@@ -886,34 +932,43 @@ def main():
                 g.reload()
                 tekst = g.inner_text("#dlg")
                 assert all(x in tekst for x in ("9", "25", "4", "olvasnom kell", ["Halfgevorderd", "Intermédiaire", "Intermediate", "Mittelstufe", "Средний", "Srednji", "Средњи"][i])), tekst
+                assert g.locator("#dlg li").count() == 7 and g.evaluate("document.querySelector('#dlg').scrollTop") == 0
                 assert g.evaluate("(x=>x.scrollWidth<=x.clientWidth)(document.querySelector('#dlg'))")
                 g.click(f"#dlg [data-go={knop}]")
                 assert not g.is_visible("#dlg") and g.is_visible("[data-set=level]") == (knop == "nwGo")
                 g.reload()
                 assert not g.is_visible("#dlg") and json.loads(g.evaluate("localStorage.toldi1"))["w"] == {"ház": [2, 1]}
-            # wie het vorige bericht al zag, krijgt één keer alleen de hint, en pas bij de volgende start de Facebookgroep
+            # wie een vorig bericht al zag, krijgt één keer alleen wat daarna kwam, en pas bij de volgende start de Facebookgroep
             hint = [("Hint", "Weet ik niet"), ("Indice", "Je ne sais pas"), ("Hint", "Don’t know"), ("Tipp", "Weiß ich nicht"), ("Подсказка", "Не знаю"), ("Pomoć", "Ne znam"), ("Помоћ", "Не знам")][i]
             assert all(x in tekst for x in hint), tekst
             c = venster(b, nieuws=True, groep=True, viewport={"width": 320, "height": 568}, locale=taal, service_workers="block")
+            metwoorden(c, ervoor)
             g = c.new_page()
             g.on("pageerror", lambda e: fouten.append(str(e)))
             g.goto(url)
-            g.evaluate("l=>localStorage.toldi1=JSON.stringify({lang:l,level:2,tour:1,nw:1,w:{'ház':[2,1]},g:{},p:{}})", taal)
-            g.reload()
-            tekst = g.inner_text("#dlg")
-            assert all(x in tekst for x in hint) and "olvasnom kell" not in tekst and g.locator("#dlg li").count() == 2 and g.locator("#dlg .acts button").count() == 1
-            assert g.evaluate("(x=>x.scrollWidth<=x.clientWidth&&x.scrollHeight<=x.clientHeight)(document.querySelector('#dlg'))"), taal
-            g.click("#dlg [data-go=close]")
-            g.reload()
-            assert g.query_selector("#dlg a") and not g.query_selector("#dlg li")
-            g.click("#dlg [data-go=close]")
-            g.reload()
-            assert not g.is_visible("#dlg") and lees(g)["w"] == {"ház": [2, 1]}
+            zet = lambda nw, fb: (g.evaluate("([l,nw,fb])=>localStorage.toldi1=JSON.stringify({lang:l,level:2,tour:1,nw,fb,w:{'ház':[2,1]},g:{},p:{}})", [taal, nw, fb]), g.reload())
+            zet(1, 1)  # nog niet alles staat online: het bericht wacht
+            assert not g.is_visible("#dlg") and lees(g)["nw"] == 1
+            metwoorden(c, erbij)
+            nieuw = [("Russisch en Servisch", "vertaling"), ("Russe et serbe", "traduction"), ("Russian and Serbian", "translation"), ("Russisch und Serbisch", "Übersetzung"), ("Русский и сербский", "перевода"), ("Ruski i srpski", "prevoda"), ("Руски и српски", "превода")][i]
+            for nw, punten in ((2, 3), (1, 5)):
+                zet(nw, 0)
+                tekst = g.inner_text("#dlg")
+                assert all(x in tekst for x in nieuw) and re.search(r"\b\d+\b", tekst) and all((x in tekst) == (nw == 1) for x in hint) and "olvasnom kell" not in tekst, tekst
+                assert g.locator("#dlg li").count() == punten and g.locator("#dlg .acts button").count() == 1
+                assert g.evaluate("(x=>x.scrollWidth<=x.clientWidth)(document.querySelector('#dlg'))"), taal
+                g.click("#dlg [data-go=close]")
+                g.reload()
+                assert g.query_selector("#dlg a") and not g.query_selector("#dlg li")
+                g.click("#dlg [data-go=close]")
+                g.reload()
+                assert not g.is_visible("#dlg") and lees(g)["w"] == {"ház": [2, 1]}
             c.close()
         # Facebookgroep: één keer per toestel, na de rondleiding of een start na het nieuws, en altijd bij de instellingen
         adres = "https://www.facebook.com/groups/999171486406224"
         for i, taal in enumerate(TALEN):
             c = venster(b, True, groep=True, viewport={"width": 320, "height": 568}, locale=taal, service_workers="block")
+            metwoorden(c, erbij)
             c.route("https://www.facebook.com/**", lambda r: r.fulfill(body="ok"))
             g = c.new_page()
             g.on("pageerror", lambda e: fouten.append(str(e)))
@@ -987,8 +1042,14 @@ def main():
             assert st["w"] == {"ház": [5, dag + 16], "kert": [1, dag], "víz": [1, dag], "só": [1, dag]}, st["w"]
             assert st["p"] == {str(dag): 12, str(dag - 1): 4, str(dag - 2): 3} and st["q"] == [dag, 20] and st["g"] == oud["g"]
             assert [st[k] for k in ("lang", "level", "goal", "off", "tel")] == ["en", 2, 10, list(range(17, 26)), {"app": 1}]
+        # de dag van de laatste keer (derde getal) beslist ook tegenover oude voortgang zonder; een pauze van 60 dagen blijft
+        laad(n, {"toldi": 1, "w": {"kert": [5, dag + 60, dag], "só": [5, dag + 58, dag - 2]}, "g": {}, "p": {}})
+        assert lees(n)["w"] == {**st["w"], "kert": [5, dag + 60, dag]}  # só is op dit toestel later geoefend
+        laad(n, {"toldi": 1, "w": {"kert": [5, dag + 61, dag + 1]}, "g": {}, "p": {}})
+        assert lees(n)["w"] == {**st["w"], "kert": [5, dag + 61, dag + 1]}
+        st = lees(n)
         # onzin binnen een geldig bestand wordt overgeslagen
-        laad(n, {"toldi": 1, "level": "x", "w": {"<b>": [9, 1], "a": "x", "e": ["length", 1], "b": [2, 1e9], "c": [1.5, 3], "víz": None}, "g": {"d": [0, 1]}, "p": {"x": 3, "1": "9", "99999": 5}, "q": 3, "off": "x"})
+        laad(n, {"toldi": 1, "level": "x", "w": {"<b>": [9, 1], "a": "x", "e": ["length", 1], "b": [2, 1e9], "f": [2, dag, "x"], "h": [5, dag + 62], "c": [1.5, 3], "víz": None}, "g": {"d": [0, 1]}, "p": {"x": 3, "1": "9", "99999": 5}, "q": 3, "off": "x"})
         assert lees(n) == st
         # telefoon: het deelvenster; bij annuleren gebeurt er niets, bij een andere fout toch een download
         for ua, vingers, *_ in (SYSTEMEN["iphone"], SYSTEMEN["android"]):
