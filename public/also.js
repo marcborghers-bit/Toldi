@@ -92,5 +92,7 @@ const ALSO={
 };
 /* Ook juist in één taal: daar heeft één woord twee betekenissen, met in het Hongaars elk een eigen woord. Per taal: het woord uit data.js, het andere woord en het verschil, uitgelegd in die taal */
 const ALSO_TAAL={
-nl:{'csak':{'egyedül':'Csak betekent ‘slechts’, egyedül betekent ‘zonder anderen’.'}}
+nl:{'csak':{'egyedül':'Csak betekent ‘slechts’, egyedül betekent ‘zonder anderen’.'},'nagyon':{'egész':'Nagyon is ‘erg’ (heel mooi), egész is ‘volledig’ (de hele week).'},'kérdezni':{'kérni':'Kérdezni is iets willen weten, kérni is om iets vragen.'}},
+fr:{'kérdezni':{'kérni':'Kérdezni, c’est poser une question ; kérni, c’est demander à recevoir quelque chose.'}},
+en:{'kérdezni':{'kérni':'Kérdezni is to ask a question, kérni is to ask for something.'}}
 };
