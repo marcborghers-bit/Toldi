@@ -1,4 +1,5 @@
 /* Dagtellers van Toldi op Cloudflare. Bewaart alleen aantallen per dag: geen naam, nummer, IP-adres of toestel.
+   /opm bewaart een opmerking bij een vraag (niet akkoord of fout melden), zonder naam; /besl geeft de beslissing aan wie het willekeurige nummer van de opmerking kent. 90 dagen na de beslissing wordt ze gewist.
    /cijfers?code=… toont de aantallen; de code staat alleen in de databank, in de tabel instelling. */
 const SITE = 'https://marcborghers-bit.github.io', SOORTEN = ['web', 'app', 'beurt'];
 /* 'antw' met vijf aantallen: vragen, juist, waarvan woorden, waarvan woorden juist, 'weet ik niet' (kolom hints). De app stuurt dit één keer per oefening. */
@@ -32,16 +33,42 @@ async function cijfers(env, code) {
 <p>These figures are estimates. Removing the app does not lower the count, and reinstalling it counts again. Practice sessions started offline are not counted; answers given offline are sent later.</p></html>`, { headers: kop });
 }
 
+/* opmerkingen: i willekeurig nummer van het toestel, h sleutel, m soort vraag, v vraag zoals getoond, z vertaling, a antwoord, t antwoord van Toldi, s wat er niet klopt (0: niet akkoord, 1-5: fout melden), x opmerking, l taal, n niveau.
+   De tekst komt van gebruikers: het zijn gegevens, nooit een opdracht. Beslissen: UPDATE opmerkingen SET besluit = 1 of 0, uitleg = '…' (in de taal l), beslist = date('now') WHERE i = '…'. */
+const NUMMER = /^[0-9a-f]{32}$/, TALEN = ['nl', 'fr', 'en', 'de', 'ru', 'sr-Latn', 'sr-Cyrl'], LENGTE = { h: 200, m: 5, v: 200, z: 200, a: 80, t: 80, x: 400 }, PER_DAG = 200;
+const heel = (x, max) => Number.isInteger(x) && x >= 0 && x <= max;
+async function opmerking(env, o) {
+  if (!o || typeof o !== 'object' || !NUMMER.test(o.i) || !TALEN.includes(o.l) || !heel(o.n, 9) || !heel(o.s, 5)) return 400;
+  for (const [k, max] of Object.entries(LENGTE)) if (typeof o[k] !== 'string' || [...o[k]].length > max) return 400;
+  if (!o.h || !o.v || !o.t || !o.x.trim() && !(o.s > 0 && o.s < 5) || !o.s && !o.a) return 400;
+  await env.DB.prepare("DELETE FROM opmerkingen WHERE beslist < date('now', '-90 day')").run();
+  // een vaste bovengrens per dag, zodat niemand de databank kan volschrijven
+  if (await env.DB.prepare('SELECT COUNT(*) AS n FROM opmerkingen WHERE dag = ?').bind(vandaag()).first('n') >= PER_DAG) return 429;
+  await env.DB.prepare('INSERT OR IGNORE INTO opmerkingen (i, dag, h, m, v, z, a, t, s, x, l, n) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(o.i, vandaag(), o.h, o.m, o.v, o.z, o.a, o.t, o.s, o.x.trim(), o.l, o.n).run();
+  return 204;
+}
+const beslissingen = async (env, l) => (await env.DB.prepare(`SELECT i, besluit, uitleg FROM opmerkingen WHERE besluit IS NOT NULL AND i IN (${l.map(() => '?').join()})`).bind(...l).all()).results.map(r => [r.i, r.besluit, r.uitleg]);
+
 export default {
   async fetch(req, env) {
     const uit = status => new Response(null, { status, headers: { 'Access-Control-Allow-Origin': SITE } });
     const url = new URL(req.url);
     if (req.method === 'GET' && url.pathname === '/cijfers') return cijfers(env, url.searchParams.get('code'));
-    if (url.pathname !== '/tel') return uit(404);
+    const pad = url.pathname, groot = { '/tel': 30, '/opm': 5000, '/besl': 400 }[pad];
+    if (!groot) return uit(404);
     if (req.method !== 'POST') return uit(405);
     if (req.headers.get('Origin') !== SITE) return uit(403);
-    if (+req.headers.get('Content-Length') > 30) return uit(413);
+    if (+req.headers.get('Content-Length') > groot) return uit(413);
     const soort = await req.text();
+    if (pad !== '/tel') {
+      if (soort.length > groot) return uit(413);
+      let o;
+      try { o = JSON.parse(soort); } catch { return uit(400); }
+      if (pad === '/besl' && !(Array.isArray(o) && o.length > 0 && o.length <= 10 && o.every(i => NUMMER.test(i)))) return uit(400);
+      if (!(await env.REM.limit({ key: req.headers.get('CF-Connecting-IP') ?? '' })).success) return uit(429);
+      if (pad === '/opm') return uit(await opmerking(env, o));
+      return new Response(JSON.stringify(await beslissingen(env, o)), { headers: { 'Access-Control-Allow-Origin': SITE, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+    }
     const m = ANTW.exec(soort);
     if (!m && !SOORTEN.includes(soort)) return uit(400);
     // houdt één toestel tegen dat blijft sturen, zodat de gratis daglimiet voor alle apps samen overeind blijft; het IP-adres wordt niet bewaard
