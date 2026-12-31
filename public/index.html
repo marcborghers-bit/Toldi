@@ -44,7 +44,7 @@ main h2{font-size:28px;margin:28px 0 8px}
 .spk{width:48px;min-height:44px;padding:0;border:0;background:none;color:var(--ok);display:grid;place-items:center}.spk svg{width:28px;height:28px}.spk.wait{visibility:hidden}
 .hear{border:0;padding:0;min-height:0;background:none;font:inherit;color:inherit;text-align:left;user-select:text;-webkit-user-select:text}.hear:disabled{cursor:default}.hear svg{width:.95em;height:.95em;min-width:17px;min-height:17px;margin-left:7px;vertical-align:-.12em;color:var(--ok)}.hear:disabled svg,.o:disabled svg{display:none}
 /* voorbeeldzin: in het overzicht, bij een nieuw woord en na een woordvraag */
-.vb{margin:0;font-size:18px;line-height:1.25}p.vb em{font-style:normal;font-weight:700;color:inherit}.rg{display:block;color:var(--mute)}.ko{font-size:.85em;color:var(--mute);white-space:nowrap}.vb small{display:block;font-size:16px;color:var(--mute)}.vb .hear{padding-block:9px;margin-block:-9px}#opts .vb{font-size:22px;text-align:center;padding:14px 8px}#opts .vb .hear{text-align:center}#opts .vb small{font-size:18px;margin-top:4px}
+.vb{margin:0;font-size:18px;line-height:1.25}p.vb em{font-style:normal;font-weight:700;color:inherit}.rg{display:block;color:var(--mute)}.rg .ko{white-space:nowrap}.vb small{display:block;font-size:16px;color:var(--mute)}.vb .hear{padding-block:9px;margin-block:-9px}#opts .vb{font-size:22px;text-align:center;padding:14px 8px}#opts .vb .hear{text-align:center}#opts .vb small{font-size:18px;margin-top:4px}
 .wrd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:baseline;margin-bottom:2px}
 .rule .hear{padding-block:9px;margin-block:-9px}#rl .rule .hear{padding-block:4px;margin-block:-4px}.tab .hear:enabled{text-decoration:underline dotted var(--line);text-underline-offset:4px}
 #opts .vt{position:relative;padding-inline:36px}.vt svg{position:absolute;right:10px;top:12px;width:20px;height:20px;color:var(--ok)}
@@ -74,7 +74,7 @@ main h2{font-size:28px;margin:28px 0 8px}
 #dlg h2{font-size:28px}#dlg ol{margin:14px 0;padding-left:26px;display:grid;gap:10px}#dlg li::marker{font-weight:700;color:var(--ok)}#dlg p{margin:12px 0}#dlg .note{color:var(--mute);font-size:17px}#dlg .nw{list-style:none;padding:0;gap:14px}.nw li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px}.nw i{font-family:Alegreya,Georgia,serif;padding-right:.12em}#dlg svg{height:1.15em;vertical-align:-.2em}#dlg .acts{margin-bottom:0}
 #card .s{font-size:clamp(21px,6vw,27px);line-height:1.15}#card .s u{text-decoration:none;border-bottom:3px solid var(--line);padding:0 .15em}#card .s u.ok{color:var(--ok);border-color:var(--ok)}#card .s small{font:400 17px/1 "Alegreya Sans",Calibri,sans-serif;color:var(--mute);white-space:nowrap}#card .s+p{font-size:17px;line-height:1.25;color:var(--mute)}
 .pickc{border:0;margin:0;padding:0}.pickc h3{margin:22px 0 6px;font-size:19px;color:var(--ok)}.set p{margin:0;font-size:17px;color:var(--mute)}.pickc label{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;align-items:center;padding:12px 2px;border-top:1px solid var(--line);font-weight:700;font-size:19px;cursor:pointer}.pickc input{width:24px;height:24px;min-height:0;margin:0;accent-color:var(--ok)}.pickc small{grid-column:2;font-weight:400;font-size:16px;color:var(--mute);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.save{position:sticky;bottom:0;background:var(--bg);margin:0;padding:12px 0}
-.tab{overflow-x:auto}.tab td:first-child{color:var(--mute)}.tab .hu{font-size:19px}@media(max-width:400px){.tab .hu{font-size:16px}.tab td{padding-inline:3px}}
+.tab{overflow-x:auto}.tab td:first-child{color:var(--mute)}.tab .hu{font-size:19px}.ko{color:var(--mute);font-size:.8em}@media(max-width:400px){.tab .hu{font-size:16px}.tab td{padding-inline:3px}}
 .day{border:0;padding:4px 2px 0}.back{border:0;padding:0 6px 0 0;color:var(--ok);min-height:44px}#dlg .save{bottom:-20px;margin-bottom:-20px;padding-bottom:20px}#dlg h2+.th{margin-top:12px}#dlg>.rule td{overflow-wrap:anywhere}@media(max-width:400px){#dlg{width:calc(100vw - 20px);padding-inline:14px}}
 :root:has(#tour[open]),:root:has(#ujev[open]){overflow:hidden}#tour{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;color:var(--ink);overflow:hidden;touch-action:none}#tour::backdrop{background:none}
 #spot{position:fixed;border-radius:16px;outline:3px solid #fff;box-shadow:0 0 0 200vmax #000a;transition:left .25s,top .25s,width .25s,height .25s}#spot.no{outline:0}
@@ -285,8 +285,6 @@ const hear=(html,x,ic=SPK)=>(x=spoken(x))?`<button class="hear" lang="hu" data-s
 /* een werkwoord met zijn woordenboekvorm, aláírni (aláír): vol om te tonen, zeg om voor te lezen */
 const wb=w=>w.v?` <span class="wb" lang="hu">(${w.v})</span>`:'',vol=w=>w.hu+wb(w),zeg=w=>w.v?`${w.hu}, ${w.v}`:w.hu;
 
-/* de korte vorm uit een woordenboek: valakit valamiről wordt vkit vmiről */
-const kort=x=>x.replace(/vala(?=[a-z])/g,'v');
 /* waarmee een werkwoord samengaat, voluit en kort zoals in een woordenboek: meggyőz valakit valamiről (vkit vmiről). De stem leest alleen de volle vorm */
 const regit=w=>{const x=REGIT[w.hu]&&`${w.v} ${REGIT[w.hu]}`;return x?`<span class="rg">${hear(`${x} <span class="ko">(${kort(REGIT[w.hu])})</span>`,x.replace('/',' vagy '))}</span>`:''};
 /* voorbeeldzin bij een woord, met het woord in het vet en de vertaling eronder */
@@ -376,7 +374,9 @@ const group=id=>pop(kies(THEMES.find(x=>x.id===id).name),(W.some(w=>w.th===id&&w
 const grams=()=>pop(t('gram'),CHAPTERS.filter(c=>on(c.n)).map(c=>row('c:'+c.n,kies(c.title),ofCh(c.n),1)).join('')||`<p>${t('toP')}</p>`);
 const chapter=n=>pop(kies(CHAPTERS.find(c=>c.n===n).title),TOP.filter(x=>x.ch===n).map(x=>row('x:'+x.id,kies(x.name),x.items,1)).join(''),'grams');
 /* de volledige regel: uitleg en tabel, in het overzicht en na elke grammaticavraag */
-const regel=x=>`<p>${kies(x.rule)}</p>${x.tab?`<div class="tab"><table class="rule">${x.tab.map(r=>`<tr>${r.map((c,i)=>`<td lang="hu"${i?' class="hu"':''}>${hear(c,c,'')}</td>`).join('')}</tr>`).join('')}</table></div>`:''}`;
+// woordenboeknotatie: valakivel wordt vkivel. Bij een uitgang die een woord vraagt, staan altijd beide vormen; voorlezen doet alleen de volledige
+const kort=x=>x.replace(/(^|[ \/])vala/g,'$1v'),metKort=(r,c)=>/^vala/.test(c)&&!r[0].endsWith('?')?` <small class="ko" lang="hu">(${kort(c)})</small>`:'';
+const regel=x=>`<p>${kies(x.rule)}</p>${x.tab?`<div class="tab"><table class="rule">${x.tab.map(r=>`<tr>${r.map((c,i)=>`<td lang="hu"${i?' class="hu"':''}>${hear(c,c,'')}${i?metKort(r,c):''}</td>`).join('')}</tr>`).join('')}</table></div>`:''}`;
 function topic(x){const ex=h=>{const w=by(h);return`<tr><td><span class="hu">${hear(w.hu,w.hu)}</span><br>${tr(w)}</td><td class="hu">${hear(`${stem(w).replace(/á$/,m=>w.hu.endsWith('a')?'<em>á</em>':m)}<em>${ban(w)}</em>`,w.f)}</td></tr>`};
   pop(kies(x.name),x.id==='ban'?`<p>${t('r1')}</p><table class="rule">${['ház','autó','kert','erdő'].map(ex).join('')}</table><p>${t('r2')}</p><table class="rule">${['szoba','fürdőszoba'].map(ex).join('')}</table>`:
   regel(x)+(x.tab&&voice?`<p>${t('sayT')}</p>`:'')+`<h2>${t('ex')}</h2><table class="rule">${x.items.slice(0,4).map(w=>`<tr><td><span class="hu" lang="hu">${hear(`${w.a}<em>${w.ans}</em>${w.b}`,full(w))}</span><br>${kies(w.tr)}</td></tr>`).join('')}</table>`,'c:'+x.ch)}
