@@ -16,6 +16,7 @@ const ALSO={
 'autó':['kocsi'],
 'gyógyszertár':['patika'],
 'csokoládé':['csoki'],
+'éjszaka':['éj'],
 'fagylalt':['fagyi'],
 'lekvár':['dzsem'],
 'gyerek':['gyermek'],
@@ -80,5 +81,12 @@ const ALSO={
 'Nektek is jönnötök kell!':['jönni'],
 'A szüleimnek sokat kell dolgozniuk.':['dolgozni'],
 'A vendégeknek is enniük kell valamit.':['enni'],
-'Annának nem sikerült elaludnia.':['elaludni']
+'Annának nem sikerült elaludnia.':['elaludni'],
+/* lehet: volgens de nalezer kan de vorm met persoon hier ook */
+'Itt nem lehet beszélgetni.':['beszélgetned'],
+'Hol lehet vásárolni?':['vásárolnod'],
+'A parkban futni is lehet.':['futnod'],
+/* na -m en -d mag de -t van het lijdend voorwerp wegvallen */
+'A kulcsomat keresem.':['kulcsom'],
+'Hol veszed a kenyeredet?':['kenyered']
 };

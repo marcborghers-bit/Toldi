@@ -24,7 +24,9 @@ De vertalingen van de woorden in de tabellen en van de voorbeelden in de uitleg 
 
 `public/also.js` bevat bij een woord of zin de andere juiste antwoorden, zoals burgonya naast krumpli en mégy naast mész. Wie zo’n vorm schrijft, krijgt de volle punten en ziet daarna het antwoord uit de leerstof.
 
-Werkwoorden staan er met de infinitief en de woordenboekvorm: aláírni (aláír). Wie zelf schrijft, geeft de infinitief; de vraag zegt dat erbij. De woordenboekvormen staan in `public/verbs.js`.
+Werkwoorden staan er met de infinitief en de woordenboekvorm: aláírni (aláír). Wie zelf schrijft, geeft de infinitief; de vraag zegt dat erbij. De woordenboekvormen staan in `public/verbs.js`, samen met de uitgang waarmee een woord samengaat (`REGIT`), zoals találkozik valakivel (vkivel).
+
+`public/extra.js` bevat hoe een groet of vraagwoord op het scherm staat (szia!, mi?) en verwante woorden, zoals indul bij indulás. Bij het schrijven mag het leesteken weg.
 
 ## Dagtellers
 
