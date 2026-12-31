@@ -1056,7 +1056,7 @@ def main():
                 g.evaluate("l=>localStorage.toldi1=JSON.stringify({lang:l,level:'b',w:{'ház':[2,1]},g:{},p:{}})", taal)
                 g.reload()
                 tekst = g.inner_text("#dlg")
-                assert all(x in tekst for x in ("9", "25", "5", "olvasnom kell", "B2", ["Gevorderd", "Avancé", "Upper intermediate", "Fortgeschritten", "Выше среднего", "nivoa", "нивоа"][i])), tekst
+                assert all(x in tekst for x in ("9", "25", "5", "olvasnom kell", "B2", ["Gevorderd", "Avancé", "Advanced", "Fortgeschritten", "Продвинутый", "nivoa", "нивоа"][i])), tekst
                 assert g.locator("#dlg li").count() == 8 and g.evaluate("document.querySelector('#dlg').scrollTop") == 0
                 assert g.evaluate("(x=>x.scrollWidth<=x.clientWidth)(document.querySelector('#dlg'))")
                 g.click(f"#dlg [data-go={knop}]")
