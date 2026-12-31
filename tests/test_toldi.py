@@ -276,6 +276,13 @@ def uitspraak(url, taal):
             for x in [x.get_attribute("data-go") for x in g.query_selector_all("#dlg .th")]:
                 rij(g, x)
                 assert not g.evaluate("[...document.querySelectorAll('#dlg td[lang=hu],#dlg span.hu')].filter(x=>/[a-z0-9]/i.test(x.textContent)&&!x.querySelector('.hear:enabled')).length"), x
+                # een vaste uitgang staat er altijd in twee vormen: valakivel (vkivel)
+                for cel in g.query_selector_all("#dlg .tab td.hu"):
+                    vol, _, kort = cel.inner_text().partition(" (")
+                    if vol.startswith("vala") and x != "x:sehol":
+                        assert kort == "v" + vol[4:] + ")", (x, cel.inner_text())
+                    else:
+                        assert not kort, (x, cel.inner_text())
                 for h in g.query_selector_all("#dlg .hear"):
                     tekst = zegt(h)[0]
                     assert tekst == re.sub("^-", "", zuiver(h.inner_text())), (x, tekst)
@@ -371,7 +378,7 @@ def ook_juist(url, taal):
         for k, vormen in ook.items():
             vormen = [v.lstrip("!") for v in vormen]
             assert (k in hu) != (k in zinnen), "onbekende sleutel in also.js: " + k
-            assert vormen and not hu & set(vormen), f"{k}: {vormen} is ook een eigen woord"
+            assert vormen and (k in zinnen or not hu & set(vormen)), f"{k}: {vormen} is ook een eigen woord"
             if k in zinnen:
                 z = zinnen[k][0]
                 assert z[1] and z[1][0] != "!", k + " is nooit een schrijfvraag"

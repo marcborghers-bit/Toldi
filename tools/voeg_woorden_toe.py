@@ -29,7 +29,7 @@ def main(bestand, datum=None):
     gezien = [{(kaal(w[i]) if i == 0 else w[i].lower()): w[0] for w in oud} for i in range(7)]
     # een ander juist antwoord uit also.js wordt geen eigen woord: het zou dan ook als fout antwoord verschijnen
     for w, vormen in re.findall(r"^'([^']*)':\[(.*)\]", (PUB / "also.js").read_text(encoding="utf-8"), re.M):
-        for v in re.findall(r"'!?([^']*)'", vormen):
+        for v in re.findall(r"'!?([^']*)'", vormen) if w in gezien[0].values() else []:  # niet bij een zin: daar is het geen fout antwoord
             gezien[0].setdefault(kaal(v), w)
     fouten, themas, nieuw, zinnen, werkw = [], {}, {}, [], []
     for regel in pathlib.Path(bestand).read_text(encoding="utf-8").splitlines():
