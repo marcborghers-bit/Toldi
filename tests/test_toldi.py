@@ -295,6 +295,9 @@ def uitspraak(url, taal):
         for th in g.evaluate("THEMES"):
             rij(g, f't:{th["id"]}')
             assert [zegt(x) for x in g.query_selector_all("#dlg .hear")] == [[x] for w in th["words"] for x in (zeg[w[0]], *regit.get(w[0], []), voorbeeld[w[0]])]
+            for x in g.locator("#dlg .rg").all_inner_texts():  # voluit en kort: meggyőz valakit valamiről (vkit vmiről)
+                vol, kort = re.fullmatch(r"\S+ (.+) \((.+)\)", " ".join(x.split())).groups()
+                assert "vala" in vol and kort == vol.replace("vala", "v"), x
             assert [x.inner_text().strip() for x in g.query_selector_all("#dlg .wrd .hu")] == [toon[w[0]] for w in th["words"]]
             g.click(".back")
         g.click("[data-go=close]")

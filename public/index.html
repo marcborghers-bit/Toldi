@@ -44,7 +44,7 @@ main h2{font-size:28px;margin:28px 0 8px}
 .spk{width:48px;min-height:44px;padding:0;border:0;background:none;color:var(--ok);display:grid;place-items:center}.spk svg{width:28px;height:28px}.spk.wait{visibility:hidden}
 .hear{border:0;padding:0;min-height:0;background:none;font:inherit;color:inherit;text-align:left;user-select:text;-webkit-user-select:text}.hear:disabled{cursor:default}.hear svg{width:.95em;height:.95em;min-width:17px;min-height:17px;margin-left:7px;vertical-align:-.12em;color:var(--ok)}.hear:disabled svg,.o:disabled svg{display:none}
 /* voorbeeldzin: in het overzicht, bij een nieuw woord en na een woordvraag */
-.vb{margin:0;font-size:18px;line-height:1.25}p.vb em{font-style:normal;font-weight:700;color:inherit}.rg{display:block;color:var(--mute)}.vb small{display:block;font-size:16px;color:var(--mute)}.vb .hear{padding-block:9px;margin-block:-9px}#opts .vb{font-size:22px;text-align:center;padding:14px 8px}#opts .vb .hear{text-align:center}#opts .vb small{font-size:18px;margin-top:4px}
+.vb{margin:0;font-size:18px;line-height:1.25}p.vb em{font-style:normal;font-weight:700;color:inherit}.rg{display:block;color:var(--mute)}.ko{font-size:.85em;color:var(--mute);white-space:nowrap}.vb small{display:block;font-size:16px;color:var(--mute)}.vb .hear{padding-block:9px;margin-block:-9px}#opts .vb{font-size:22px;text-align:center;padding:14px 8px}#opts .vb .hear{text-align:center}#opts .vb small{font-size:18px;margin-top:4px}
 .wrd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:baseline;margin-bottom:2px}
 .rule .hear{padding-block:9px;margin-block:-9px}#rl .rule .hear{padding-block:4px;margin-block:-4px}.tab .hear:enabled{text-decoration:underline dotted var(--line);text-underline-offset:4px}
 #opts .vt{position:relative;padding-inline:36px}.vt svg{position:absolute;right:10px;top:12px;width:20px;height:20px;color:var(--ok)}
@@ -285,8 +285,10 @@ const hear=(html,x,ic=SPK)=>(x=spoken(x))?`<button class="hear" lang="hu" data-s
 /* een werkwoord met zijn woordenboekvorm, aláírni (aláír): vol om te tonen, zeg om voor te lezen */
 const wb=w=>w.v?` <span class="wb" lang="hu">(${w.v})</span>`:'',vol=w=>w.hu+wb(w),zeg=w=>w.v?`${w.hu}, ${w.v}`:w.hu;
 
-/* waarmee een werkwoord samengaat: meggyőz valakit valamiről */
-const regit=w=>{const x=REGIT[w.hu]&&`${w.v} ${REGIT[w.hu]}`;return x?`<span class="rg">${hear(x,x.replace('/',' vagy '))}</span>`:''};
+/* de korte vorm uit een woordenboek: valakit valamiről wordt vkit vmiről */
+const kort=x=>x.replace(/vala(?=[a-z])/g,'v');
+/* waarmee een werkwoord samengaat, voluit en kort zoals in een woordenboek: meggyőz valakit valamiről (vkit vmiről). De stem leest alleen de volle vorm */
+const regit=w=>{const x=REGIT[w.hu]&&`${w.v} ${REGIT[w.hu]}`;return x?`<span class="rg">${hear(`${x} <span class="ko">(${kort(REGIT[w.hu])})</span>`,x.replace('/',' vagy '))}</span>`:''};
 /* voorbeeldzin bij een woord, met het woord in het vet en de vertaling eronder */
 const zin=w=>w.s?`<p class="vb">${regit(w)}${hear(w.s[0].replace(/\[(.+?)\]/g,'<em>$1</em>'),w.s[0].replace(/[[\]]/g,''))}<small>${kies(w.s.slice(1))}</small></p>`:'';
 
