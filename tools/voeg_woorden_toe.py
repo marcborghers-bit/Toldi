@@ -6,6 +6,7 @@ Een regel per woord: thema|Hongaars|Nederlands|Frans|Engels|Duits|Russisch|Servi
 Servisch in Latijns schrift; de app maakt er zelf cyrillisch van. Wat Latijns moet blijven (Hongaars, merknamen) staat tussen _ _.
 De zin is kort en eenvoudig, met het woord tussen [ ] in de vorm die past: A [kertben] sok virág van.
 Een nieuw thema komt voor zijn woorden: @id|naam nl|naam fr|naam en|naam de|naam ru|naam sr.
+Met |5 erachter doet het thema pas mee vanaf dat niveau (5 is B2). Zet moeilijke woorden dus in een thema met lv, en gewone woorden niet.
 Klopt er iets niet, dan verandert er niets.
 """
 import datetime, pathlib, re, sys, unicodedata
@@ -39,7 +40,7 @@ def main(bestand, datum=None):
         if "'" in regel or "\\" in regel:
             fouten.append(f"gebruik ’ en geen ' of \\: {regel}")
         if regel.startswith("@"):
-            if len(d) != 7 or not all(d) or d[0] in ids:
+            if len(d) not in (7, 8) or not all(d) or d[0] in ids or d[7:] and d[7] not in "2345":
                 fouten.append(f"thema klopt niet of bestaat al: {regel}")
             ids.add(d[0])
             themas[d[0]] = d[1:]
@@ -74,8 +75,8 @@ def main(bestand, datum=None):
     for th, rijen in nieuw.items():
         tekst = ",\n".join(rijen)
         if th in themas:
-            namen = ",".join(f"'{x}'" for x in themas[th])
-            bron = bron.rstrip()[: -len("\n];")] + f",\n{{id:'{th}',name:[{namen}],words:[\n{tekst}]}}\n];\n"
+            namen, lv = ",".join(f"'{x}'" for x in themas[th][:6]), "".join(f"lv:{x}," for x in themas[th][6:])
+            bron = bron.rstrip()[: -len("\n];")] + f",\n{{id:'{th}',{lv}name:[{namen}],words:[\n{tekst}]}}\n];\n"
         else:
             eind = bron.index("]]}", bron.index(f"{{id:'{th}'")) + 1
             bron = bron[:eind] + ",\n" + tekst + bron[eind:]
