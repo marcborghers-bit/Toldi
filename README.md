@@ -18,6 +18,8 @@ De opmaak van het bestand staat bovenaan in het script. In het overzicht van de 
 
 Het niveau zet de passende onderdelen aan; in de instellingen kan de gebruiker elk onderdeel apart aan- of uitzetten. Toldi vraagt de gekozen onderdelen door elkaar met de woorden. De onderwerpen en zinnen staan in `public/grammar.js`; de opmaak staat bovenaan in dat bestand. Schrijf eigen zinnen en neem niets over uit een leerboek: de repository is openbaar.
 
+De vertalingen van de woorden in de tabellen en van de voorbeelden in de uitleg staan in `public/gloss.js`.
+
 ## Meer dan één juist antwoord
 
 `public/also.js` bevat bij een woord of zin de andere juiste antwoorden, zoals burgonya naast krumpli en mégy naast mész. Wie zo’n vorm schrijft, krijgt de volle punten en ziet daarna het antwoord uit de leerstof.

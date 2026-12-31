@@ -47,7 +47,7 @@ class Stil(http.server.SimpleHTTPRequestHandler):
 # speelt in de pagina zelf een oefening uit: geeft per vraag de zin, het antwoord en wat niet past
 SPEEL = """goed=>{const uit=[],$=x=>document.querySelector(x);while($('#quiz')){const zin=$('#card .hu').textContent.trim(),ty=!!$('#in'),opties=[...document.querySelectorAll('.o')].map(o=>o.dataset.o),a=goed[zin+'|'+($('#card p')?.textContent||'')]||[goed['<'+zin],goed['>'+zin]].find(x=>ty||opties.includes(x));
 if(!ty&&!opties.length){uit.push({nieuw:1,zin});$('#go').click();continue}if(!a||(!ty&&!opties.includes(a)))return[{fout:'geen antwoord: '+zin}];if(ty){$('#in').value=a;$('#go').click()}else document.querySelector(`.o[data-o="${CSS.escape(a)}"]`).click();
-const k=$('#card'),h=$('#go').getBoundingClientRect().bottom;uit.push({zin,a,ty,vert:[...document.querySelectorAll('.o small')].map(x=>[x.parentNode.dataset.o,x.textContent]),keus:opties.length,regel:$('#rl p')?.textContent,rijen:document.querySelectorAll('#rl tr').length,uithu:$('#card p')?null:!!$('#card .hu[lang]'),ok:$('#fb').className==='ok',vol:$('#card u')?.textContent,past:k.scrollHeight<=k.clientHeight&&k.scrollWidth<=k.clientWidth&&document.documentElement.scrollWidth<=innerWidth,h:Math.round(h)});$('#go').click()}return uit}"""
+const k=$('#card'),h=$('#go').getBoundingClientRect().bottom;uit.push({zin,a,ty,vert:[...document.querySelectorAll('.o small')].map(x=>[x.parentNode.dataset.o,x.textContent]),keus:opties.length,regel:$('#rl p')?.textContent,rijen:document.querySelectorAll('#rl tbody tr').length,uithu:$('#card p')?null:!!$('#card .hu[lang]'),ok:$('#fb').className==='ok',vol:$('#card u')?.textContent,past:k.scrollHeight<=k.clientHeight&&k.scrollWidth<=k.clientWidth&&document.documentElement.scrollWidth<=innerWidth,h:Math.round(h)});$('#go').click()}return uit}"""
 
 
 # een toestel met een Hongaarse stem, die pas na een tijdje geladen is; gezegd houdt bij wat er voorgelezen is
@@ -90,6 +90,26 @@ def zinnenlijst(g, i):
     return uit
 
 
+def vertaald(g, ruw):
+    """Elke tabel en elk voorbeeld in gloss.js heeft een vertaling in alle talen."""
+    gt, gl, woorden, werkw = g.evaluate("[GT,GL,THEMES.flatMap(t=>t.words.map(w=>w[0])),Object.values(VERBS)]")
+    assert all(len(x) == 6 and all(x) for x in gl.values())
+    assert all(x.count("_") % 2 == 0 for v in gl.values() for x in v)
+    kent = lambda o, x: f"{o}:{x}" in gl or x in gl or x in woorden or x in werkw
+    for o in [o for c in ruw for o in c["topics"]]:
+        x, tab = gt.get(o["id"], {}), o.get("tab", [])
+        assert o["id"] in gt or not tab, f"geen vertaling bij de tabel van {o['id']} in gloss.js"
+        assert all(kent(o["id"], w) for w in (x.get("w", "") + "|" + x.get("k", "")).split("|") if w), o["id"]
+        assert not x.get("k") or len(x["k"].split("|")) <= len(tab[0]) - 1, o["id"]
+        for r in tab:  # in elke rij staat minstens één vertaling; getallen en – hebben er geen nodig
+            vormen = [w for w in ([r[0]] if "k" in x and r[0] else r) if w and w != "–" and not w.isdigit()]
+            assert not vormen or any(kent(o["id"], w) for w in vormen), (o["id"], r)
+    # wat in de uitleg vertaald wordt, staat ook echt in de uitleg of de titel
+    for o in [o for c in ruw for o in c["topics"]]:
+        for w in filter(None, gt.get(o["id"], {}).get("w", "").split("|")):
+            assert w.strip("…?! ").replace("-", "").lower() in (o["rule"][2] + " " + o["name"][2]).replace("-", "").lower(), (o["id"], w)
+
+
 def grammatica(url, taal):
     """Elke zin uit grammar.js in één taal, en alleen grammatica tot en met het gekozen onderdeel. Draait per taal in een eigen proces."""
     i, fouten = TALEN.index(taal), []
@@ -120,6 +140,7 @@ def grammatica(url, taal):
                     hulp = z[1].replace("!", "")
                     goed[voor + "…" + na + (f" ({hulp})" if hulp else "") + "|" + in_taal(z[2:], i)] = opties[0]
         assert len(set(ids)) == len(ids)
+        vertaald(g, ruw)
         ban = {f"{w[0]}|{in_taal(w[1:], i)}": w[7] for t in g.evaluate("THEMES") for w in t["words"] if w[7]}
         woorden = [w for t in g.evaluate("THEMES") for w in t["words"]]
         alles = {**goed, **ban, **{">" + w[0]: in_taal(w[1:], i) for w in woorden}, **{"<" + in_taal(w[1:], i): w[0] for w in woorden}}
@@ -653,7 +674,7 @@ def herhaling(url, taal):
 
 def main():
     nummers = re.findall(r"toldi-v(\d+)", (PUB / "sw.js").read_text()) + re.findall(r"\.js\?v=(\d+)", (PUB / "index.html").read_text())
-    assert len(nummers) == 7 and len(set(nummers)) == 1, f"nummer in sw.js en index.html verschilt: {nummers}"
+    assert len(nummers) == 8 and len(set(nummers)) == 1, f"nummer in sw.js en index.html verschilt: {nummers}"
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Stil, directory=str(PUB)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{srv.server_address[1]}/"
