@@ -79,8 +79,10 @@ const THEMES=[
 ['fűszer','specerij','épice','spice','Gewürz','пряность','začin','','2026-12-28'],
 ['keksz','koekje','biscuit','biscuit','Keks','печенье','keks','','2026-12-29'],
 ['mustár','mosterd','moutarde','mustard','Senf','горчица','senf','','2026-12-29'],
-['pezsgő','schuimwijn','vin mousseux','sparkling wine','Sekt','игристое вино','penušavo vino','','2026-12-30'],
-['lencse','linze','lentille','lentil','Linse','чечевица','sočivo','','2026-12-30']]},
+['pezsgő','mousserende wijn, schuimwijn','vin mousseux','sparkling wine','Sekt','игристое вино','penušavo vino','','2026-12-30'],
+['lencse','linze','lentille','lentil','Linse','чечевица','sočivo','','2026-12-30'],
+['virsli','knakworst','saucisse de Francfort','frankfurter','Würstchen','сосиска','viršla','','2026-12-31'],
+['ecet','azijn','vinaigre','vinegar','Essig','уксус','sirće','','2026-12-31']]},
 {id:'mensen',name:['Mensen en dieren','Personnes et animaux','People and animals','Menschen und Tiere','Люди и животные','Ljudi i životinje'],words:[
 ['nő','vrouw','femme','woman','Frau','женщина','žena',''],['férfi','man','homme','man','Mann','мужчина','muškarac',''],['gyerek','kind','enfant','child','Kind','ребёнок','dete',''],['anya','moeder','mère','mother','Mutter','мать','majka',''],['apa','vader','père','father','Vater','отец','otac',''],['barát','vriend','ami','friend','Freund','друг','prijatelj',''],['kutya','hond','chien','dog','Hund','собака','pas',''],['macska','kat','chat','cat','Katze','кошка','mačka',''],
 ['ember','mens','être humain','person','Mensch','человек','čovek',''],
@@ -277,7 +279,9 @@ const THEMES=[
 ['oroszlán','leeuw','lion','lion','Löwe','лев','lav','','2026-12-28'],
 ['elefánt','olifant','éléphant','elephant','Elefant','слон','slon','','2026-12-28'],
 ['majom','aap','singe','monkey','Affe','обезьяна','majmun','','2026-12-30'],
-['cápa','haai','requin','shark','Hai','акула','ajkula','','2026-12-30']]},
+['cápa','haai','requin','shark','Hai','акула','ajkula','','2026-12-30'],
+['veréb','mus','moineau','sparrow','Spatz','воробей','vrabac','','2026-12-31'],
+['delfin','dolfijn','dauphin','dolphin','Delfin','дельфин','delfin','','2026-12-31']]},
 {id:'groente',name:['Groenten en fruit','Fruits et légumes','Fruit and vegetables','Obst und Gemüse','Овощи и фрукты','Povrće i voće'],words:[
 ['zöldség','groente','légume','vegetable','Gemüse','овощи','povrće',''],
 ['gyümölcs','fruit','fruit','fruit','Obst','фрукты','voće',''],
@@ -305,7 +309,9 @@ const THEMES=[
 ['meggy','zure kers','griotte','sour cherry','Sauerkirsche','вишня','višnja','','2026-12-27'],
 ['spenót','spinazie','épinards','spinach','Spinat','шпинат','spanać','','2026-12-27'],
 ['kukorica','maïs','maïs','sweetcorn','Mais','кукуруза','kukuruz','','2026-12-29'],
-['banán','banaan','banane','banana','Banane','банан','banana','','2026-12-29']]},
+['banán','banaan','banane','banana','Banane','банан','banana','','2026-12-29'],
+['retek','radijs','radis','radish','Radieschen','редис','rotkvica','','2026-12-31'],
+['ananász','ananas','ananas','pineapple','Ananas','ананас','ananas','','2026-12-31']]},
 {id:'restaurant',name:['Uit eten','Au restaurant','Eating out','Im Restaurant','В ресторане','U restoranu'],words:[
 ['étlap','menukaart','menu','menu','Speisekarte','меню','jelovnik',''],
 ['reggeli','ontbijt','petit-déjeuner','breakfast','Frühstück','завтрак','doručak',''],
@@ -329,7 +335,8 @@ const THEMES=[
 ['éhes','hongerig','affamé','hungry','hungrig','голодный','gladan',''],
 ['szomjas','dorstig','assoiffé','thirsty','durstig','испытывающий жажду','žedan',''],
 ['szalvéta','servet','serviette de table','napkin','Serviette','салфетка','salveta','','2026-12-29'],
-['desszert','dessert','dessert','dessert','Nachtisch','десерт','desert','','2026-12-29']]},
+['desszert','dessert','dessert','dessert','Nachtisch','десерт','desert','','2026-12-29'],
+['vegetáriánus','vegetarisch','végétarien','vegetarian','vegetarisch','вегетарианский','vegetarijanski','','2026-12-31']]},
 {id:'huis',name:['In huis','Dans la maison','Around the house','Im Haushalt','В доме','U kući'],words:[
 ['ajtó','deur','porte','door','Tür','дверь','vrata',''],
 ['ablak','raam','fenêtre','window','Fenster','окно','prozor',''],
@@ -374,7 +381,10 @@ const THEMES=[
 ['gyertya','kaars','bougie','candle','Kerze','свеча','sveća','','2026-12-29'],
 ['konnektor','stopcontact','prise de courant','socket','Steckdose','розетка','utičnica','','2026-12-30'],
 ['csap','kraan','robinet','tap','Wasserhahn','кран','slavina','','2026-12-30'],
-['fésű','kam','peigne','comb','Kamm','расчёска','češalj','','2026-12-30']]},
+['fésű','kam','peigne','comb','Kamm','расчёска','češalj','','2026-12-30'],
+['serpenyő','koekenpan','poêle','frying pan','Pfanne','сковорода','tiganj','serpenyőben','2026-12-31'],
+['matrac','matras','matelas','mattress','Matratze','матрас','dušek','','2026-12-31'],
+['csengő','bel','sonnette','doorbell','Klingel','звонок','zvono','','2026-12-31']]},
 {id:'kleding',name:['Kleding','Les vêtements','Clothes','Kleidung','Одежда','Odeća'],words:[
 ['ruha','jurk, kleren','robe, vêtements','dress, clothes','Kleid, Kleidung','платье, одежда','haljina, odeća',''],
 ['ing','hemd','chemise','shirt','Hemd','рубашка','košulja',''],
@@ -404,7 +414,9 @@ const THEMES=[
 ['öltöny','pak','costume','suit','Anzug','костюм','odelo','','2026-12-29'],
 ['nyakkendő','stropdas','cravate','tie','Krawatte','галстук','kravata','','2026-12-29'],
 ['pénztárca','portemonnee','porte-monnaie','wallet','Geldbörse','кошелёк','novčanik','','2026-12-30'],
-['cipzár','rits','fermeture éclair','zip','Reißverschluss','молния (застёжка)','rajsferšlus','','2026-12-30']]},
+['cipzár','rits','fermeture éclair','zip','Reißverschluss','молния (застёжка)','rajsferšlus','','2026-12-30'],
+['fülbevaló','oorbel','boucle d’oreille','earring','Ohrring','серьга','minđuša','','2026-12-31'],
+['pizsama','pyjama','pyjama','pyjamas','Schlafanzug','пижама','pidžama','','2026-12-31']]},
 {id:'lichaam',name:['Lichaam en gezondheid','Le corps et la santé','Body and health','Körper und Gesundheit','Тело и здоровье','Telo i zdravlje'],words:[
 ['fej','hoofd','tête','head','Kopf','голова','glava',''],
 ['haj','haar','cheveux','hair','Haare','волосы','kosa',''],
@@ -442,7 +454,9 @@ const THEMES=[
 ['csont','bot','os','bone','Knochen','кость','kost','','2026-12-28'],
 ['gyomor','maag','estomac','stomach','Magen','желудок','želudac','','2026-12-28'],
 ['izom','spier','muscle','muscle','Muskel','мышца','mišić','','2026-12-29'],
-['seb','wond','plaie','wound','Wunde','рана','rana','','2026-12-29']]},
+['seb','wond','plaie','wound','Wunde','рана','rana','','2026-12-29'],
+['homlok','voorhoofd','front','forehead','Stirn','лоб','čelo','','2026-12-31'],
+['allergia','allergie','allergie','allergy','Allergie','аллергия','alergija','','2026-12-31']]},
 {id:'gevoel',name:['Karakter en gevoel','Caractère et émotions','Character and feelings','Charakter und Gefühle','Характер и чувства','Karakter i osećanja'],words:[
 ['boldog','gelukkig','heureux','happy','glücklich','счастливый','srećan',''],
 ['szomorú','verdrietig','triste','sad','traurig','грустный','tužan',''],
@@ -472,7 +486,8 @@ const THEMES=[
 ['udvarias','beleefd','poli','polite','höflich','вежливый','učtiv','','2026-12-28'],
 ['féltékeny','jaloers','jaloux','jealous','eifersüchtig','ревнивый','ljubomoran','','2026-12-29'],
 ['magányos','eenzaam','seul','lonely','einsam','одинокий','usamljen','','2026-12-29'],
-['hálás','dankbaar','reconnaissant','grateful','dankbar','благодарный','zahvalan','','2026-12-30']]},
+['hálás','dankbaar','reconnaissant','grateful','dankbar','благодарный','zahvalan','','2026-12-30'],
+['hűséges','trouw','fidèle','loyal','treu','верный','veran','','2026-12-31']]},
 {id:'natuur',name:['Natuur en weer','La nature et la météo','Nature and weather','Natur und Wetter','Природа и погода','Priroda i vreme'],words:[
 ['hegy','berg','montagne','mountain','Berg','гора','planina',''],
 ['völgy','dal','vallée','valley','Tal','долина','dolina','völgyben'],
@@ -508,7 +523,9 @@ const THEMES=[
 ['sivatag','woestijn','désert','desert','Wüste','пустыня','pustinja','sivatagban','2026-12-28'],
 ['hullám','golf','vague','wave','Welle','волна','talas','','2026-12-29'],
 ['árnyék','schaduw','ombre','shade, shadow','Schatten','тень','senka, hlad','árnyékban','2026-12-29'],
-['ág','tak','branche','branch','Ast','ветка','grana','','2026-12-30']]},
+['ág','tak','branche','branch','Ast','ветка','grana','','2026-12-30'],
+['sár','modder','boue','mud','Schlamm','грязь','blato','','2026-12-31'],
+['napfelkelte','zonsopgang','lever du soleil','sunrise','Sonnenaufgang','восход солнца','izlazak sunca','','2026-12-31']]},
 {id:'stad',name:['In de stad','En ville','Around town','In der Stadt','В городе','U gradu'],words:[
 ['utca','straat','rue','street','Straße','улица','ulica',''],
 ['tér','plein','place','square','Platz','площадь','trg',''],
@@ -532,7 +549,8 @@ const THEMES=[
 ['temető','begraafplaats','cimetière','cemetery','Friedhof','кладбище','groblje','temetőben','2026-12-27'],
 ['járda','stoep','trottoir','pavement','Gehweg','тротуар','trotoar','','2026-12-28'],
 ['börtön','gevangenis','prison','prison','Gefängnis','тюрьма','zatvor','börtönben','2026-12-29'],
-['csatorna','kanaal','canal','canal','Kanal','канал','kanal','','2026-12-30']]},
+['csatorna','kanaal','canal','canal','Kanal','канал','kanal','','2026-12-30'],
+['kikötő','haven','port','harbour','Hafen','порт','luka','kikötőben','2026-12-31']]},
 {id:'reis',name:['Reizen en vervoer','Voyages et transports','Travel and transport','Reisen und Verkehr','Путешествия и транспорт','Putovanje i prevoz'],words:[
 ['vonat','trein','train','train','Zug','поезд','voz',''],
 ['busz','bus','bus','bus','Bus','автобус','autobus',''],
@@ -565,7 +583,8 @@ const THEMES=[
 ['messze','ver','loin','far','weit','далеко','daleko',''],
 ['késés','vertraging','retard','delay','Verspätung','опоздание','kašnjenje','','2026-12-29'],
 ['jogosítvány','rijbewijs','permis de conduire','driving licence','Führerschein','водительские права','vozačka dozvola','','2026-12-30'],
-['poggyász','bagage','bagages','luggage','Gepäck','багаж','prtljag','','2026-12-30']]},
+['poggyász','bagage','bagages','luggage','Gepäck','багаж','prtljag','','2026-12-30'],
+['dugó','file','embouteillage','traffic jam','Stau','пробка','saobraćajna gužva','','2026-12-31']]},
 {id:'werk',name:['Werk en school','Le travail et l’école','Work and school','Arbeit und Schule','Работа и учёба','Posao i škola'],words:[
 ['munka','werk','travail','work','Arbeit','работа','posao',''],
 ['cég','bedrijf','entreprise','company','Firma','фирма','firma',''],
@@ -601,7 +620,9 @@ const THEMES=[
 ['vizsga','examen','examen','exam','Prüfung','экзамен','ispit',''],
 ['boríték','envelop','enveloppe','envelope','Umschlag','конверт','koverat','borítékban','2026-12-28'],
 ['önéletrajz','cv','CV','CV','Lebenslauf','резюме','biografija (_CV_)','','2026-12-29'],
-['nyugdíj','pensioen','retraite','pension','Rente','пенсия','penzija','','2026-12-30']]},
+['nyugdíj','pensioen','retraite','pension','Rente','пенсия','penzija','','2026-12-30'],
+['adó','belasting','impôt','tax','Steuer','налог','porez','','2026-12-31'],
+['szótár','woordenboek','dictionnaire','dictionary','Wörterbuch','словарь','rečnik','szótárban','2026-12-31']]},
 {id:'vrijetijd',name:['Vrije tijd','Les loisirs','Leisure','Freizeit','Свободное время','Slobodno vreme'],words:[
 ['zene','muziek','musique','music','Musik','музыка','muzika',''],
 ['dal','lied','chanson','song','Lied','песня','pesma (za pevanje)',''],
@@ -630,7 +651,8 @@ const THEMES=[
 ['vers','gedicht','poème','poem','Gedicht','стихотворение','pesma (poezija)','','2026-12-28'],
 ['színész','acteur','acteur','actor','Schauspieler','актёр','glumac','','2026-12-28'],
 ['rajz','tekening','dessin','drawing','Zeichnung','рисунок','crtež','','2026-12-29'],
-['tűzijáték','vuurwerk','feu d’artifice','fireworks','Feuerwerk','фейерверк','vatromet','','2026-12-30']]},
+['tűzijáték','vuurwerk','feu d’artifice','fireworks','Feuerwerk','фейерверк','vatromet','','2026-12-30'],
+['gitár','gitaar','guitare','guitar','Gitarre','гитара','gitara','','2026-12-31']]},
 {id:'ww1',name:['Werkwoorden 1','Verbes 1','Verbs 1','Verben 1','Глаголы 1','Glagoli 1'],words:[
 ['lenni','zijn','être','to be','sein','быть','biti',''],
 ['menni','gaan','aller','to go','gehen','идти','ići',''],
@@ -705,7 +727,9 @@ const THEMES=[
 ['aláírni','ondertekenen','signer','to sign','unterschreiben','подписывать','potpisati','','2026-12-29'],
 ['elveszíteni','verliezen','perdre','to lose','verlieren','терять','izgubiti','','2026-12-29'],
 ['dönteni','beslissen','décider','to decide','entscheiden','решать','odlučiti','','2026-12-30'],
-['rajzolni','tekenen','dessiner','to draw','zeichnen','рисовать','crtati','','2026-12-30']]},
+['rajzolni','tekenen','dessiner','to draw','zeichnen','рисовать','crtati','','2026-12-30'],
+['ünnepelni','vieren','fêter','to celebrate','feiern','праздновать','slaviti','','2026-12-31'],
+['dohányozni','roken','fumer','to smoke','rauchen','курить','pušiti','','2026-12-31']]},
 {id:'klein',name:['Vraagwoorden en kleine woorden','Mots interrogatifs et petits mots','Question words and little words','Fragewörter und kleine Wörter','Вопросительные и служебные слова','Upitne i male reči'],words:[
 ['ki','wie','qui','who','wer','кто','ko',''],
 ['mi','wat, wij','quoi, nous','what, we','was, wir','что, мы','šta, mi',''],
@@ -747,5 +771,6 @@ const THEMES=[
 ['mellett','naast','à côté de','next to','neben','рядом с','pored',''],
 ['felett','boven','au-dessus de','above','über','над','iznad','','2026-12-28'],
 ['mögött','achter','derrière','behind','hinter','за, позади','iza','','2026-12-28'],
-['mindenki','iedereen','tout le monde','everyone','alle','все','svi','','2026-12-30']]}
+['mindenki','iedereen','tout le monde','everyone','alle','все','svi','','2026-12-30'],
+['valami','iets','quelque chose','something','etwas','что-то','nešto','','2026-12-31']]}
 ];
