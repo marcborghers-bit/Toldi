@@ -20,6 +20,8 @@ Het niveau zet de passende onderdelen aan; in de instellingen kan de gebruiker e
 
 De vertalingen van de woorden in de tabellen en van de voorbeelden in de uitleg staan in `public/gloss.js`.
 
+`public/uitleg.js` bevat de langere uitleg achter de knop Meer uitleg: de letterlijke betekenis, een rijtje met alle gevallen en een ezelsbruggetje per taal.
+
 ## Meer dan één juist antwoord
 
 `public/also.js` bevat bij een woord of zin de andere juiste antwoorden, zoals burgonya naast krumpli en mégy naast mész. Wie zo’n vorm schrijft, krijgt de volle punten en ziet daarna het antwoord uit de leerstof.
@@ -31,6 +33,14 @@ Werkwoorden staan er met de infinitief en de woordenboekvorm: aláírni (aláír
 ## Dagtellers
 
 `dienst/worker.js` draait als Cloudflare Worker `toldi`, met een D1-databank `toldi` onder de naam `DB` (tabellen in `dienst/schema.sql`). Hij bewaart per dag alleen drie aantallen: nieuwe toestellen in de browser, nieuwe toestellen met de app en oefenbeurten. Na een half uur pauze begint een nieuwe beurt. Daarnaast bewaart hij per dag het aantal vragen, juiste antwoorden, vragen over woorden en hoe vaak iemand ‘Weet ik niet’ koos (kolom `hints`). De app stuurt die antwoorden in één bericht per oefening, zodat het gebruik ruim onder de gratis daglimiet van Cloudflare blijft (100.000 verzoeken en 100.000 geschreven rijen, voor alle apps op het account samen). De koppeling `REM` laat per adres hoogstens 60 meldingen per minuut toe. Bekijken kan op `https://toldi.getallenstraat.workers.dev/cijfers?code=…`. De code staat alleen in de databank `toldi`, in de tabel `instelling` bij `cijfers`; zet ze nooit in deze openbare repository. Vervang de code daar om de oude link te sluiten.
+
+### Opmerkingen
+
+Wie niet akkoord is met een antwoord of een fout ziet, kan een opmerking sturen. `POST /opm` bewaart ze in de tabel `opmerkingen`, met de vraag, het antwoord van de gebruiker en dat van Toldi, zonder naam of adres. Per dag aanvaardt de dienst er hoogstens 200. Een beslissing komt in dezelfde rij, met een korte uitleg in de taal van de gebruiker (kolom `l`):
+
+    UPDATE opmerkingen SET besluit = 1, uitleg = '…', beslist = date('now') WHERE i = '…'
+
+`besluit` is 1 (de gebruiker heeft gelijk) of 0. Alleen het toestel dat de opmerking stuurde, kan de beslissing ophalen (`POST /besl`). Negentig dagen na de beslissing verdwijnt de rij.
 
 Een wijziging in `dienst/` gaat niet vanzelf online, maar wordt apart op Cloudflare gezet.
 

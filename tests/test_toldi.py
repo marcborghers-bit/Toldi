@@ -67,7 +67,7 @@ STEM = """window.gezegd=[];window.stemmen=[];Object.defineProperty(window,'speec
 window.SpeechSynthesisUtterance=function(x){this.text=x};stemmen=[{lang:'nl-NL'},{lang:'hu-HU',localService:true}];"""
 
 
-def venster(b, rondleiding=False, stem=True, nieuws=False, groep=False, nieuwjaar=False, feest=False, **opties):
+def venster(b, rondleiding=False, stem=True, nieuws=False, groep=False, nieuwjaar=False, feest=False, knoppen=False, **opties):
     """Een nieuw toestel; de rondleiding van de eerste start en de berichten over wat nieuw is en over de Facebookgroep zijn al gezien, tenzij de test die zelf nakijkt."""
     c = b.new_context(**opties)
     if stem:
@@ -76,6 +76,8 @@ def venster(b, rondleiding=False, stem=True, nieuws=False, groep=False, nieuwjaa
         c.add_init_script("localStorage.toldi1=JSON.stringify({...JSON.parse(localStorage.toldi1||'{}'),ny:9999})")
     if not feest:  # en op een feestdag
         c.add_init_script("localStorage.toldi1=JSON.stringify({...JSON.parse(localStorage.toldi1||'{}'),fd:99999})")
+    if not knoppen:  # het openingsscherm over Meer uitleg en Niet akkoord
+        c.add_init_script("localStorage.toldi1=JSON.stringify({...JSON.parse(localStorage.toldi1||'{}'),kn:1})")
     if not groep:
         c.add_init_script("{const x=JSON.parse(localStorage.toldi1||'{}');if(!x.fb)localStorage.toldi1=JSON.stringify({...x,fb:1})}")
     if not rondleiding and not nieuws:
@@ -681,6 +683,132 @@ def feestdagen(url, taal):
     return fouten
 
 
+def opmerkingen(url, taal):
+    """Meer uitleg bij elk onderwerp, niet akkoord en fout melden, de beslissing op het beginscherm, en het openingsscherm."""
+    fouten, i = [], TALEN.index(taal)
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        c = venster(b, knoppen=True, viewport={"width": 320, "height": 568}, locale=taal, service_workers="block")
+        c.add_init_script("self.DIENST='https://dienst.test'")
+        g, gemeld, stand, besluit = c.new_page(), [], [500], []
+        g.set_default_timeout(8000)
+        g.on("pageerror", lambda e: fouten.append(str(e)))
+
+        def dienst(r):
+            pad, body = r.request.url.rsplit("/", 1)[1], r.request.post_data
+            if pad == "opm":
+                gemeld.append(json.loads(body))
+            if pad == "besl":
+                r.fulfill(json=[[x, *besluit] for x in json.loads(body)] if besluit else [], headers={"Access-Control-Allow-Origin": "*"})
+            else:
+                r.fulfill(status=stand[0] if pad == "opm" else 204, headers={"Access-Control-Allow-Origin": "*"})
+        c.route("https://dienst.test/**", dienst)
+        html = (PUB / "index.html").read_text(encoding="utf8")
+        g.route(url, lambda r: r.fulfill(body=html.replace("}</script>", "self.proef=x=>eval(x)}</script>"), content_type="text/html; charset=utf-8"))
+        d = lambda: json.loads(g.evaluate("localStorage.toldi1"))
+        breed = lambda: g.evaluate("[...document.querySelectorAll('#dlg,#dlg *,#dock *')].filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).overflowX!=='auto').map(e=>e.outerHTML.slice(0,90))")
+        # een nieuwe gebruiker krijgt het openingsscherm niet, een bestaande één keer
+        g.goto(url)
+        assert d()["kn"] == 1 and not g.locator(".nk").count()
+        g.evaluate("l=>localStorage.toldi1=JSON.stringify({lang:l,level:4,off:[],w:{},g:{},p:{},nw:99,tour:1,ind:1})", taal)
+        g.reload()
+        assert g.is_visible("#dlg .nk") and not breed(), breed()
+        g.click("[data-go=knGo]")
+        assert g.is_visible("#quiz") and not g.is_visible("#dlg")
+        g.reload()
+        assert not g.is_visible("#dlg")
+        # elke uitleg klopt: zes talen, bestaande onderwerpen, en ze past op het scherm
+        meer = g.evaluate("MEER")
+        ids = [x for m in meer for x in m["ids"].split(" ")]
+        assert len(ids) == len(set(ids)), [x for x in ids if ids.count(x) > 1]
+        for m in meer:
+            for l in [m["u"], m["t"]] + [y for _, y in m["r"] if isinstance(y, list)]:
+                assert len(l) == 6 and all(l) and l[5].count("_") % 2 == 0 and not re.search("[<>]", "".join(l)), (m["ids"], l)
+        vraag = lambda top, wijze, x=None: g.evaluate("""([top,m,x])=>{const w=proef(`TOP.find(t=>t.id==='${top}')?.items[0]||W.find(w=>w.hu==='${top}')`);self.w=w;self.m=m;proef("begin([{w:self.w,g:!!self.w.top,m:self.m},{w:self.w,g:!!self.w.top,m:self.m}])");self.x=x;proef("judge(self.x??answer(s.q[0]))")}""", [top, wijze, x])
+        for m in meer:
+            top = next((x for x in m["ids"].split(" ") if x != "ban" and g.evaluate("x=>proef(`!!TOP.find(t=>t.id==='${x}')`)", x)), None)
+            if not top:
+                continue
+            vraag(top, "gap")
+            g.click("#meer")
+            assert in_taal(m["u"], i) in g.inner_text("#dlg") and in_taal(m["t"], i) in g.inner_text("#dlg .brug") and not breed(), (top, breed())
+            assert g.locator("#dlg .mr tr").count() == len(m["r"])
+            g.click("#dlg [data-go=close]")
+        # na het sluiten gaat Enter naar de volgende vraag, en niet zolang het venster open staat
+        g.click("#meer")
+        g.keyboard.press("Enter")  # het venster staat nog open
+        assert g.evaluate("proef('s.i')") == 0
+        g.keyboard.press("Escape")
+        g.wait_for_function("document.activeElement.id==='go'")
+        g.keyboard.press("Enter")
+        assert g.evaluate("proef('s.i')") == 1
+        # een woord zonder uitleg: grijze knop; bijna elk woord heeft er een
+        vraag("tele", "hu")
+        assert g.is_disabled("#meer")
+        zonder, fout = g.evaluate("""()=>proef(`(()=>{const z=[],f=[];for(const w of W){const m=uitlegVan({w});if(!m){z.push(w.hu);continue}
+            if(!m.r.length||m.r.some(([x,y])=>!x||!y||Array.isArray(y)&&(y.length!==6||!y.every(Boolean)||y[5].split('_').length%2===0)))f.push(w.hu)}
+            for(const k of [...Object.keys(BOUW),...Object.keys(STAM),...Object.keys(RIJ)])if(BIJ[k])f.push('dubbel '+k);return[z,f]})()`)""")
+        assert not fout and set(zonder) <= {"tele"}, (zonder, fout)
+        for w, stuk in (("kórház", "ház"), ("kanál", "kanalat, kanalak"), ("kutya", "kutyát, kutyák"), ("sajt", "s"), ("repülőtér", "tér"), ("hétfő", "hétfőn"), ("munkanélküliség", "nélküli")):
+            if not g.evaluate("w=>proef(`!!by('${w}')`)", w):
+                continue
+            vraag(w, "hu")
+            g.click("#meer")
+            assert stuk in [x.strip() for x in g.locator("#dlg .mr td").all_inner_texts()] and not breed(), (w, breed(), g.locator("#dlg .mr td").all_inner_texts())
+            g.click("#dlg [data-go=close]")
+        vraag("tanulni", "ty", "fout")
+        g.click("#meer")
+        assert g.is_visible("#dlg .brug") and not breed()
+        g.click("#dlg [data-go=close]")
+        # niet akkoord: eerst de regel, dan de opmerking met de vraag; zonder tekst kan versturen niet
+        vraag("ora", "gapt", "öt óra tizenöt")
+        g.click("#oneens")
+        assert "öt óra tizenöt" in g.inner_text("#dlg") and "negyed hat" in g.inner_text("#dlg") and not breed()
+        g.click("[data-go=meerT]")
+        g.click("#dlg .back")
+        g.click("[data-go=schrijf]")
+        assert g.is_disabled("[data-go=stuur]") and not breed()
+        g.fill("#zegt", "Ook <b>juist</b>?")
+        g.keyboard.press("Enter")
+        assert g.evaluate("proef('s.i')") == 0
+        g.keyboard.press("Escape")  # de tekst blijft bewaard
+        g.wait_for_selector("#dlg", state="hidden")
+        g.click("#oneens")
+        g.click("[data-go=schrijf]")
+        assert g.input_value("#zegt").startswith("Ook <b>juist</b>?")
+        g.click("[data-go=stuur]")  # de dienst antwoordt niet: later opnieuw
+        g.wait_for_selector("#zegt", state="detached")
+        assert "Ook <b>juist</b>?" in g.inner_text("#dlg") and not d()["om"][0].get("ok")
+        stand[0] = 204
+        g.reload()
+        g.wait_for_function("JSON.parse(localStorage.toldi1).om[0].ok")
+        assert gemeld[0] == gemeld[1] and len(gemeld) == 2
+        o = gemeld[1]
+        assert [o[k] for k in "hmvatsxln"] == ["Most negyed hat van.", "gapt", "Most … van. (5.15)", "öt óra tizenöt", "negyed hat", 0, "Ook <b>juist</b>?", taal, 4] and re.fullmatch("[0-9a-f]{32}", o["i"]), o
+        # na een juist antwoord: fout melden, met alleen een keuze
+        vraag("orvos", "hu")
+        g.click("#oneens")
+        assert g.is_disabled("[data-go=stuur]")
+        g.check("[name=wat][value='2']")
+        assert not breed(), breed()
+        g.click("[data-go=stuur]")
+        g.wait_for_selector("#zegt", state="detached")
+        assert (gemeld[-1]["s"], gemeld[-1]["v"], gemeld[-1]["x"]) == (2, "orvos", "")
+        # de beslissing staat op het beginscherm, met de vraag erbij; ze telt niet mee in het bestand met voortgang
+        besluit[:] = [1, "Dat is <i>ook</i> juist."]
+        g.evaluate("proef('d.omt=0;save()')")
+        g.reload()
+        g.click("[data-go=besl]")
+        assert "Dat is <i>ook</i> juist." in g.inner_text("#dlg") and "negyed hat" in g.inner_text("#dlg") and not breed()
+        g.click("#dlg [data-go=close]")
+        g.evaluate("proef('d.om.forEach(o=>o.z2--);save()')")
+        g.reload()
+        g.wait_for_function("!JSON.parse(localStorage.toldi1).om")
+        assert not g.locator("[data-go=besl]").count()
+        b.close()
+    return fouten
+
+
 def herhaling(url, taal):
     """Hoe vaak een vraag terugkomt: de pauzes, nieuw naast herhaling, en dezelfde dag zo weinig mogelijk hetzelfde."""
     fouten = []
@@ -717,13 +845,13 @@ def herhaling(url, taal):
 
 def main():
     nummers = re.findall(r"toldi-v(\d+)", (PUB / "sw.js").read_text()) + re.findall(r"\.js\?v=(\d+)", (PUB / "index.html").read_text())
-    assert len(nummers) == 9 and len(set(nummers)) == 1, f"nummer in sw.js en index.html verschilt: {nummers}"
+    assert len(nummers) == 10 and len(set(nummers)) == 1, f"nummer in sw.js en index.html verschilt: {nummers}"
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Stil, directory=str(PUB)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{srv.server_address[1]}/"
     fouten = []
     pool = concurrent.futures.ProcessPoolExecutor(4, multiprocessing.get_context("spawn"))
-    taken = [(f.__name__, taal, pool.submit(f, url, taal)) for f in (grammatica, uitspraak, ook_juist, statistiek, nieuwjaar, feestdagen) for taal in TALEN] + [("herhaling", "nl", pool.submit(herhaling, url, "nl"))]
+    taken = [(f.__name__, taal, pool.submit(f, url, taal)) for f in (grammatica, uitspraak, ook_juist, statistiek, nieuwjaar, feestdagen, opmerkingen) for taal in TALEN] + [("herhaling", "nl", pool.submit(herhaling, url, "nl"))]
     with sync_playwright() as p:
         b = p.chromium.launch()
         for taal in TALEN:
