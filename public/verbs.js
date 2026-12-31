@@ -56,7 +56,17 @@ aláírni:'valamit',
 elveszíteni:'valamit',
 dönteni:'valamiről',
 rajzolni:'valamit',
-kíváncsi:'valaki kíváncsi valamire'
+kíváncsi:'valaki kíváncsi valamire',
+meggyőzni:'valakit valamiről',
+egyetérteni:'valakivel/valamivel',
+tagadni:'valamit',
+beismerni:'valamit',
+hangsúlyozni:'valamit',
+kételkedni:'valakiben/valamiben',
+elutasítani:'valakit/valamit',
+támogatni:'valakit valamiben',
+bírálni:'valakit/valamit',
+vitatkozni:'valakivel/valamivel'
 };
 const VERBS={
 'lenni':'van',
@@ -133,5 +143,15 @@ const VERBS={
 'dönteni':'dönt',
 'rajzolni':'rajzol',
 'ünnepelni':'ünnepel',
-'dohányozni':'dohányzik'
+'dohányozni':'dohányzik',
+'meggyőzni':'meggyőz',
+'egyetérteni':'egyetért',
+'tagadni':'tagad',
+'beismerni':'beismer',
+'hangsúlyozni':'hangsúlyoz',
+'kételkedni':'kételkedik',
+'elutasítani':'elutasít',
+'támogatni':'támogat',
+'bírálni':'bírál',
+'vitatkozni':'vitatkozik'
 };

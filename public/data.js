@@ -1,5 +1,6 @@
 /* Leerstof. Een woord: [Hongaars, Nederlands, Frans, Engels, Duits, Russisch, Servisch, vorm met -ban/-ben of '', datum van toevoeging].
    Zonder datum hoort een woord bij de eerste lijst. Toevoegen gaat met tools/voeg_woorden_toe.py.
+   Een thema met lv:5 doet pas mee vanaf dat niveau (5 is B2).
    Voeg nieuwe woorden achteraan een thema toe. Het Hongaarse woord is de sleutel van de voortgang: wijzig het niet. */
 /* De volgorde van alle vertalingen: nl, fr, en, de, ru, sr. Het Servisch staat er één keer, in Latijns schrift; servisch() maakt er cyrillisch van.
    Wat in het Servisch tussen _ _ staat, blijft Latijns: Hongaarse woorden en uitgangen, Toldi en andere merknamen. */
@@ -773,5 +774,57 @@ const THEMES=[
 ['felett','boven','au-dessus de','above','über','над','iznad','','2026-12-28'],
 ['mögött','achter','derrière','behind','hinter','за, позади','iza','','2026-12-28'],
 ['mindenki','iedereen','tout le monde','everyone','alle','все','svi','','2026-12-30'],
-['valami','iets','quelque chose','something','etwas','что-то','nešto','','2026-12-31']]}
+['valami','iets','quelque chose','something','etwas','что-то','nešto','','2026-12-31']]},
+{id:'mening',lv:5,name:['Mening en discussie','Opinion et débat','Opinion and debate','Meinung und Diskussion','Мнения и споры','Mišljenje i rasprava'],words:[
+['vélemény','mening','avis','opinion','Meinung','мнение','mišljenje','','2026-12-31'],
+['vita','discussie','discussion','argument, debate','Diskussion','спор','rasprava','','2026-12-31'],
+['érv','argument','argument','reason, point','Argument','довод','argument','','2026-12-31'],
+['döntés','beslissing','décision','decision','Entscheidung','решение','odluka','','2026-12-31'],
+['javaslat','voorstel','proposition','suggestion','Vorschlag','предложение, идея','predlog','','2026-12-31'],
+['következmény','gevolg','conséquence','consequence','Folge','последствие','posledica','','2026-12-31'],
+['előny','voordeel','avantage','advantage','Vorteil','преимущество','prednost','','2026-12-31'],
+['hátrány','nadeel','inconvénient','disadvantage','Nachteil','недостаток','nedostatak','','2026-12-31'],
+['különbség','verschil','différence','difference','Unterschied','разница','razlika','','2026-12-31'],
+['félreértés','misverstand','malentendu','misunderstanding','Missverständnis','недоразумение','nesporazum','','2026-12-31'],
+['bizonyíték','bewijs','preuve','proof','Beweis','доказательство','dokaz','','2026-12-31'],
+['szempont','gezichtspunt','point de vue','point of view','Gesichtspunkt','точка зрения','gledište','','2026-12-31'],
+['cél','doel','but','goal','Ziel','цель','cilj','','2026-12-31'],
+['lehetőség','mogelijkheid','possibilité','possibility','Möglichkeit','возможность','mogućnost','','2026-12-31'],
+['kivétel','uitzondering','exception','exception','Ausnahme','исключение','izuzetak','','2026-12-31'],
+['meggyőzni','overtuigen','convaincre','to convince','überzeugen','убедить','ubediti','','2026-12-31'],
+['egyetérteni','het eens zijn','être d’accord','to agree','einverstanden sein','соглашаться','slagati se','','2026-12-31'],
+['tagadni','ontkennen','nier','to deny','leugnen','отрицать','poricati','','2026-12-31'],
+['beismerni','toegeven','avouer','to admit','zugeben','признавать','priznati','','2026-12-31'],
+['hangsúlyozni','benadrukken','souligner','to emphasise','betonen','подчёркивать','naglašavati','','2026-12-31'],
+['kételkedni','twijfelen','douter','to doubt','zweifeln','сомневаться','sumnjati','','2026-12-31'],
+['elutasítani','afwijzen','rejeter','to reject','ablehnen','отклонять','odbiti','','2026-12-31'],
+['támogatni','steunen','soutenir','to support','unterstützen','поддерживать','podržavati','','2026-12-31'],
+['bírálni','bekritiseren','critiquer','to criticise','kritisieren','критиковать','kritikovati','','2026-12-31'],
+['vitatkozni','ruziën','se disputer','to argue','streiten','спорить','prepirati se','','2026-12-31']]},
+{id:'samen',lv:5,name:['Werk en samenleving','Travail et société','Work and society','Arbeit und Gesellschaft','Работа и общество','Posao i društvo'],words:[
+['társadalom','samenleving','société','society','Gesellschaft','общество','društvo','','2026-12-31'],
+['gazdaság','economie','économie','economy','Wirtschaft','экономика','privreda','','2026-12-31'],
+['kormány','regering','gouvernement','government','Regierung','правительство','vlada','','2026-12-31'],
+['választás','verkiezing, keuze','élection, choix','election, choice','Wahl','выбор, выборы','izbor','','2026-12-31'],
+['törvény','wet','loi','law','Gesetz','закон','zakon','','2026-12-31'],
+['jog','recht','droit','right','Recht','право','pravo na nešto','','2026-12-31'],
+['sajtó','pers','presse','press, media','Presse','пресса','štampa','','2026-12-31'],
+['munkanélküliség','werkloosheid','chômage','unemployment','Arbeitslosigkeit','безработица','nezaposlenost','','2026-12-31'],
+['megegyezés','akkoord','accord','agreement','Einigung','соглашение','dogovor','','2026-12-31'],
+['tárgyalás','onderhandeling','négociation','negotiation','Verhandlung','переговоры','pregovori','','2026-12-31'],
+['vállalkozás','onderneming','affaire, entreprise','business','Unternehmen','предприятие','preduzeće','','2026-12-31'],
+['felelősség','verantwoordelijkheid','responsabilité','responsibility','Verantwortung','ответственность','odgovornost','','2026-12-31'],
+['tapasztalat','ervaring','expérience','experience','Erfahrung','опыт','iskustvo','','2026-12-31'],
+['végzettség','opleiding','diplôme, formation','qualification','Ausbildung','образование','obrazovanje','','2026-12-31'],
+['fejlődés','ontwikkeling','développement','development','Entwicklung','развитие','razvoj','','2026-12-31'],
+['környezet','milieu, omgeving','environnement','environment','Umwelt, Umgebung','окружающая среда','okruženje','','2026-12-31'],
+['kutatás','onderzoek','recherche','research','Forschung','исследование','istraživanje','','2026-12-31'],
+['közösség','gemeenschap','communauté','community','Gemeinschaft','сообщество','zajednica','','2026-12-31'],
+['kisebbség','minderheid','minorité','minority','Minderheit','меньшинство','manjina','','2026-12-31'],
+['egyenlőség','gelijkheid','égalité','equality','Gleichheit','равенство','jednakost','','2026-12-31'],
+['biztonság','veiligheid','sécurité','safety','Sicherheit','безопасность','bezbednost','','2026-12-31'],
+['bevétel','inkomsten','recettes','income','Einnahmen','доход','prihod','','2026-12-31'],
+['kiadás','uitgave','dépense','expense','Ausgabe','расход','rashod','','2026-12-31'],
+['igény','behoefte','besoin','need, demand','Bedarf','потребность','potreba','','2026-12-31'],
+['jelentkezés','aanmelding','candidature','application','Bewerbung','заявка','prijava','','2026-12-31']]}
 ];

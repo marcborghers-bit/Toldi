@@ -79,7 +79,7 @@ def venster(b, rondleiding=False, stem=True, nieuws=False, groep=False, nieuwjaa
     if not groep:
         c.add_init_script("{const x=JSON.parse(localStorage.toldi1||'{}');if(!x.fb)localStorage.toldi1=JSON.stringify({...x,fb:1})}")
     if not rondleiding and not nieuws:
-        c.add_init_script("{const x=JSON.parse(localStorage.toldi1||'{}');if(!(x.nw>2))localStorage.toldi1=JSON.stringify({...x,nw:3})}")
+        c.add_init_script("{const x=JSON.parse(localStorage.toldi1||'{}');if(!(x.nw>3))localStorage.toldi1=JSON.stringify({...x,nw:4})}")
     if not rondleiding:
         c.add_init_script("""{const x=JSON.parse(localStorage.toldi1||'{}');if(!x.level&&!x.tour)localStorage.toldi1=JSON.stringify({...x,tour:1})}""")
     return c
@@ -131,7 +131,7 @@ def grammatica(url, taal):
         g.on("pageerror", lambda e: fouten.append(str(e)))
         g.goto(url)
         ruw = g.evaluate("fetch('grammar.js').then(r=>r.text()).then(x=>new Function(x+';return CHAPTERS')())")
-        assert [c["n"] for c in ruw] == list(range(1, 26)) and all(len(c["title"]) == 6 and all(c["title"]) for c in ruw)
+        assert [c["n"] for c in ruw] == list(range(1, 34)) and all(len(c["title"]) == 6 and all(c["title"]) for c in ruw)
         goed, zinnen, ids, regels = {}, {}, [], {}
         for c in ruw:
             for o in c["topics"]:
@@ -158,7 +158,7 @@ def grammatica(url, taal):
         toon, _ = getoond(g, i)
         alles = {**goed, **ban, **{">" + toon(w[0]): in_taal(w[1:], i) for w in woorden}, **{"<" + in_taal(w[1:], i): toon(w[0]) for w in woorden}}
         stand = lambda: json.loads(g.evaluate("localStorage.toldi1"))
-        zet = lambda **d: (g.evaluate("d=>localStorage.toldi1=JSON.stringify(d)", {"lang": taal, "w": {}, "g": {}, "p": {}, **d}), g.reload())
+        zet = lambda **d: (g.evaluate("d=>localStorage.toldi1=JSON.stringify(d)", {"lang": taal, "w": {}, "g": {}, "p": {}, "k": 33, **d}), g.reload())
         breed = lambda: g.evaluate("document.documentElement.scrollWidth<=innerWidth&&document.querySelector('#dlg').scrollWidth<=document.querySelector('#dlg').clientWidth")
         # van nul: meteen beginnen, met het eerste onderdeel
         g.click("[data-go=zero]")
@@ -174,20 +174,20 @@ def grammatica(url, taal):
             zet(level=3, off=uit)
             for doel in "10", "30":  # bewaren en opnieuw openen verandert niets meer
                 g.click("#cog")
-                assert aan() == [n for n in range(1, 26) if n not in verwacht], (uit, aan())
+                assert aan() == [n for n in range(1, 34) if n not in verwacht], (uit, aan())
                 g.select_option("[data-set=goal]", doel)
                 assert (stand()["off"], stand()["ind"]) == (verwacht, 1), (uit, stand())
                 g.reload()
             zet(level=3, off=uit, ind=1)
             g.click("#cog")
-            assert aan() == [n for n in range(1, 26) if n not in uit]
+            assert aan() == [n for n in range(1, 34) if n not in uit]
         zet(level="a")
         g.click("#cog")
         # alles aan en uit met één knop, en onthouden
         g.click("#chall")
-        assert aan() == list(range(1, 26)) and stand()["off"] == [] and "ch" not in stand()
+        assert aan() == list(range(1, 34)) and stand()["off"] == [] and "ch" not in stand()
         g.click("#chall")
-        assert aan() == [] and stand()["off"] == list(range(1, 26))
+        assert aan() == [] and stand()["off"] == list(range(1, 34))
         g.reload()
         g.click("[data-go=grams]")
         assert g.locator('#dlg .th').count() == 0 and g.locator("#dlg p").count() == 1
@@ -199,7 +199,7 @@ def grammatica(url, taal):
         g.click("#cog")
         knop = g.inner_text("#chall")
         g.click("#chall")
-        assert aan() == list(range(1, 26)) and stand()["off"] == [] and g.inner_text("#chall") != knop
+        assert aan() == list(range(1, 34)) and stand()["off"] == [] and g.inner_text("#chall") != knop
         g.uncheck("[name=ch][value='4']")
         assert stand()["off"] == [4] and g.inner_text("#chall") == knop
         # overzichten: elk onderdeel en elk onderwerp past op het scherm
@@ -219,15 +219,42 @@ def grammatica(url, taal):
         zet(level="a", off=[5])
         g.click("#cog")
         assert g.input_value("[data-set=level]") == "2" and aan() == [n for n in range(1, 17) if n != 5]
-        for niveau, laatste in ((4, 25), (1, 4), (3, 16), (2, 8)):
+        for niveau, laatste in ((5, 33), (4, 25), (1, 4), (3, 16), (2, 8)):
             g.select_option("[data-set=level]", str(niveau))
             assert aan() == list(range(1, laatste + 1)) and stand()["level"] == niveau
             assert g.evaluate("document.activeElement.dataset.set") == "level" and breed()
+        # voortgang van voor B2: wat er later bij kwam, staat uit tot je het kiest; de rest van de keuze blijft
+        for oud, verwacht in (([], range(26, 34)), ([4, *range(17, 26)], [4, *range(17, 34)])):
+            zet(level=4, off=oud)
+            g.evaluate("{const x=JSON.parse(localStorage.toldi1);delete x.k;localStorage.toldi1=JSON.stringify(x)}")
+            for _ in range(2):
+                g.reload()
+                g.click("#cog")
+                assert aan() == [n for n in range(1, 34) if n not in verwacht]
+            g.check("[name=ch][value='26']")
+            g.reload()
+            g.click("#cog")
+            assert 26 in aan() and stand()["k"] == 33
+        # de woorden van B2 komen alleen op dat niveau, en daar gaan drie van de vijf vragen per soort over B2
+        b2 = {w[0] for t in g.evaluate("THEMES") if t.get("lv") == 5 for w in t["words"]}
+        assert len(b2) == 50
+        for niveau in (1, 4, 5):
+            zet(level=niveau)
+            g.click("[data-go=words]")
+            assert g.locator("#dlg .th").count() == len([t for t in g.evaluate("THEMES") if t.get("lv", 1) <= niveau])
+            g.click("[data-go=close]")
+            for beurt in range(4):
+                zet(level=niveau, off=[] if niveau == 5 else list(range(26, 34)))
+                g.click("[data-go=all]")
+                assert all(u.get("ok") or u.get("nieuw") for u in g.evaluate(SPEEL, alles))
+                nieuw = len(b2 & set(stand()["w"])), sum(zinnen.get(z, 0) > 25 for z in stand()["g"])
+                assert nieuw[0] >= 3 and nieuw[1] >= 3 if niveau == 5 else nieuw == (0, 0), (niveau, nieuw)
+                g.click("#home")
         # hoe vaak je zelf schrijft, volgt het niveau: bij 2 alleen zinnen die je al kende
         # alleen schrijfzinnen zijn aan herhaling toe, zodat het aantal niet van het toeval afhangt
         schrijf = {re.sub(r"\[([^|\]]*)[^\]]*\]", r"\1", z[0]) for c in ruw for o in c["topics"] if o["id"] != "ban" for z in o["items"] if z[1] and z[1][0] != "!"}
         zelf = {}
-        for niveau in (1, 2, 3, 4):
+        for niveau in (1, 2, 3, 4, 5):
             zelf[niveau] = [0, 0]
             for beurt in range(8):
                 zet(level=niveau, off=[], g={**{w[0]: [1, 10**9] for w in woorden if w[7]}, **{z: [1, 0 if z in schrijf else 10**9] for z in zinnen}}, w={w[0]: [1, 0] for w in woorden})
@@ -235,9 +262,9 @@ def grammatica(url, taal):
                 for u in g.evaluate(SPEEL, alles):
                     zelf[niveau]["…" in u["zin"]] += u["ty"]
                 g.click("#home")
-        assert [zelf[n][1] for n in (1, 2, 3, 4)] == [0, 16, 24, 40], zelf
+        assert [zelf[n][1] for n in (1, 2, 3, 4, 5)] == [0, 16, 24, 40, 40], zelf
         assert zelf[1] == [0, 0] and zelf[2][0] == 0 < zelf[2][1] < zelf[3][1] < zelf[4][1] and 0 < zelf[3][0] < zelf[4][0], zelf
-        for niveau in (1, 4):
+        for niveau in (1, 5):
             # oefenen mengt altijd: vijf woorden en vijf grammaticavragen, tot elke zin aan de beurt was
             zet(level=niveau, off=[])
             hoogte, getypt, gemengd = set(), 0, 0
@@ -262,13 +289,13 @@ def grammatica(url, taal):
                     break
             assert set(zinnen) <= set(stand()["g"]), set(zinnen) - set(stand()["g"])
             assert len(hoogte) == 1, f"knop verspringt: {taal} {hoogte}"
-            assert gemengd > beurt / 2 and (getypt > 0) == (niveau == 4)
+            assert gemengd > beurt / 2 and (getypt > 0) == (niveau == 5)
             assert stand()["q"][1] == (beurt + 1) * 10
         # alleen de gekozen onderdelen, in elke combinatie
-        for keuze in ({1}, {2, 9}, {3, 8, 16, 17, 25}):
+        for keuze in ({1}, {2, 9}, {3, 8, 17, 25, 30}):
             zet(level=2, off=[])
             g.click("#cog")
-            for c in set(range(1, 26)) - keuze:
+            for c in set(range(1, 34)) - keuze:
                 g.uncheck(f"[name=ch][value='{c}']")
             g.click("[data-go=ready]")
             g.click("[data-go=grams]")
@@ -296,7 +323,7 @@ def uitspraak(url, taal):
         g.on("pageerror", lambda e: fouten.append(str(e)))
         g.clock.set_fixed_time(datetime.datetime(2035, 1, 1, 12))  # geen nieuwe woorden meer: die gaan bij het oefenen voor
         g.goto(url)
-        zet = lambda **d: (g.evaluate("d=>localStorage.toldi1=JSON.stringify(d)", {"lang": taal, "w": {}, "g": {}, "p": {}, "tour": 1, **d}), g.reload())
+        zet = lambda **d: (g.evaluate("d=>localStorage.toldi1=JSON.stringify(d)", {"lang": taal, "w": {}, "g": {}, "p": {}, "tour": 1, "k": 33, **d}), g.reload())
         zegt = lambda x: g.evaluate("x=>{gezegd=[];x.click();return gezegd.map(y=>y[0])}", x)
         woorden = [w for t in g.evaluate("THEMES") for w in t["words"]]
         scherm, bij = getoond(g, i)
@@ -311,7 +338,7 @@ def uitspraak(url, taal):
         zuiver = lambda x: re.sub(r",?\s*–", "", x).strip()
         zinnen = {zuiver(z) for z in zinnen}
         # overzichten: elk woord, en elke vorm in de tabellen
-        zet(level=3, off=[])
+        zet(level=5, off=[])
         g.click("[data-go=words]")
         for th in g.evaluate("THEMES"):
             rij(g, f't:{th["id"]}')
@@ -325,6 +352,10 @@ def uitspraak(url, taal):
             for x in [x.get_attribute("data-go") for x in g.query_selector_all("#dlg .th")]:
                 rij(g, x)
                 assert not g.evaluate("[...document.querySelectorAll('#dlg td[lang=hu],#dlg span.hu')].filter(x=>/[a-z0-9]/i.test(x.textContent)&&!x.querySelector('.hear:enabled')).length"), x
+                # een vaste uitgang staat er altijd in twee vormen: valakivel (vkivel)
+                for cel in g.query_selector_all("#dlg .tab td.hu"):
+                    vol, kort = cel.query_selector(".hear").inner_text() if cel.query_selector(".hear") else "", [y.inner_text() for y in cel.query_selector_all(".ko")]
+                    assert kort == ([f"(v{vol[4:]})"] if vol.startswith("vala") and x != "x:sehol" else []), (x, cel.inner_text())
                 for h in g.query_selector_all("#dlg .hear"):
                     tekst = zegt(h)[0]
                     assert tekst == re.sub("^-", "", zuiver(h.inner_text())), (x, tekst)
@@ -335,7 +366,7 @@ def uitspraak(url, taal):
         soorten = set()
         for beurt in range(12):
             # om de drie beurten zijn de vormen met -ban en -ben aan herhaling toe, zodat elke soort vraag zeker voorkomt
-            zet(level=2 + beurt % 2, off=[list(range(3, 26)), []][beurt % 4 // 2], g={w[0]: [1, 0] for w in woorden if w[7] and beurt % 3 == 0})
+            zet(level=2 + beurt % 2, off=[list(range(3, 34)), []][beurt % 4 // 2], g={w[0]: [1, 0] for w in woorden if w[7] and beurt % 3 == 0})
             g.click("[data-go=all]")
             while g.query_selector("#quiz"):
                 kop, spk = g.inner_text("#card .hu"), g.locator(".spk")
@@ -430,7 +461,7 @@ def ook_juist(url, taal):
             """Zet de vraag klaar als schrijfvraag en laat ze op het scherm staan."""
             z = zinnen.get(k)
             g.evaluate("""([k,n,lang])=>{const w=Object.fromEntries(THEMES.flatMap(t=>t.words).map(w=>[w[0],[2,w[0]===k?0:1e9]]));
-localStorage.toldi1=JSON.stringify({lang,level:4,nw:1,tour:1,ind:1,off:CHAPTERS.map(c=>c.n).filter(x=>n&&x!==n),w,g:n?{[k]:[2,0]}:{}})}""", [k, z[1] if z else 0, taal])
+localStorage.toldi1=JSON.stringify({lang,level:4,k:33,ind:1,nw:1,tour:1,off:CHAPTERS.map(c=>c.n).filter(x=>n&&x!==n),w,g:n?{[k]:[2,0]}:{}})}""", [k, z[1] if z else 0, taal])
             kop = re.sub(r"\[.*\]", "…", z[0][0]) if z else in_taal(next(w for w in woorden if w[0] == k)[1:], TALEN.index(taal))
             for _ in range(9):  # een woord komt soms in de andere richting: dan opnieuw
                 g.reload()
@@ -726,6 +757,7 @@ def main():
             # de browser mag de Hongaarse woorden niet automatisch vertalen
             assert g.evaluate("document.documentElement.translate===false&&document.documentElement.classList.contains('notranslate')&&document.querySelector('meta[name=google]').content==='notranslate'")
             themes = g.evaluate("THEMES")
+            gewoon = [t for t in themes if t.get("lv", 1) == 1]  # wat iedereen ziet; themas met lv horen bij een hoger niveau
             woorden = [w for t in themes for w in t["words"]]
             aantal = len(woorden)
             assert aantal >= 661 and len({w[0] for w in woorden}) == aantal
@@ -794,24 +826,24 @@ def main():
             g.click("[data-go=ready]")
             while g.query_selector("#quiz"):
                 antwoord()
-            assert stand()["level"] == 4 and stand()["off"] == [] and g.inner_text(".big") == "18"
-            assert list(stand()["p"].values()) == [18]
+            assert stand()["level"] == 5 and stand()["off"] == [] and g.inner_text(".big") == "24"
+            assert list(stand()["p"].values()) == [24]
             g.click("#home")
             cijfers = lambda: [b.inner_text() for b in g.query_selector_all(".sb b")]
-            assert cijfers() == ["18", "18", "1"]
+            assert cijfers() == ["24", "24", "1"]
             # instellingen: alles op één pagina en meteen bewaard
-            assert not g.is_visible("#lang") and g.locator("#app .th").count() == 1 and "18" in g.inner_text(".day")
+            assert not g.is_visible("#lang") and g.locator("#app .th").count() == 1 and "24" in g.inner_text(".day")
             g.click("#cog")
             assert g.locator("[data-set]").count() == 3
             # de niveautest stopt na het eerste blok van zes met minder dan vijf juiste antwoorden
-            for blok in (0, 1, 2):
+            for blok in (0, 1, 2, 3):
                 g.click("[data-go=test]")
                 n = 0
                 while g.query_selector("#quiz"):  # twee fouten in dit blok
                     antwoord(n < blok * 6 or n >= blok * 6 + 2)
                     n += 1
                 assert (stand()["level"], n) == (blok + 1, blok * 6 + 6) and str(n) in g.inner_text(".lead"), (blok, n)
-                assert stand()["off"] == list(range([4, 8, 16][blok] + 1, 26))
+                assert stand()["off"] == list(range([4, 8, 16, 25][blok] + 1, 34))
                 g.click("#cog")
             g.select_option("[data-set=level]", "2")
             g.select_option("[data-set=goal]", "10")
@@ -820,13 +852,13 @@ def main():
             g.select_option("[data-set=lang]", ander)
             assert g.evaluate("document.documentElement.lang") == ander and not g.is_checked("[name=ch][value='3']")
             g.select_option("[data-set=lang]", taal)
-            assert [stand()[k] for k in ("lang", "level", "goal", "off")] == [taal, 2, 10, [3, *range(9, 26)]]
+            assert [stand()[k] for k in ("lang", "level", "goal", "off")] == [taal, 2, 10, [3, *range(9, 34)]]
             assert g.evaluate("document.documentElement.scrollWidth") <= 375
             g.click("[data-go=ready]")
             assert g.locator("#app .day + p").count() == 1  # doel van vandaag gehaald
             # woorden: per groep een lijst in de pop-up
             g.click("[data-go=words]")
-            for t in themes:
+            for t in gewoon:
                 rij(g, f't:{t["id"]}')
                 assert g.locator("#dlg tr").count() == len(t["words"])
                 # de uitgang staat er voluit en kort: találkozik valakivel (vkivel)
@@ -896,12 +928,12 @@ def main():
         for i, taal in enumerate(TALEN):
             g = venster(b, viewport={"width": 320, "height": 640}, locale=taal, service_workers="block").new_page()
             g.on("pageerror", lambda e: fouten.append(str(e)))
-            laatste = datetime.date.fromisoformat(max(w[8] for w in woorden if len(w) > 8))
+            laatste = datetime.date.fromisoformat(max(w[8] for t in gewoon for w in t["words"] if len(w) > 8))
             g.clock.set_fixed_time(datetime.datetime.combine(laatste, datetime.time(12)))
             g.goto(url)
             g.evaluate("l=>localStorage.toldi1=JSON.stringify({lang:l,level:'a',w:{},g:{}})", taal)
             g.reload()
-            nieuw = {t["id"]: [w[0] for w in t["words"] if len(w) > 8 and (laatste - datetime.date.fromisoformat(w[8])).days < 7] for t in themes}
+            nieuw = {t["id"]: [w[0] for w in t["words"] if len(w) > 8 and (laatste - datetime.date.fromisoformat(w[8])).days < 7] for t in gewoon}
             g.click("[data-go=words]")
             for th, hu in nieuw.items():
                 merk = g.locator(f'[data-go="t:{th}"] em')
@@ -922,7 +954,7 @@ def main():
             g.clock.set_fixed_time(datetime.datetime.combine(laatste + datetime.timedelta(7), datetime.time(12)))
             g.reload()
             g.click("[data-go=words]")
-            assert g.locator("#dlg .th").count() == len(themes) and g.locator(".th em").count() == 0
+            assert g.locator("#dlg .th").count() == len(gewoon) and g.locator(".th em").count() == 0
         # nieuwe woorden met een vorm op -ban of -ben verdringen de andere grammatica niet
         g = venster(b, locale="nl", service_workers="block").new_page()
         g.clock.set_fixed_time(datetime.datetime.combine(laatste, datetime.time(12)))
@@ -1071,7 +1103,7 @@ def main():
         assert not g.is_visible("#tour")
         # wat er nieuw is: één keer, alleen voor wie Toldi al gebruikte, en pas als de woorden van 31 december er zijn
         data = (PUB / "data.js").read_text()
-        laatst = max(re.findall(r"'(20\d\d-\d\d-\d\d)'", data))
+        laatst = max(re.findall(r"'(20\d\d-\d\d-\d\d)'", re.sub(r"\{id:'\w+',lv:.*?\]\]\}", "", data, flags=re.S)))  # de gewone woorden, zonder die van B2
         erbij = data if laatst >= "2026-12-31" else data.replace(laatst, "2026-12-31")
         ervoor = re.sub(r"'20\d\d-\d\d-\d\d'", "'2026-12-30'", data)
 
@@ -1093,8 +1125,8 @@ def main():
                 g.evaluate("l=>localStorage.toldi1=JSON.stringify({lang:l,level:'b',w:{'ház':[2,1]},g:{},p:{}})", taal)
                 g.reload()
                 tekst = g.inner_text("#dlg")
-                assert all(x in tekst for x in ("9", "25", "4", "olvasnom kell", ["Halfgevorderd", "Intermédiaire", "Intermediate", "Mittelstufe", "Средний", "Srednji", "Средњи"][i])), tekst
-                assert g.locator("#dlg li").count() == 7 and g.evaluate("document.querySelector('#dlg').scrollTop") == 0
+                assert all(x in tekst for x in ("9", "25", "5", "olvasnom kell", "B2", ["Gevorderd", "Avancé", "Advanced", "Fortgeschritten", "Продвинутый", "nivoa", "нивоа"][i])), tekst
+                assert g.locator("#dlg li").count() == 8 and g.evaluate("document.querySelector('#dlg').scrollTop") == 0
                 assert g.evaluate("(x=>x.scrollWidth<=x.clientWidth)(document.querySelector('#dlg'))")
                 g.click(f"#dlg [data-go={knop}]")
                 assert not g.is_visible("#dlg") and g.is_visible("[data-set=level]") == (knop == "nwGo")
@@ -1113,10 +1145,10 @@ def main():
             assert not g.is_visible("#dlg") and lees(g)["nw"] == 1
             metwoorden(c, erbij)
             nieuw = [("Russisch en Servisch", "vertaling"), ("Russe et serbe", "traduction"), ("Russian and Serbian", "translation"), ("Russisch und Serbisch", "Übersetzung"), ("Русский и сербский", "перевода"), ("Ruski i srpski", "prevoda"), ("Руски и српски", "превода")][i]
-            for nw, punten in ((2, 3), (1, 5)):
+            for nw, punten in ((3, 1), (2, 4), (1, 6)):
                 zet(nw, 0)
                 tekst = g.inner_text("#dlg")
-                assert all(x in tekst for x in nieuw) and re.search(r"\b\d+\b", tekst) and all((x in tekst) == (nw == 1) for x in hint) and "olvasnom kell" not in tekst, tekst
+                assert all((x in tekst) == (nw < 3) for x in nieuw) and "B2" in tekst and re.search(r"\b\d+\b", tekst) and all((x in tekst) == (nw == 1) for x in hint) and "olvasnom kell" not in tekst, tekst
                 assert g.locator("#dlg li").count() == punten and g.locator("#dlg .acts button").count() == 1
                 assert g.evaluate("(x=>x.scrollWidth<=x.clientWidth)(document.querySelector('#dlg'))"), taal
                 g.click("#dlg [data-go=close]")
@@ -1186,7 +1218,7 @@ def main():
             tekst = laad(n, bestand)
             assert "4" in tekst and "13" in tekst and ["geladen", "chargée", "loaded", "geladen", "загружен", "učitan", "учитан"][i] in tekst, tekst
             # oud onderdeel 3 is over andere verdeeld en blijft aan, oud onderdeel 5 is grotendeels het nieuwe 5
-            verwacht = {"lang": taal, "level": 3, "off": [5, *range(17, 26)], **{k: oud[k] for k in ("goal", "w", "g", "p", "q")}}
+            verwacht = {"lang": taal, "level": 3, "off": [5, *range(17, 34)], **{k: oud[k] for k in ("goal", "w", "g", "p", "q")}}
             assert {k: lees(n)[k] for k in verwacht} == verwacht
             assert [x.inner_text() for x in n.query_selector_all(".sb b")] == ["9", "13", "2"]
             # een bestand van voor de vier niveaus geeft hetzelfde
@@ -1204,7 +1236,7 @@ def main():
             st = lees(n)
             assert st["w"] == {"ház": [5, dag + 16], "kert": [1, dag], "víz": [1, dag], "só": [1, dag]}, st["w"]
             assert st["p"] == {str(dag): 12, str(dag - 1): 4, str(dag - 2): 3} and st["q"] == [dag, 20] and st["g"] == oud["g"]
-            assert [st[k] for k in ("lang", "level", "goal", "off", "tel")] == ["en", 2, 10, list(range(17, 26)), {"app": 1}]
+            assert [st[k] for k in ("lang", "level", "goal", "off", "tel")] == ["en", 2, 10, list(range(17, 34)), {"app": 1}]
         # de dag van de laatste keer (derde getal) beslist ook tegenover oude voortgang zonder; een pauze van 60 dagen blijft
         laad(n, {"toldi": 1, "w": {"kert": [5, dag + 60, dag], "só": [5, dag + 58, dag - 2]}, "g": {}, "p": {}})
         assert lees(n)["w"] == {**st["w"], "kert": [5, dag + 60, dag]}  # só is op dit toestel later geoefend
