@@ -325,6 +325,14 @@ def uitspraak(url, taal):
             for x in [x.get_attribute("data-go") for x in g.query_selector_all("#dlg .th")]:
                 rij(g, x)
                 assert not g.evaluate("[...document.querySelectorAll('#dlg td[lang=hu],#dlg span.hu')].filter(x=>/[a-z0-9]/i.test(x.textContent)&&!x.querySelector('.hear:enabled')).length"), x
+                # een vaste uitgang staat er altijd in twee vormen: valakivel (vkivel)
+                for cel in g.query_selector_all("#dlg .tab td.hu"):
+                    vol, klein = cel.inner_text(), cel.query_selector(".ko")
+                    if vol.startswith("vala") and x != "x:sehol":
+                        woord = vol.split(" (")[0].strip()
+                        assert klein and klein.inner_text() == f"(v{woord[4:]})", (x, vol)
+                    else:
+                        assert not klein, (x, vol)
                 for h in g.query_selector_all("#dlg .hear"):
                     tekst = zegt(h)[0]
                     assert tekst == re.sub("^-", "", zuiver(h.inner_text())), (x, tekst)
