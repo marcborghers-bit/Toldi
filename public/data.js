@@ -732,7 +732,7 @@ const THEMES=[
 ['dohányozni','roken','fumer','to smoke','rauchen','курить','pušiti','','2026-12-31']]},
 {id:'klein',name:['Vraagwoorden en kleine woorden','Mots interrogatifs et petits mots','Question words and little words','Fragewörter und kleine Wörter','Вопросительные и служебные слова','Upitne i male reči'],words:[
 ['ki','wie','qui','who','wer','кто','ko',''],
-['mi','wat, wij','quoi, nous','what, we','was, wir','что, мы','šta, mi',''],
+['mi','wat','quoi','what','was','что','šta',''],
 ['hol','waar','où','where','wo','где','gde',''],
 ['hová','waarheen','vers où','where to','wohin','куда','kuda',''],
 ['honnan','waarvandaan','d’où','where from','woher','откуда','odakle',''],
@@ -744,6 +744,7 @@ const THEMES=[
 ['én','ik','je','I','ich','я','ja',''],
 ['te','jij','tu','you (one person)','du','ты','ti',''],
 ['ő','hij, zij','il, elle','he, she','er, sie','он, она','on, ona',''],
+['mi (többes szám)','wij','nous','we','wir','мы','mi',''],
 ['ti','jullie','vous (pluriel)','you (several people)','ihr','вы (несколько человек)','vi (više osoba)',''],
 ['ők','zij (meervoud)','ils, elles','they','sie (Plural)','они','oni, one',''],
 ['ez','dit','ceci','this','dies','это','ovo, ovaj',''],
