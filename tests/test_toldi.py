@@ -51,11 +51,13 @@ STEM = """window.gezegd=[];window.stemmen=[];Object.defineProperty(window,'speec
 window.SpeechSynthesisUtterance=function(x){this.text=x};stemmen=[{lang:'nl-NL'},{lang:'hu-HU',localService:true}];"""
 
 
-def venster(b, rondleiding=False, stem=True, nieuws=False, groep=False, **opties):
+def venster(b, rondleiding=False, stem=True, nieuws=False, groep=False, nieuwjaar=False, **opties):
     """Een nieuw toestel; de rondleiding van de eerste start en de berichten over wat nieuw is en over de Facebookgroep zijn al gezien, tenzij de test die zelf nakijkt."""
     c = b.new_context(**opties)
     if stem:
         c.add_init_script(STEM)
+    if not nieuwjaar:  # anders mislukken alle tests die op 1 januari draaien
+        c.add_init_script("localStorage.toldi1=JSON.stringify({...JSON.parse(localStorage.toldi1||'{}'),ny:9999})")
     if not groep:
         c.add_init_script("{const x=JSON.parse(localStorage.toldi1||'{}');if(!x.fb)localStorage.toldi1=JSON.stringify({...x,fb:1})}")
     if not rondleiding and not nieuws:
@@ -477,6 +479,53 @@ def statistiek(url, taal):
     return fouten
 
 
+def nieuwjaar(url, taal):
+    """1 januari: vuurwerk met een Hongaarse wens, één keer per jaar en nooit samen met een ander bericht."""
+    fouten = []
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        for minder in ("no-preference", "reduce"):
+            c = venster(b, True, groep=True, nieuwjaar=True, viewport={"width": 320, "height": 568}, locale=taal, timezone_id="Europe/Brussels", service_workers="block", reduced_motion=minder)
+            g = c.new_page()
+            g.on("pageerror", lambda e: fouten.append(str(e)))
+            open_ = lambda: g.eval_on_selector_all("dialog[open]", "l=>l.map(x=>x.id)")
+            om = lambda *x: g.clock.set_fixed_time(datetime.datetime(*x, tzinfo=datetime.timezone.utc))
+            om(2026, 12, 31, 22, 59)  # in Brussel nog net 31 december
+            g.goto(url)
+            assert open_() == ["tour"], open_()
+            om(2026, 12, 31, 23, 0)
+            g.reload()  # een nieuwe gebruiker: eerst de wens, dan de rondleiding
+            assert open_() == ["ujev"], open_()
+            assert "Boldog új évet!" in g.inner_text("#ujt") and "2027" in g.inner_text("#ujt")
+            assert g.inner_text("#ujx") == in_taal(["Sluiten", "Fermer", "Close", "Schließen", "Закрыть", "Zatvori"], TALEN.index(taal))
+            assert g.evaluate("[...document.querySelectorAll('#ujt,#ujt button,#ujx')].every(x=>{const r=x.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight})")
+            g.click("#ujt .hear")
+            assert g.evaluate("gezegd.at(-1)[0]") == "Boldog új évet!"
+            g.wait_for_function("(()=>{const c=document.querySelector('#vuur');return c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(x=>x)})()")
+            g.click("#ujx")
+            g.wait_for_selector("#tour[open]")
+            assert open_() == ["tour"], open_()
+            # wie Toldi al gebruikt: alleen de wens, en het nieuws bij de volgende start
+            g.evaluate("localStorage.toldi1=JSON.stringify({level:2,ny:2026})")
+            g.reload()
+            assert open_() == ["ujev"], open_()
+            g.keyboard.press("Escape")
+            assert open_() == [], open_()
+            g.reload()
+            assert open_() == ["dlg"], open_()
+            # stond nog open van gisteren
+            g.evaluate("localStorage.toldi1=JSON.stringify({level:2,nw:9,fb:1})")
+            om(2027, 1, 1, 23, 0)  # in Brussel 2 januari
+            g.reload()
+            assert open_() == [], open_()
+            om(2027, 12, 31, 23, 0)
+            g.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+            assert open_() == ["ujev"] and "2028" in g.inner_text("#ujt"), open_()
+            c.close()
+        b.close()
+    return fouten
+
+
 def main():
     nummers = re.findall(r"toldi-v(\d+)", (PUB / "sw.js").read_text()) + re.findall(r"\.js\?v=(\d+)", (PUB / "index.html").read_text())
     assert len(nummers) == 5 and len(set(nummers)) == 1, f"nummer in sw.js en index.html verschilt: {nummers}"
@@ -485,7 +534,7 @@ def main():
     url = f"http://127.0.0.1:{srv.server_address[1]}/"
     fouten = []
     pool = concurrent.futures.ProcessPoolExecutor(4, multiprocessing.get_context("spawn"))
-    taken = [(f.__name__, taal, pool.submit(f, url, taal)) for f in (grammatica, uitspraak, ook_juist, statistiek) for taal in TALEN]
+    taken = [(f.__name__, taal, pool.submit(f, url, taal)) for f in (grammatica, uitspraak, ook_juist, statistiek, nieuwjaar) for taal in TALEN]
     with sync_playwright() as p:
         b = p.chromium.launch()
         for taal in TALEN:

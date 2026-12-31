@@ -20,5 +20,6 @@ App om Hongaars te oefenen. Doelgroep: volwassenen, beginners en gevorderden. Br
 - Het beginscherm blijft eenvoudig: oefenen, scorebord en knoppen naar de overzichten. Oefenen mengt altijd woorden en grammatica. Instellingen staan samen op één pagina.
 - Alle Hongaarse tekst kan voorgelezen worden, met de stem van het toestel (`hear` in `index.html`). Bij een vraag nooit zo dat het antwoord verklapt wordt.
 - Bij elke vraag staan een hint (`hintOf` in `index.html`) en ‘Weet ik niet’. Een hint verklapt het antwoord nooit; kan dat niet anders, dan is de knop grijs. Na een hint geeft een juist antwoord een punt, maar schuift het woord niet op. ‘Weet ik niet’ telt als fout.
+- Op 1 januari (tijd van het toestel) toont `ujev` in `index.html` één keer vuurwerk met een Hongaarse wens. In de tests staat die uit (`nieuwjaar` in `venster`), zodat ze ook op 1 januari slagen.
 - Knoppen verspringen niet tussen vragen. Geen tracking of externe bestanden. Uitzondering op vraag van Marc: anonieme dagtellers via `dienst/` (Cloudflare), alleen aantallen per dag.
 - Automatisch vertalen door de browser staat uit (`translate="no"` en `notranslate` in `index.html`): anders vertaalt de browser ook de Hongaarse woorden.
