@@ -20,8 +20,8 @@ const stuur = async (body, { origin = site, pad = '/tel', method = 'POST' } = {}
 for (const s of ['web', 'app', 'beurt', 'beurt']) assert.equal(await stuur(s), 204);
 for (const s of ['antw 10 8 6 5 1', 'antw 5 0 0 0 5']) assert.equal(await stuur(s), 204);
 for (const s of ['antw 0 0 0 0 0', 'antw 5 6 0 0 0', 'antw 5 5 6 0 0', 'antw 5 2 3 3 0', 'antw 5 4 4 1 0', 'antw 5 4 0 0 2', 'antw 5 4 0 0', 'antw 1000 0 0 0 0', 'antw -1 0 0 0 0']) assert.equal(await stuur(s), 400, s);
-for (const s of ['poll ja nl', 'poll ja nl', 'poll nee nl', 'poll nee sr', 'poll later sr']) assert.equal(await stuur(s), 204);
-for (const s of ['poll ja', 'poll ja xx', 'poll misschien nl', 'poll ja nl 1']) assert.equal(await stuur(s), 400, s);
+for (const s of ['poll ja nl', 'poll ja nl', 'poll nee nl', 'poll nee sr', 'poll later sr', 'poll later fr', 'poll ja nl -fr']) assert.equal(await stuur(s), 204);
+for (const s of ['poll ja', 'poll ja xx', 'poll misschien nl', 'poll ja nl 1', 'poll ja nl -xx', 'poll later nl -fr']) assert.equal(await stuur(s), 400, s);
 vrij = false;
 assert.equal(await stuur('beurt'), 429);
 vrij = true;
@@ -48,7 +48,7 @@ assert.deepEqual(antw.slice(0, 2), [['15', '8', '53%', '83%', '33%', '6'], ['15'
 assert.deepEqual(cellen.map(c => c.slice(1)), [['1', '1', '1,236'], ['1', '1', '2'], ['0', '0', '0'], ['0', '0', '1,234']]);
 assert.ok(cellen[0][0].startsWith('Total since') && cellen[1][0] === 'Today');
 const poll = [...html.matchAll(/<tr><th scope="row">([^<]*)<\/th><td>(\d+)<\/td><td>(\d+)<\/td><td>(\d+)<\/td><td>(\d+)<\/td><td>([^<]*)<\/td><\/tr>/g)].map(x => x.slice(1).join(' '));
-assert.deepEqual(poll, ['All languages 2 2 1 5 50%', 'Dutch 2 1 0 3 67%', 'French 0 0 0 0 –', 'English 0 0 0 0 –', 'German 0 0 0 0 –', 'Russian 0 0 0 0 –', 'Serbian 0 1 1 2 0%']);
+assert.deepEqual(poll, ['All languages 3 2 1 6 60%', 'Dutch 3 1 0 4 75%', 'French 0 0 0 0 –', 'English 0 0 0 0 –', 'German 0 0 0 0 –', 'Russian 0 0 0 0 –', 'Serbian 0 1 1 2 0%']);
 db.exec('DELETE FROM tellers; DELETE FROM antwoorden');
 assert.equal((await pagina('?code=geheim'))[0], 200);
 console.log('Dienst in orde');

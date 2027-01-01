@@ -733,6 +733,29 @@ def poll(url, taal):
         g.wait_for_timeout(200)
         g.reload()
         assert not g.is_visible("#dlg") and gemeld[3:] == [f"poll later {code}"], gemeld
+        # later alsnog, via de instellingen: 'niet nu' telt geen tweede keer en gaat eraf bij een antwoord; daarna is de knop weg
+        for knop in ("plater", "pja"):
+            g.click("#cog")
+            g.click("[data-go=pset]")
+            assert open_() and g.evaluate("document.getElementById('dlg').scrollTop") == 0
+            g.click(f"#dlg [data-go={knop}]")
+            g.wait_for_timeout(200)
+            assert gemeld[4:] == ([] if knop == "plater" else [f"poll ja {code} -{code}"]), gemeld
+            if knop == "pja":
+                g.click("#dlg [data-go=close]")
+                assert g.locator("[data-go=pset]").count() == 0
+            g.click("#home")
+        assert lees(g)["pl"] == 2
+        status[0] = 500  # een 'niet nu' die nooit aankwam, hoeft er ook niet af
+        zet()
+        g.click("#dlg [data-go=plater]")
+        g.wait_for_timeout(200)
+        g.click("#cog")
+        g.click("[data-go=pset]")
+        status[0] = 204
+        g.click("#dlg [data-go=pnee]")
+        g.wait_for_timeout(200)
+        assert gemeld[5:] == [f"poll later {code}", f"poll nee {code}"], gemeld
         b.close()
     return fouten
 
