@@ -9,6 +9,11 @@ on:
 permissions:
   contents: read
 
+# Een nieuwe push op een pull request stopt de vorige test: in een privérepository telt elke minuut mee.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -23,8 +28,8 @@ jobs:
 
   online:
     needs: test
-    # Alleen vanaf main, en pas als de repository openbaar is (vereist voor gratis Pages).
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && !github.event.repository.private
+    # Alleen vanaf main. Is de repository privé, dan is GitHub Pro nodig voor Pages.
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       pages: write

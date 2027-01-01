@@ -42,7 +42,7 @@ Het adres van de dienst staat bij `DIENST` in `public/index.html`. Alleen de ech
 
 ## Online zetten
 
-Elke wijziging op `main` gaat na een geslaagde test vanzelf online via GitHub Pages (`.github/workflows/online.yml`), op https://marcborghers-bit.github.io/Toldi/ (met hoofdletter T). Daarvoor moet de repository openbaar zijn en moet bij Settings > Pages de bron op "GitHub Actions" staan.
+Elke wijziging op `main` gaat na een geslaagde test vanzelf online via GitHub Pages (`.github/workflows/online.yml`), op https://marcborghers-bit.github.io/Toldi/ (met hoofdletter T). Daarvoor moet de repository openbaar zijn, of privé met GitHub Pro, en moet bij Settings > Pages de bron op "GitHub Actions" staan.
 
 Verander het webadres later liever niet: de voortgang op elk toestel hoort bij dat adres.
 
