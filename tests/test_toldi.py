@@ -1,5 +1,5 @@
 """Controleert de leerstof en speelt Toldi in een browser, in alle talen."""
-import concurrent.futures, datetime, functools, http.server, json, multiprocessing, pathlib, re, threading, unicodedata
+import concurrent.futures, datetime, functools, http.server, json, multiprocessing, pathlib, re, shutil, tempfile, threading, unicodedata
 from playwright.sync_api import sync_playwright
 
 # systeem: (user agent, aantal vingers, aantal stappen, een woord uit de uitleg per taal)
@@ -79,7 +79,7 @@ def venster(b, rondleiding=False, stem=True, nieuws=False, groep=False, nieuwjaa
     if not groep:
         c.add_init_script("{const x=JSON.parse(localStorage.toldi1||'{}');if(!x.fb)localStorage.toldi1=JSON.stringify({...x,fb:1})}")
     if not rondleiding and not nieuws:
-        c.add_init_script("{const x=JSON.parse(localStorage.toldi1||'{}');if(!(x.nw>3))localStorage.toldi1=JSON.stringify({...x,nw:4})}")
+        c.add_init_script("{const x=JSON.parse(localStorage.toldi1||'{}');if(!(x.nw>4))localStorage.toldi1=JSON.stringify({...x,nw:5})}")
     if not rondleiding:
         c.add_init_script("""{const x=JSON.parse(localStorage.toldi1||'{}');if(!x.level&&!x.tour)localStorage.toldi1=JSON.stringify({...x,tour:1})}""")
     return c
@@ -870,6 +870,100 @@ def spelers(url, taal):
     return fouten
 
 
+def bijwerken(url, taal):
+    """Een nieuwe versie laadt vanzelf, met echte service worker en browsercache, maar nooit tijdens een oefening, een open venster of het kiezen van een bestand."""
+    fouten = []
+    nu = int(re.search(r"toldi-v(\d+)", (PUB / "sw.js").read_text())[1])
+    with tempfile.TemporaryDirectory() as m:
+        kopie = pathlib.Path(m) / "public"
+        shutil.copytree(PUB, kopie)
+
+        def versie(n, paginas=("sw.js", "index.html")):
+            for f in paginas:
+                (kopie / f).write_text((PUB / f).read_text().replace(f"toldi-v{nu}'", f"toldi-v{n}'").replace(f"?v={nu}\"", f"?v={n}\""))
+
+        class Pages(Stil):  # zoals GitHub Pages: de browser mag alles tien minuten bewaren
+            def end_headers(self):
+                self.send_header("Cache-Control", "max-age=600")
+                super().end_headers()
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Pages, directory=str(kopie)))
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        with sync_playwright() as p:
+            b = p.chromium.launch()
+            c = venster(b, locale=taal)
+            # weg() en terug(minuten): de app verdwijnt naar de achtergrond en komt na zoveel minuten terug
+            c.add_init_script("""let uit=false,bij=0;const nu=Date.now.bind(Date);Date.now=()=>nu()+bij;Object.defineProperty(document,'hidden',{get:()=>uit});
+window.ga=(x,min=0)=>{uit=x;bij+=min*6e4;document.dispatchEvent(new Event('visibilitychange'))};window.weg=()=>ga(true);window.terug=m=>ga(false,m)""")
+            g = c.new_page()
+            g.on("pageerror", lambda e: fouten.append(str(e)))
+            g.goto(f"http://127.0.0.1:{srv.server_address[1]}/")
+            g.evaluate("localStorage.toldi1=JSON.stringify({...JSON.parse(localStorage.toldi1),level:1,pl:2,w:{'ház':[2,1]}})")
+            g.evaluate("navigator.serviceWorker.ready.then(()=>{})")
+            g.reload()
+            laadt = []
+            g.on("load", lambda: laadt.append(1))
+            draait = lambda: int(g.evaluate("document.querySelector('script[src]').src.split('?v=')[1]"))
+
+            def keer(minuten):
+                g.evaluate("weg()")
+                g.evaluate("m=>terug(m)", minuten)
+
+            def nog(n):  # niets herladen
+                g.wait_for_timeout(500)
+                assert draait() == n and not laadt, (draait(), n, laadt)
+
+            def nieuw(n):
+                g.wait_for_function("n=>document.querySelector('script[src]')?.src.endsWith('?v='+n)&&document.querySelector('#app')?.children.length", arg=n)
+                g.wait_for_timeout(300)
+                assert len(laadt) == 1 and lees(g)["w"]["ház"] == [2, 1], laadt
+                laadt.clear()
+            keer(2)
+            nog(nu)  # geen nieuwe versie
+            versie(nu + 1)
+            keer(2)
+            nieuw(nu + 1)  # op het beginscherm meteen
+            # tijdens een oefening niet, ook niet na lang; daarna op het beginscherm wel
+            versie(nu + 2)
+            g.click("[data-go=all]")
+            keer(60)
+            nog(nu + 1)
+            g.click("#home")
+            nieuw(nu + 2)
+            # een open venster wacht tot het dicht is
+            versie(nu + 3)
+            g.click("[data-go=words]")
+            keer(60)
+            nog(nu + 2)
+            g.click("#dlg [data-go=close]")
+            nieuw(nu + 3)
+            # op een ander scherm pas na meer dan vijf minuten weg, en niet terwijl iemand een bestand kiest
+            versie(nu + 4)
+            g.click("#cog")
+            keer(2)
+            nog(nu + 3)
+            with g.expect_file_chooser():
+                g.click("#app [data-go=inn]")
+            keer(10)
+            nog(nu + 3)
+            g.evaluate("document.querySelector('#file').dispatchEvent(new Event('cancel'))")
+            keer(10)
+            nieuw(nu + 4)
+            # de pagina zelf staat nog niet online: wachten; en zonder internet gebeurt er niets
+            versie(nu + 5, ["sw.js"])
+            keer(2)
+            nog(nu + 4)
+            c.set_offline(True)
+            keer(2)
+            nog(nu + 4)
+            versie(nu + 5)
+            c.set_offline(False)  # terug online is al genoeg, maar niet binnen de minuut
+            keer(2)
+            nieuw(nu + 5)
+            b.close()
+        srv.shutdown()
+    return fouten
+
+
 def main():
     nummers = re.findall(r"toldi-v(\d+)", (PUB / "sw.js").read_text()) + re.findall(r"\.js\?v=(\d+)", (PUB / "index.html").read_text())
     assert len(nummers) == 9 and len(set(nummers)) == 1, f"nummer in sw.js en index.html verschilt: {nummers}"
@@ -878,7 +972,7 @@ def main():
     url = f"http://127.0.0.1:{srv.server_address[1]}/"
     fouten = []
     pool = concurrent.futures.ProcessPoolExecutor(4, multiprocessing.get_context("spawn"))
-    taken = [(f.__name__, taal, pool.submit(f, url, taal)) for f in (grammatica, uitspraak, ook_juist, statistiek, nieuwjaar, feestdagen, poll) for taal in TALEN] + [(f.__name__, "nl", pool.submit(f, url, "nl")) for f in (herhaling, spelers)]
+    taken = [(f.__name__, taal, pool.submit(f, url, taal)) for f in (grammatica, uitspraak, ook_juist, statistiek, nieuwjaar, feestdagen, poll) for taal in TALEN] + [(f.__name__, "nl", pool.submit(f, url, "nl")) for f in (herhaling, spelers, bijwerken)]
     with sync_playwright() as p:
         b = p.chromium.launch()
         for taal in TALEN:
@@ -1258,7 +1352,7 @@ def main():
                 g.reload()
                 tekst = g.inner_text("#dlg")
                 assert all(x in tekst for x in ("9", "25", "4", "olvasnom kell", ["Halfgevorderd", "Intermédiaire", "Intermediate", "Mittelstufe", "Средний", "Srednji", "Средњи"][i])), tekst
-                assert g.locator("#dlg li").count() == 8 and g.evaluate("document.querySelector('#dlg').scrollTop") == 0
+                assert g.locator("#dlg li").count() == 9 and g.evaluate("document.querySelector('#dlg').scrollTop") == 0
                 assert g.evaluate("(x=>x.scrollWidth<=x.clientWidth)(document.querySelector('#dlg'))")
                 g.click(f"#dlg [data-go={knop}]")
                 assert not g.is_visible("#dlg") and g.is_visible("[data-set=level]") == (knop == "nwGo")
@@ -1278,10 +1372,10 @@ def main():
             metwoorden(c, erbij)
             nieuw = [("Russisch en Servisch", "vertaling"), ("Russe et serbe", "traduction"), ("Russian and Serbian", "translation"), ("Russisch und Serbisch", "Übersetzung"), ("Русский и сербский", "перевода"), ("Ruski i srpski", "prevoda"), ("Руски и српски", "превода")][i]
             ook = ['kérdezni', 'kérni'] if taal in ('nl', 'fr', 'en') else ['krumpli', 'burgonya']
-            for nw, punten in ((3, 1), (2, 4), (1, 6)):
+            for nw, punten in ((4, 1), (3, 2), (2, 5), (1, 7)):
                 zet(nw, 0)
                 tekst = g.inner_text("#dlg")
-                assert all(x in tekst for x in ook) and all((x in tekst) == (nw < 3) for x in nieuw) and (nw == 3 or re.search(r"\b\d+\b", tekst)) and all((x in tekst) == (nw == 1) for x in hint) and "olvasnom kell" not in tekst, tekst
+                assert "Toldi" in tekst and all((x in tekst) == (nw < 4) for x in ook) and all((x in tekst) == (nw < 3) for x in nieuw) and (nw > 2 or re.search(r"\b\d+\b", tekst)) and all((x in tekst) == (nw == 1) for x in hint) and "olvasnom kell" not in tekst, tekst
                 assert g.locator("#dlg li").count() == punten and g.locator("#dlg .acts button").count() == 1
                 assert g.evaluate("(x=>x.scrollWidth<=x.clientWidth)(document.querySelector('#dlg'))"), taal
                 g.click("#dlg [data-go=close]")
