@@ -432,7 +432,7 @@ def ook_juist(url, taal):
             g.evaluate("""([k,n,lang])=>{const w=Object.fromEntries(THEMES.flatMap(t=>t.words).map(w=>[w[0],[2,w[0]===k?0:1e9]]));
 localStorage.toldi1=JSON.stringify({lang,level:4,nw:1,tour:1,ind:1,off:CHAPTERS.map(c=>c.n).filter(x=>n&&x!==n),w,g:n?{[k]:[2,0]}:{}})}""", [k, z[1] if z else 0, taal])
             kop = re.sub(r"\[.*\]", "…", z[0][0]) if z else in_taal(next(w for w in woorden if w[0] == k)[1:], TALEN.index(taal))
-            for _ in range(9):  # een woord komt soms in de andere richting: dan opnieuw
+            for _ in range(40):  # een woord komt één keer op de drie in de andere richting: dan opnieuw; met 9 pogingen faalde zo ongeveer één op de honderd testruns
                 g.reload()
                 g.click("[data-go=all]")
                 while g.query_selector("#quiz"):
