@@ -1,6 +1,8 @@
 /* Dagtellers van Toldi op Cloudflare. Bewaart alleen aantallen per dag: geen naam, nummer, IP-adres of toestel.
    /cijfers?code=… toont de aantallen; de code staat alleen in de databank, in de tabel instelling. */
 const SITE = 'https://marcborghers-bit.github.io', SOORTEN = ['web', 'app', 'beurt'];
+/* poll over een betaalde, grotere Toldi: 'poll ja nl', in de tabel tellers; Servisch telt als één taal */
+const TALEN = { nl: 'Dutch', fr: 'French', en: 'English', de: 'German', ru: 'Russian', sr: 'Serbian' }, POLL = /^poll (ja|nee) (nl|fr|en|de|ru|sr)$/;
 /* 'antw' met vijf aantallen: vragen, juist, waarvan woorden, waarvan woorden juist, 'weet ik niet' (kolom hints). De app stuurt dit één keer per oefening. */
 const ANTW = /^antw (\d{1,3}) (\d{1,3}) (\d{1,3}) (\d{1,3}) (\d{1,3})$/;
 const vandaag = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Brussels' }).format(new Date());
@@ -23,12 +25,17 @@ async function cijfers(env, code) {
   const arij = (naam, r) => `<tr><th scope="row">${naam}</th>${[(r?.vragen ?? 0).toLocaleString('en-GB'), (r?.juist ?? 0).toLocaleString('en-GB') + '<br>' + pct(r?.juist, r?.vragen), pct(r?.woorden_juist, r?.woorden), pct(r?.juist - r?.woorden_juist, r?.vragen - r?.woorden), (r?.hints ?? 0).toLocaleString('en-GB')].map(x => `<td>${x}</td>`).join('')}</tr>`;
   let arijen = '';
   for (let i = 0; i < 60 && terug(dag, i) >= (asom.dag ?? dag); i++) arijen += arij(i ? datum(terug(dag, i), { weekday: 'short' }) : 'Today', antw[terug(dag, i)]);
+  const poll = Object.fromEntries((await env.DB.prepare("SELECT soort, SUM(aantal) AS n FROM tellers WHERE soort LIKE 'poll %' GROUP BY soort").all()).results.map(r => [r.soort, r.n]));
+  const stem = (a, l) => l.reduce((n, x) => n + (poll[`poll ${a} ${x}`] ?? 0), 0);
+  const prij = (naam, l) => { const ja = stem('ja', l), nee = stem('nee', l); return `<tr><th scope="row">${naam}</th>${[ja, nee, ja + nee].map(n => `<td>${n.toLocaleString('en-GB')}</td>`).join('')}<td>${pct(ja, ja + nee)}</td></tr>`; };
   return new Response(`<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Toldi statistics</title>
 <style>:root{color-scheme:light dark}body{font:17px/1.5 system-ui,sans-serif;max-width:640px;margin:auto;padding:16px;background:light-dark(#fff,#12201a);color:light-dark(#1a2620,#eef5f0)}h1{font-size:26px;line-height:1.2;margin:8px 0}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:8px 4px;text-align:right;border-bottom:1px solid light-dark(#c9d8ce,#3a5647)}th:first-child{text-align:left}thead th{vertical-align:bottom;line-height:1.2}tbody th{font-weight:400}tbody tr:first-child>*{font-weight:700;background:light-dark(#eaf3ed,#1e372b)}ul{padding-left:1.2em}h2{font-size:21px;margin:28px 0 4px}.a{font-size:15px}.a th,.a td{padding-inline:3px}</style>
 <h1>Toldi statistics</h1><h2>Usage</h2><table><thead><tr><th scope="col">Day</th><th scope="col">New in browser</th><th scope="col">New as app</th><th scope="col">Practice sessions</th></tr></thead><tbody>${rij('Total' + (som.dag ? ` since ${datum(som.dag, { year: 'numeric' })}` : ''), som)}${rijen}</tbody></table>
 <ul><li><b>New in browser:</b> devices that opened Toldi on the website for the first time.</li><li><b>New as app:</b> devices that opened Toldi from its icon for the first time. A device that opened the website first can count in both columns.</li><li><b>Practice session:</b> at least one exercise was started. Starting an exercise more than half an hour after the previous one begins a new session.</li></ul>
 <h2>Answers</h2><table class="a"><thead><tr><th scope="col">Day</th><th scope="col">Ques&shy;tions</th><th scope="col">Correct</th><th scope="col">Words</th><th scope="col">Gram&shy;mar</th><th scope="col">Don’t know</th></tr></thead><tbody>${arij('Total' + (asom.dag ? ` since ${datum(asom.dag)}` : ''), asom)}${arijen}</tbody></table>
 <ul><li><b>Questions:</b> each question counts once per exercise, including in the placement test. A repeat after a mistake does not count again.</li><li><b>Correct:</b> number and percentage right first time, as on the scoreboard. A missing accent counts as not correct; an answer after a hint can be correct.</li><li><b>Words and Grammar:</b> the percentage right first time.</li><li><b>Don’t know:</b> questions given up without an answer. Hints are not counted.</li></ul>
+<h2>Poll: €5 a month for a bigger Toldi?</h2><table><thead><tr><th scope="col">Language</th><th scope="col">Yes</th><th scope="col">No</th><th scope="col">Total</th><th scope="col">% yes</th></tr></thead><tbody>${prij('All languages', Object.keys(TALEN))}${Object.entries(TALEN).map(([k, n]) => prij(n, [k])).join('')}</tbody></table>
+<ul><li>Shown once per device, after practising on at least three days. Closing it without an answer is not counted.</li></ul>
 <p>These figures are estimates. Removing the app does not lower the count, and reinstalling it counts again. Practice sessions started offline are not counted; answers given offline are sent later.</p></html>`, { headers: kop });
 }
 
@@ -43,7 +50,7 @@ export default {
     if (+req.headers.get('Content-Length') > 30) return uit(413);
     const soort = await req.text();
     const m = ANTW.exec(soort);
-    if (!m && !SOORTEN.includes(soort)) return uit(400);
+    if (!m && !SOORTEN.includes(soort) && !POLL.test(soort)) return uit(400);
     // houdt één toestel tegen dat blijft sturen, zodat de gratis daglimiet voor alle apps samen overeind blijft; het IP-adres wordt niet bewaard
     if (!(await env.REM.limit({ key: req.headers.get('CF-Connecting-IP') ?? '' })).success) return uit(429);
     if (m) {
