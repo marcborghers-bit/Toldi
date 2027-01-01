@@ -1,7 +1,7 @@
 /* Ook juist: andere juiste antwoorden bij een vraag waar je zelf schrijft. De app rekent ze volledig goed en toont daarna het antwoord uit de leerstof.
    De sleutel is het Hongaarse woord uit data.js, of de volledige zin uit grammar.js met het juiste antwoord erin.
    Een ! ervoor: een oudere of streekgebonden vorm; de app zegt er dan bij wat vandaag gewoon is.
-   Een vorm die hier staat, mag geen fout antwoord zijn in grammar.js en geen eigen woord in data.js. */
+   Een vorm die hier staat, mag geen fout antwoord zijn in grammar.js. Bij een woord mag ze ook geen eigen woord zijn in data.js. */
 const ALSO={
 /* woorden */
 'jó napot':['jó napot kívánok'],
@@ -16,6 +16,7 @@ const ALSO={
 'autó':['kocsi'],
 'gyógyszertár':['patika'],
 'csokoládé':['csoki'],
+'éjszaka':['éj'],
 'fagylalt':['fagyi'],
 'lekvár':['dzsem'],
 'gyerek':['gyermek'],
@@ -43,6 +44,7 @@ const ALSO={
 'kerékpár':['bicikli'],
 'repülő':['repülőgép'],
 'repülőtér':['reptér'],
+'kalauz':['jegyellenőr','ellenőr'],
 'diák':['tanuló'],
 'futball':['foci','labdarúgás'],
 'fénykép':['fotó'],
@@ -65,5 +67,33 @@ const ALSO={
 'Anna, felkapcsolnád a lámpát?':['fölkapcsolnád'],
 'Felhívjam Annát?':['fölhívjam'],
 'Nehéz ilyen korán felkelnem.':['fölkelnem'],
-'Adj egy tollat, hogy felírjam a számot!':['fölírjam']
+'Adj egy tollat, hogy felírjam a számot!':['fölírjam'],
+/* moeten en mogen: de vertaling noemt een persoon (we, je), dus de vorm met persoon kan ook */
+'Mikor kell indulni?':['indulnunk'],
+'Tejet kell venni.':['vennünk'],
+'Sokat kell tanulni.':['tanulnod'],
+'Ebben a tóban nem szabad úszni.':['úsznod'],
+'Szabad itt fényképezni?':['fényképezned'],
+/* omgekeerd: de infinitief zonder persoon kan ook, maar alleen als de zin zelf al zegt over wie het gaat */
+'Annának haza kell mennie.':['menni'],
+'Péternek ma sokat kell dolgoznia.':['dolgozni'],
+'Sietnünk kell, mert elkésünk.':['sietni'],
+'Gyerekek, kezet kell mosnotok!':['mosni'],
+'Nektek is jönnötök kell!':['jönni'],
+'A szüleimnek sokat kell dolgozniuk.':['dolgozni'],
+'A vendégeknek is enniük kell valamit.':['enni'],
+'Annának nem sikerült elaludnia.':['elaludni'],
+/* lehet: volgens de nalezer kan de vorm met persoon hier ook */
+'Itt nem lehet beszélgetni.':['beszélgetned'],
+'Hol lehet vásárolni?':['vásárolnod'],
+'A parkban futni is lehet.':['futnod'],
+/* na -m en -d mag de -t van het lijdend voorwerp wegvallen */
+'A kulcsomat keresem.':['kulcsom'],
+'Hol veszed a kenyeredet?':['kenyered']
+};
+/* Ook juist in één taal: daar heeft één woord twee betekenissen, met in het Hongaars elk een eigen woord. Per taal: het woord uit data.js, het andere woord en het verschil, uitgelegd in die taal */
+const ALSO_TAAL={
+nl:{'csak':{'egyedül':'Csak betekent ‘slechts’, egyedül betekent ‘zonder anderen’.'},'nagyon':{'egész':'Nagyon is ‘erg’ (heel mooi), egész is ‘volledig’ (de hele week).'},'kérdezni':{'kérni':'Kérdezni is iets willen weten, kérni is om iets vragen.'}},
+fr:{'kérdezni':{'kérni':'Kérdezni, c’est poser une question ; kérni, c’est demander à recevoir quelque chose.'}},
+en:{'kérdezni':{'kérni':'Kérdezni is to ask a question, kérni is to ask for something.'}}
 };
