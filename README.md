@@ -32,6 +32,8 @@ Werkwoorden staan er met de infinitief en de woordenboekvorm: aláírni (aláír
 
 `dienst/worker.js` draait als Cloudflare Worker `toldi`, met een D1-databank `toldi` onder de naam `DB` (tabellen in `dienst/schema.sql`). Hij bewaart per dag alleen drie aantallen: nieuwe toestellen in de browser, nieuwe toestellen met de app en oefenbeurten. Na een half uur pauze begint een nieuwe beurt. Daarnaast bewaart hij per dag het aantal vragen, juiste antwoorden, vragen over woorden en hoe vaak iemand ‘Weet ik niet’ koos (kolom `hints`). De app stuurt die antwoorden in één bericht per oefening, zodat het gebruik ruim onder de gratis daglimiet van Cloudflare blijft (100.000 verzoeken en 100.000 geschreven rijen, voor alle apps op het account samen). De koppeling `REM` laat per adres hoogstens 60 meldingen per minuut toe. Bekijken kan op `https://toldi.getallenstraat.workers.dev/cijfers?code=…`. De code staat alleen in de databank `toldi`, in de tabel `instelling` bij `cijfers`; zet ze nooit in deze openbare repository. Vervang de code daar om de oude link te sluiten.
 
+De poll over een betaalde, grotere Toldi (`poll` in `public/index.html`) stuurt alleen ja of nee en de taal, zoals `poll ja nl`. Dat staat in dezelfde tabel `tellers`; de cijferpagina toont de aantallen per taal.
+
 Een wijziging in `dienst/` gaat niet vanzelf online, maar wordt apart op Cloudflare gezet.
 
 Het adres van de dienst staat bij `DIENST` in `public/index.html`. Alleen de echte site telt; lokaal uitproberen telt niet mee.
