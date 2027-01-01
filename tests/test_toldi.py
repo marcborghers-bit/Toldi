@@ -705,7 +705,37 @@ def poll(url, taal):
         assert not open_()
         zet(fb=0)  # eerst het andere bericht
         assert not open_() and g.is_visible("#dlg")
-        g.reload()
+        g.click("#dlg button[data-go=close]")  # de poll volgt zodra het andere bericht dicht is
+        g.wait_for_function("document.querySelector('#dlg.poll[open]')")
+        # Toldi bleef openstaan en de derde oefendag begint: geen poll midden in een oefening, wel op het beginscherm bij het terugkeren
+        zet(p={"20000": 3, "20001": 2})
+        terug = lambda: g.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+        g.click("[data-go=all]")
+        for _ in range(8):
+            if len(lees(g)["p"]) == 3:
+                break
+            g.click("#idk" if g.query_selector("#idk") else "#go")
+        assert len(lees(g)["p"]) == 3
+        terug()
+        assert not open_()
+        g.click("#home")
+        terug()
+        assert open_()
+        # op 1 januari: na de nieuwjaarswens
+        h = venster(b, nieuwjaar=True, locale=taal, timezone_id="Europe/Brussels", service_workers="block", reduced_motion="reduce")
+        h.add_init_script("self.DIENST='https://dienst.test'")
+        h.route("https://dienst.test/tel", lambda r: r.fulfill(status=204, headers={"Access-Control-Allow-Origin": "*"}))
+        k = h.new_page()
+        k.on("pageerror", lambda e: fouten.append(str(e)))
+        k.clock.install(time=datetime.datetime(2027, 1, 1, 12, tzinfo=datetime.timezone.utc))
+        k.goto(url)
+        k.evaluate("localStorage.toldi1=JSON.stringify({level:2,tour:1,nw:9,fb:1,w:{},g:{},p:{20000:1,20001:1,20002:1},tel:{}})")
+        k.reload()
+        assert k.is_visible("#ujev") and not k.is_visible("#dlg")
+        k.click("#ujx")
+        k.wait_for_selector("#dlg.poll[open]")
+        h.close()
+        zet()
         assert open_()
         tekst = g.inner_text("#dlg")
         assert "MP3" in tekst.upper() and "5" in tekst and not re.search(r"_|undefined|\|", tekst), tekst
