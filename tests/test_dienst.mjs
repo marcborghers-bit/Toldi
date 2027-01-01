@@ -43,6 +43,7 @@ db.exec("INSERT INTO tellers SELECT date(dag, '-2 day'), 'beurt', 1234 FROM tell
 const [status, html] = await pagina('?code=geheim');
 const cellen = [...html.matchAll(/<tr><th scope="row">(.*?)<\/th><td>([^<]*)<\/td><td>([^<]*)<\/td><td>([^<]*)<\/td><\/tr>/g)].map(m => m.slice(1));
 assert.equal(status, 200);
+assert.match(html, /Updated at \d\d:\d\d\./);
 const antw = [...html.matchAll(/<tr><th scope="row">([^<]*)<\/th>((?:<td>[^<]*(?:<br>[^<]*)?<\/td>){5})<\/tr>/g)].map(x => x[2].match(/[^<>]+(?=<)/g).filter(y => !/^\/?(td|br)$/.test(y)));
 assert.deepEqual(antw.slice(0, 2), [['15', '8', '53%', '83%', '33%', '6'], ['15', '8', '53%', '83%', '33%', '6']]);
 assert.deepEqual(cellen.map(c => c.slice(1)), [['1', '1', '1,236'], ['1', '1', '2'], ['0', '0', '0'], ['0', '0', '1,234']]);
