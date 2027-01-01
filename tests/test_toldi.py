@@ -681,6 +681,60 @@ def feestdagen(url, taal):
     return fouten
 
 
+def poll(url, taal):
+    """Poll over een grotere Toldi: één keer, pas na drie dagen oefenen, nooit samen met een ander bericht; het antwoord gaat met de taal naar de dienst en wordt bewaard als dat niet lukt."""
+    fouten, gemeld, status = [], [], [204]
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        c = venster(b, groep=True, viewport={"width": 320, "height": 568}, locale=taal, service_workers="block")
+        c.add_init_script("self.DIENST='https://dienst.test'")
+
+        def dienst(r):
+            if r.request.post_data.startswith("poll"):
+                gemeld.append(r.request.post_data)
+            r.fulfill(status=status[0], headers={"Access-Control-Allow-Origin": "*"})
+        c.route("https://dienst.test/tel", dienst)
+        g = c.new_page()
+        g.on("pageerror", lambda e: fouten.append(str(e)))
+        g.goto(url)
+        zet = lambda **d: (g.evaluate("d=>localStorage.toldi1=JSON.stringify(d)", {"lang": taal, "level": 2, "tour": 1, "nw": 9, "fb": 1, "w": {}, "g": {}, "p": {"20000": 3, "20001": 2, "20002": 4}, "tel": {"web": 1}, **d}), g.reload())
+        open_ = lambda: g.locator("#dlg.poll[open]").count() == 1
+        zet(p={"20000": 3, "20001": 2})
+        assert not open_() and "pl" not in lees(g)
+        zet(fb=0)  # eerst het andere bericht
+        assert not open_() and g.is_visible("#dlg")
+        g.reload()
+        assert open_()
+        tekst = g.inner_text("#dlg")
+        assert "MP3" in tekst.upper() and "5" in tekst and not re.search(r"_|undefined|\|", tekst), tekst
+        assert g.evaluate("(()=>{const q=document.getElementById('dlg'),r=x=>x.getBoundingClientRect();return q.scrollTop===0&&q.scrollWidth===q.clientWidth&&[...q.querySelectorAll('button')].every(x=>r(x).bottom<=innerHeight&&r(x).height>=44&&x.scrollWidth<=x.clientWidth)})()")
+        g.mouse.click(2, 2)  # naast de poll tikken sluit ze niet
+        assert open_()
+        status[0] = 500
+        g.click("[data-go=pja]")
+        g.wait_for_timeout(200)
+        code = taal[:2]
+        assert gemeld == [f"poll ja {code}"] and open_() and g.locator("#dlg button").count() == 1
+        g.click("#dlg [data-go=close]")
+        g.wait_for_function("!document.querySelector('#dlg.poll')")
+        status[0] = 204
+        g.reload()
+        g.wait_for_timeout(200)
+        g.reload()
+        g.wait_for_timeout(200)
+        assert gemeld == [f"poll ja {code}"] * 2 and not g.is_visible("#dlg") and "p" not in lees(g)["tel"], gemeld
+        zet()
+        g.click("#dlg [data-go=pnee]")
+        g.wait_for_timeout(200)
+        assert gemeld[2:] == [f"poll nee {code}"], gemeld
+        zet()
+        g.click("#dlg [data-go=close]")
+        g.reload()
+        assert not g.is_visible("#dlg") and len(gemeld) == 3
+        b.close()
+    return fouten
+
+
 def herhaling(url, taal):
     """Hoe vaak een vraag terugkomt: de pauzes, nieuw naast herhaling, en dezelfde dag zo weinig mogelijk hetzelfde."""
     fouten = []
@@ -723,7 +777,7 @@ def main():
     url = f"http://127.0.0.1:{srv.server_address[1]}/"
     fouten = []
     pool = concurrent.futures.ProcessPoolExecutor(4, multiprocessing.get_context("spawn"))
-    taken = [(f.__name__, taal, pool.submit(f, url, taal)) for f in (grammatica, uitspraak, ook_juist, statistiek, nieuwjaar, feestdagen) for taal in TALEN] + [("herhaling", "nl", pool.submit(herhaling, url, "nl"))]
+    taken = [(f.__name__, taal, pool.submit(f, url, taal)) for f in (grammatica, uitspraak, ook_juist, statistiek, nieuwjaar, feestdagen, poll) for taal in TALEN] + [("herhaling", "nl", pool.submit(herhaling, url, "nl"))]
     with sync_playwright() as p:
         b = p.chromium.launch()
         for taal in TALEN:
