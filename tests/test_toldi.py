@@ -701,8 +701,14 @@ def poll(url, taal):
         open_ = lambda: g.locator("#dlg.poll[open]").count() == 1
         zet(p={"20000": 3, "20001": 2})
         assert not open_() and "pl" not in lees(g)
-        zet(pl=1)  # gezien in een oudere versie: niet opnieuw vanzelf
-        assert not open_()
+        for pl, weer in ((1, True), ("nl", False), (2, False), (3, False)):  # 1: gezien in versie 46-48, krijgt hem opnieuw
+            zet(pl=pl)
+            assert open_() == weer, pl
+        # via een voortgangsbestand: wie elders koos, krijgt de vraag hier niet opnieuw; wie ze in versie 46-48 alleen zag, wel
+        for hier, elders, na in ((None, "nl", 3), (1, "nl", 3), (1, 3, 3), ("fr", "nl", "fr"), ("fr", 2, 2), (2, "nl", 2), (None, 1, None), (2, 1, 2)):
+            zet(**({"pl": hier} if hier else {}))
+            assert g.evaluate("pl=>merge({toldi:1,w:{},g:{},p:{},pl})", elders)
+            assert lees(g).get("pl") == na, (hier, elders)
         zet(fb=0)  # eerst het andere bericht
         assert not open_() and g.is_visible("#dlg")
         g.click("#dlg button[data-go=close]")  # de poll volgt zodra het andere bericht dicht is
