@@ -34,6 +34,8 @@ Werkwoorden staan er met de infinitief en de woordenboekvorm: aláírni (aláír
 
 De poll over een betaalde, grotere Toldi (`poll` in `public/index.html`) stuurt alleen ja, nee of later (‘Niet nu’) en de taal, zoals `poll ja nl`. Dat staat in dezelfde tabel `tellers`; de cijferpagina toont de aantallen per taal.
 
+Spelers zijn verschillende toestellen die oefenen. Elk toestel houdt zelf bij wanneer het zich laatst meldde en stuurt bij de eerste oefening van de dag alleen zijn taal en of het die dag, die maand of voor het eerst oefent, zoals `speler nl 2`. De tabel `spelers` bewaart enkel aantallen per periode en taal.
+
 Een wijziging in `dienst/` gaat niet vanzelf online, maar wordt apart op Cloudflare gezet.
 
 Het adres van de dienst staat bij `DIENST` in `public/index.html`. Alleen de echte site telt; lokaal uitproberen telt niet mee.
