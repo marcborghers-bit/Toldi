@@ -739,6 +739,21 @@ def luister(url, taal):
         les = g.evaluate("[LTX,LES]")
         assert all(len(x) == 6 and all(x) for x in les[0].values())
         assert all(isinstance(x, (int, float, str)) or len(x) == 6 and all(x) for l in les[1].values() for x in l)
+        # lessen.js: elk onderwerp van onderdeel 1 tot 8 heeft een les; elke regel staat in zes talen, met Hongaars apart
+        lessen, vast, zonder, onderw = g.evaluate("[LES,LESV,LESZ,CHAPTERS.flatMap(c=>c.topics.map(x=>[x.id,c.n]))]")
+        assert {x for x, n in onderw if n < 9} <= set(lessen) <= {x for x, _ in onderw} and set(zonder) <= set(lessen)
+        for naam, regels in [(k, v) for k, v in lessen.items() if k != "ban"] + [("vast", vast.values())]:
+            for x in regels:
+                if x[0] == "@":
+                    assert x[1:] in vast, (naam, x)
+                elif x[0] == "#":
+                    float(x[1:])
+                elif x[0] == "=":
+                    assert x.startswith("= ") and all(x[2:].split(" / ")) and "|" not in x, (naam, x)
+                else:
+                    delen = x.split("|")
+                    assert len(delen) == 6 and all(y.strip() for y in delen) and not re.search(r"[()/<>&]", x), (naam, x)
+                    assert not any(re.search("[а-яё]", y.lower()) for j, y in enumerate(delen) if j != 4), (naam, x)
         for taal in TALEN:
             begin(taal)
             assert g.evaluate("document.documentElement.scrollWidth") <= 320, taal
@@ -748,6 +763,14 @@ def luister(url, taal):
         g.click("[data-lu=stem]")
         klaar()
         assert g.inner_text("#lsm") == "De stemmen zijn klaar."
+        # de grammatica per onderdeel: alles tegelijk aan en uit, en één onderwerp
+        assert g.locator("#lsk details").count() == 8 and not g.is_visible("[name=ls][value=ban]")
+        g.click("#lsk details[data-h='1'] summary")
+        g.check("[name=lsh][value='1']")
+        assert g.locator("#lsk details[data-h='1'] [name=ls]:checked").count() == 15 and g.inner_text("#lsg1") == "15 van 15 gekozen"
+        g.uncheck("[name=lsh][value='1']")
+        assert g.inner_text("#lsg1") == "" and g.locator("[name=ls]:checked").count() == 1
+        g.click("#lsk details[data-h='4'] summary")
         for x in ("ban", "kleur"):
             g.check(f"[name=ls][value={x}]")
         g.click("[data-lu=maak]")
@@ -799,6 +822,23 @@ def luister(url, taal):
         g.wait_for_selector("#lsl li")
         g.locator("[data-lu=wis]").first.click()
         g.wait_for_function("document.querySelectorAll('#lsl li').length===2&&document.querySelectorAll('#lsq li').length===2")
+        # meer dan één tegelijk verwijderen; annuleren doet niets
+        g.click("[data-lu=sel]")
+        assert g.is_disabled("#lszd")
+        g.click("[data-lu=selA]")
+        assert g.inner_text("#lszd") == "Verwijderen (2)" and g.inner_text("#lsza") == "Niets selecteren"
+        g.click("[data-lu=selX]")
+        assert g.locator("#lsl [data-lu=geef]").count() == 2
+        g.click("[data-lu=sel]")
+        g.locator("[name=lsz]").first.check()
+        assert g.inner_text("#lszd") == "Verwijderen (1)"
+        g.locator("[name=lsz]").nth(1).check()
+        g.click("#lszd")
+        g.wait_for_function("!document.querySelector('#lsl li')&&!document.querySelector('#lsq li')&&!document.querySelector('#lsc')")
+        g.reload()
+        g.click("[data-go=luister]")
+        g.wait_for_timeout(300)
+        assert g.locator("#lsl li").count() == 0
         g.click("#cog")
         with g.expect_download() as d:
             g.click("[data-go=out]")
@@ -825,7 +865,7 @@ def luister(url, taal):
 
 def main():
     nummers = re.findall(r"toldi-v(\d+)", (PUB / "sw.js").read_text()) + re.findall(r"\.js\?v=(\d+)", (PUB / "index.html").read_text())
-    assert len(nummers) == 10 and len(set(nummers)) == 1, f"nummer in sw.js en index.html verschilt: {nummers}"
+    assert len(nummers) == 11 and len(set(nummers)) == 1, f"nummer in sw.js en index.html verschilt: {nummers}"
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Stil, directory=str(PUB)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{srv.server_address[1]}/"

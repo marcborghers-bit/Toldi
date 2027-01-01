@@ -1,5 +1,5 @@
 /* Luisteren: Toldi maakt op het toestel zelf MP3's van woorden en uitleg, en speelt ze af in een wachtrij. De stemmen zelf staan in de map stem/ beschreven.
-   LES: gesproken uitleg bij een grammaticaonderwerp. Een regel is een tekst in nl, fr, en, de, ru, sr, een Hongaarse tekst, of een pauze in seconden. Schrijf voor het oor: geen tabellen, en Hongaars altijd als eigen regel.
+   LES: gesproken uitleg bij een grammaticaonderwerp; alleen ‘in’ (ban) staat hier, de andere staan in lessen.js. Een regel is een tekst in nl, fr, en, de, ru, sr, een Hongaarse tekst, of een pauze in seconden. Schrijf voor het oor: geen tabellen, en Hongaars altijd als eigen regel.
    SPREEK: hoe een vertaling klinkt, als dat anders is dan hoe ze geschreven staat. */
 const LUV=(document.currentScript?.src||'').split('?')[1]||'';
 const LES={
@@ -62,7 +62,10 @@ stm3:['Tik op de knop en laat Toldi open tot er ‘De stemmen zijn klaar’ staa
 stmB:['Stemmen ophalen','Télécharger les voix','Get the voices','Stimmen laden','Скачать голоса','Preuzmi glasove'],stmN:['{n} van {m} MB','{n} sur {m} Mo','{n} of {m} MB','{n} von {m} MB','{n} из {m} МБ','{n} od {m} _MB_'],
 stmGo:['De stemmen starten …','Démarrage des voix…','Starting the voices…','Die Stimmen werden gestartet …','Голоса запускаются…','Glasovi se pokreću…'],stmOk:['De stemmen zijn klaar.','Les voix sont prêtes.','The voices are ready.','Die Stimmen sind bereit.','Голоса готовы.','Glasovi su spremni.'],
 lsTo:['Kies wat je wilt horen','Choisissez ce que vous voulez entendre','Choose what to hear','Wählen Sie, was Sie hören möchten','Выберите, что хотите слушать','Izaberite šta želite da čujete'],
-lsGr:['Uitleg met oefening','Explication avec exercice','Explanation with practice','Erklärung mit Übung','Объяснение с упражнением','Objašnjenje sa vežbom'],lsW:['{n} woorden','{n} mots','{n} words','{n} Wörter','Слов: {n}','Reči: {n}'],lsHeb:['gemaakt','créé','made','erstellt','готово','napravljeno'],
+lsGr:['Gesproken uitleg met voorbeelden en een oefening.','Explication parlée avec des exemples et un exercice.','Spoken explanation with examples and practice.','Gesprochene Erklärung mit Beispielen und einer Übung.','Устное объяснение с примерами и упражнением.','Govorno objašnjenje sa primerima i vežbom.'],
+lsHeel:['Heel dit onderdeel','Toute cette partie','This whole part','Der ganze Teil','Весь раздел','Ceo ovaj deo'],lsGek:['{n} van {m} gekozen','{n} sur {m} choisis','{n} of {m} chosen','{n} von {m} gewählt','Выбрано: {n} из {m}','Izabrano: {n} od {m}'],
+lsSel:['Selecteren om te verwijderen','Sélectionner pour supprimer','Select to delete','Zum Löschen auswählen','Выбрать для удаления','Izaberi za brisanje'],lsSelA:['Alles selecteren','Tout sélectionner','Select all','Alle auswählen','Выбрать все','Izaberi sve'],lsSelN:['Niets selecteren','Ne rien sélectionner','Select none','Keine auswählen','Снять выделение','Poništi izbor'],lsSelX:['Annuleren','Annuler','Cancel','Abbrechen','Отмена','Otkaži'],
+lsDelN:['Verwijderen ({n})','Supprimer ({n})','Delete ({n})','Löschen ({n})','Удалить ({n})','Obriši ({n})'],lsW:['{n} woorden','{n} mots','{n} words','{n} Wörter','Слов: {n}','Reči: {n}'],lsHeb:['gemaakt','créé','made','erstellt','готово','napravljeno'],
 lsEx:['Met een voorbeeldzin bij elk woord','Avec une phrase d’exemple pour chaque mot','With an example sentence for each word','Mit einem Beispielsatz zu jedem Wort','С примером к каждому слову','Sa primerom uz svaku reč'],lsExP:['Zonder zinnen is een MP3 ruim twee keer zo snel klaar.','Sans les phrases, un MP3 est prêt plus de deux fois plus vite.','Without sentences, an MP3 is ready more than twice as fast.','Ohne Sätze ist eine MP3 mehr als doppelt so schnell fertig.','Без примеров MP3 готов более чем вдвое быстрее.','Bez rečenica je _MP3_ gotov više nego dvostruko brže.'],
 lsMake:['Maken','Créer','Make','Erstellen','Создать','Napravi'],lsMakeP:['Laat Toldi open en vergrendel je scherm niet zolang het bezig is.','Laissez Toldi ouvert et ne verrouillez pas l’écran pendant la création.','Keep Toldi open and don’t lock your screen while it’s working.','Lassen Sie Toldi geöffnet und sperren Sie den Bildschirm nicht, solange es arbeitet.','Не закрывайте Toldi и не блокируйте экран, пока идёт работа.','Ostavite _Toldi_ otvoren i ne zaključavajte ekran dok radi.'],
 lsSom:['MP3’s: {n}, samen ongeveer {m} min werk','MP3 : {n}, environ {m} min au total','MP3s: {n}, about {m} min in all','MP3s: {n}, insgesamt etwa {m} Min.','MP3: {n}, всего около {m} мин','_MP3_: {n}, ukupno oko {m} min'],lsSom0:['Kies minstens één onderwerp.','Choisissez au moins un thème.','Choose at least one topic.','Wählen Sie mindestens ein Thema.','Выберите хотя бы одну тему.','Izaberite bar jednu temu.'],
@@ -83,9 +86,11 @@ zgE:['Dat was alles.','C’est tout.','That was everything.','Das war alles.','�
 nw10:['<b>Luisteren</b>: maak zelf MP3’s van woorden en uitleg, en speel ze na elkaar af, bijvoorbeeld in de auto.','<b>Écouter</b> : créez vos propres MP3 de mots et d’explications, et écoutez-les à la suite, par exemple en voiture.','<b>Listen</b>: make your own MP3s of words and explanations, and play them one after another, for example in the car.','<b>Hören</b>: Erstellen Sie eigene MP3s aus Wörtern und Erklärungen und spielen Sie sie nacheinander ab, zum Beispiel im Auto.','<b>Слушать</b>: создавайте свои MP3 со словами и объяснениями и слушайте их подряд, например в машине.','<b>Slušanje</b>: napravite sami _MP3_ datoteke sa rečima i objašnjenjima i puštajte ih jednu za drugom, na primer u kolima.']
 };
 /* de pagina en de speler. d.lu: de keuzes op dit toestel: q wachtrij, sh shuffle, rep herhalen (0 uit, 1 deze, 2 alles), on gekozen onderwerpen, ex met voorbeeldzin, per seconden werk per stukje tekst, st stemmen opgehaald */
-function luisteren({$,t,kies,d,save,esc,mix,show,geef,W,tr}){
+function luisteren({$,t,kies,d,save,esc,mix,show,geef,W,TOP}){
 const lu=d.lu=Object.assign({q:[],sh:0,rep:0,on:['familie'],ex:1,per:0,st:0},d.lu),open=()=>!!$('lsq'),taal=()=>d.lang.slice(0,2),ti=()=>['nl','fr','en','de','ru','sr'].indexOf(taal());
-const naam=x=>x==='ban'?t('rule'):kies(THEMES.find(y=>y.id===x)?.name||['','','','','','']),mm=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+/* een les bij de grammatica heet g.<onderwerp>, zodat ze nooit botst met een woordthema; ‘ban’ was de eerste en houdt haar naam */
+const lesvan=x=>x==='ban'?'ban':x.startsWith('g.')?x.slice(2):'',lesid=x=>x==='ban'?x:'g.'+x,LT=TOP.filter(x=>LES[x.id]),bestaat=x=>!!lesvan(x)&&!!LES[lesvan(x)]||hoeveel(x)>0;
+const naam=x=>lesvan(x)?kies(TOP.find(y=>y.id===lesvan(x)).name):kies(THEMES.find(y=>y.id===x)?.name||['','','','','','']),mm=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const IC=p=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">${p}</svg>`,LN=p=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const I={play:IC('<path d="M7 4v16l13-8z"/>'),pause:IC('<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>'),prev:IC('<path d="M5 5h3v14H5zM20 5v14L9 12z"/>'),next:IC('<path d="M16 5h3v14h-3zM4 5v14l11-7z"/>'),sh:LN('<path d="M3 7h3c5 0 7 10 12 10h3M3 17h3c2 0 3.5-1.5 5-4M14 9c1.2-1.4 2.4-2 4-2h3M18 4l3 3-3 3M18 14l3 3-3 3"/>'),rep:LN('<path d="M4 11V9a3 3 0 0 1 3-3h13M17 3l3 3-3 3M20 13v2a3 3 0 0 1-3 3H4M7 21l-3-3 3-3"/>'),up:LN('<path d="M12 19V5M6 11l6-6 6 6"/>'),x:LN('<path d="M6 6l12 12M18 6L6 18"/>'),bak:LN('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>'),plus:LN('<path d="M12 5v14M5 12h14"/>'),ok:LN('<path d="M5 13l4 4L19 7"/>'),save:LN('<path d="M12 4v11M8 11l4 4 4-4M5 20h14"/>')};
 
@@ -119,10 +124,16 @@ a.addEventListener('timeupdate',stand);a.addEventListener('ended',()=>{nu=0;a.cu
 const zeg=x=>x.replace(/_/g,'').replace(/(\p{L})\([^)]*\)/gu,'$1').replace(/ \(\d+\)/g,'').replace(/ \((.*?)\)/g,', $1').replace(/\//g,', ');
 const sleutel=x=>x.replace(/_/g,'');
 function regels(id,ex=lu.ex){const l=taal(),i=ti(),vt=x=>zeg(SPREEK[sleutel(x[i])]||x[i]);if(id==='ban')return LES.ban.map(x=>typeof x==='number'?x:typeof x==='string'?[x,'hu']:[x[i].replace(/_/g,''),l]);
+  if(lesvan(id))return les(lesvan(id),l,i);
   const r=[[zeg(THEMES.find(x=>x.id===id).name[i])+'.',l],.5,[LTX.zgW[i],l],1.2];
   for(const w of W.filter(w=>w.th===id)){const h=w.t;r.push([vt(w.tr),l],2.5,[h,'hu'],1.3,[h,'hu'],1);if(ex&&w.s){const z=w.s[0].replace(/[[\]]/g,'');r.push([z,'hu'],.7,[vt(w.s.slice(1)),l],.7,[z,'hu'],1)}r.push(.8)}
   return[...r,[LTX.zgE[i],l]]}
-const stukjes=id=>new Set(regels(id).filter(Array.isArray).map(String)).size,hoeveel=id=>id==='ban'?0:W.filter(w=>w.th===id).length;
+/* een les uit lessen.js: de uitleg, zes zinnen om te horen, en dezelfde zinnen in een andere volgorde om zelf te zeggen */
+function les(id,l,i){const r=[],uit=x=>r.push([x.split('|')[i].replace(/_/g,''),l],.5),gesprek=x=>x.replace(/–\s*/g,'').replace(/\s+([.?!])/g,'$1').replace(/\s+/g,' ').trim();
+  for(const x of LES[id])if(x[0]==='@')uit(LESV[x.slice(1)]);else if(x[0]==='#')r.push(+x.slice(1));else if(x[0]==='='){for(const h of x.slice(2).split(' / '))r.push([h,'hu'],.8);r.push(.4)}else uit(x);
+  if(!LESZ.includes(id)){const z=TOP.find(x=>x.id===id).items.slice(0,6).map(w=>[[gesprek(w.a+w.ans+w.b),'hu'],[gesprek(zeg(w.tr[i])),l]]);r.push(.4);uit(LESV.l);for(const[h,v]of z)r.push(h,.7,v,.7,h,1.4);uit(LESV.j);r.push(.6);for(const n of[2,0,4,1,5,3])if(z[n])r.push(z[n][1],4,z[n][0],1.2,z[n][0],1.6)}
+  return[...r,[LTX.zgE[i],l]]}
+const stukjes=id=>new Set(regels(id).filter(Array.isArray).map(String)).size,hoeveel=id=>lesvan(id)?0:W.filter(w=>w.th===id).length;
 
 /* maken: in een aparte draad (stem/worker.js), ook als je intussen iets anders doet in Toldi. Die draad vraagt ongeveer 500 MB geheugen en gaat daarom weg zodra het werk klaar is */
 let w=null,bezig=null,wacht=[],meld=['',''],stemB=0,slot=null;
@@ -134,7 +145,7 @@ const weg=()=>{w?.terminate();w=null},ververs=()=>{if(open())maak();teken()};
 function mis(x){bezig=null;wacht=[];stemB=0;weg();wakker();zegt(t(/^net/.test(x)?'lsNet':'lsErr'),'no');teken()}
 function haalStem(){stemB=1;wakker();try{navigator.storage?.persist?.().catch(()=>{})}catch{}zegt(t('stmGo'));werker().postMessage({do:'load'});teken()}
 function volgende(){const id=wacht.shift();if(!id){bezig=null;weg();wakker();zegt(t('lsOk'),'ok');ververs();return}
-  bezig={id,lang:taal(),n:stukjes(id),hv:hoeveel(id),ex:id==='ban'?1:lu.ex,nm:naam(id),p:0};werker().postMessage({do:'make',id,lines:regels(id)})}
+  bezig={id,lang:taal(),n:stukjes(id),hv:hoeveel(id),ex:lesvan(id)?1:lu.ex,nm:naam(id),p:0};werker().postMessage({do:'make',id,lines:regels(id)})}
 async function bericht({data:m}){
   if(m.at==='get'){zegt(t('stmN',{n:Math.round(m.got/1e6),m:Math.round(m.all/1e6)}));if($('lsp'))$('lsp').value=m.got/m.all}
   if(m.at==='start')zegt(t('stmGo'));
@@ -147,33 +158,43 @@ async function bericht({data:m}){
   if(m.at==='wiped'){lu.st=0;weg();save();zegt('');teken()}
   if(m.at==='error')mis(m.text)}
 
+/* selecteren om te verwijderen: null, of de gekozen MP3's */
+let sel=null;const zsel=()=>{const n=sel.size;$('lszd').textContent=t('lsDelN',{n});$('lszd').disabled=!n;$('lsza').textContent=t(n===mp.length?'lsSelN':'lsSelA')};
 /* schermdelen; teken() ververst wat kan veranderen en laat de rest staan */
 const knop=(lu,ic,x,id='',c='')=>`<button class="ic ${c}" data-lu="${lu}"${id?` data-id="${esc(id)}"`:''} aria-label="${esc(x)}" title="${esc(x)}">${ic}</button>`;
-function pagina(){show('luister');document.title='Toldi '+t('luis');klaar().then(ververs);
+function pagina(){show('luister');sel=null;document.title='Toldi '+t('luis');klaar().then(ververs);
   $('app').innerHTML=`<h2>${t('luis')}</h2><p>${t('luisP')}</p><div id="lss"></div><div id="lsq"></div><div id="lsl"></div><div id="lsn"></div>
   <h2>${t('lsH')}</h2><ol>${[1,2,3].map(i=>`<li>${t('lsH'+i)}</li>`).join('')}</ol><p class="kl">${t('lsPriv')}</p><p class="kl">${t('lsBron').replace('LAME','<a href="https://lame.sourceforge.io/" target="_blank" rel="noopener noreferrer">LAME</a>')}</p><div id="lsw"></div><div class="acts"><button data-go="home">${t('start')}</button></div>`;
   ververs()}
+const maat=f=>`<small>${mm(lang(f))} · ${(f.data.size/1e6).toFixed(1).replace('.',d.lang==='en'?'.':',')} MB</small>`;
 function teken(){if(!open())return;const q=rij(),f=vind(orde[nu]),foc=document.activeElement?.closest?.('[data-lu]'),fk=foc&&[foc.dataset.lu,foc.dataset.id];
   $('lss').innerHTML=f?`<div class="spl"><b id="lsc" aria-live="polite">${esc(titel(f))}</b><input id="lsb" type="range" min="0" max="1000" value="0" aria-label="${esc(titel(f))}"><small id="lst"></small><div class="kn">${knop('prev',I.prev,t('lsPrev'))}${knop('play',a.paused?I.play:I.pause,t(a.paused?'lsPlay':'lsPause'),'','gr')}${knop('next',I.next,t('lsNext'))}</div>
     <div class="md"><button data-lu="sh" aria-pressed="${!!lu.sh}">${I.sh}<span>${t('lsShuf')}</span></button><button data-lu="rep" aria-pressed="${lu.rep>0}">${I.rep}<span>${t('lsRep'+lu.rep)}</span></button></div></div>`:'';
   $('lsq').innerHTML=!mp.length?'':`<h2>${t('lsQ')}</h2>${q.length?`<ol class="ls">${q.map((id,i)=>`<li${id===orde[nu]?' class="nu" aria-current="true"':''}><button class="tt" data-lu="naar" data-id="${id}">${esc(titel(vind(id)))}<small>${mm(lang(vind(id)))}</small></button>${i?knop('up',I.up,t('lsUp')+': '+titel(vind(id)),id):''}${knop('weg',I.x,t('lsRem')+': '+titel(vind(id)),id)}</li>`).join('')}</ol>${q.length>1?`<div class="acts"><button class="stil" data-lu="leeg">${t('lsClear')}</button></div>`:''}`:`<p>${t('lsQ0')}</p>`}`;
-  $('lsl').innerHTML=!mp.length?'':`<h2>${t('lsMine')}</h2><ul class="ls">${mp.map(f=>`<li><span class="tt">${esc(titel(f))}<small>${mm(lang(f))} · ${(f.data.size/1e6).toFixed(1).replace('.',d.lang==='en'?'.':',')} MB</small></span>${q.includes(f.id)?knop('weg',I.ok,t('lsIn')+': '+titel(f),f.id,'aan'):knop('bij',I.plus,t('lsAdd')+': '+titel(f),f.id)}${knop('geef',I.save,t('lsSave')+': '+titel(f),f.id)}${knop('wis',I.bak,t('lsDel')+': '+titel(f),f.id)}</li>`).join('')}</ul>${q.length<mp.length?`<div class="acts"><button class="stil" data-lu="alles">${t('lsAll')}</button></div>`:''}`;
+  if(!mp.length)sel=null;
+  $('lsl').innerHTML=!mp.length?'':`<h2>${t('lsMine')}</h2>${sel?`<ul class="ls">${mp.map(f=>`<li><label class="tt"><input type="checkbox" name="lsz" value="${f.id}"${sel.has(f.id)?' checked':''}><span>${esc(titel(f))}${maat(f)}</span></label></li>`).join('')}</ul><div class="acts"><button id="lsza" class="stil" data-lu="selA"></button><button id="lszd" data-lu="selD"></button><button class="stil" data-lu="selX">${t('lsSelX')}</button></div>`
+    :`<ul class="ls">${mp.map(f=>`<li><span class="tt">${esc(titel(f))}${maat(f)}</span>${q.includes(f.id)?knop('weg',I.ok,t('lsIn')+': '+titel(f),f.id,'aan'):knop('bij',I.plus,t('lsAdd')+': '+titel(f),f.id)}${knop('geef',I.save,t('lsSave')+': '+titel(f),f.id)}${knop('wis',I.bak,t('lsDel')+': '+titel(f),f.id)}</li>`).join('')}</ul><div class="acts">${q.length<mp.length?`<button class="stil" data-lu="alles">${t('lsAll')}</button>`:''}${mp.length>1?`<button class="stil" data-lu="sel">${t('lsSel')}</button>`:''}</div>`}`;if(sel)zsel();
   $('lsw').innerHTML=lu.st?`<p class="kl">${t('lsWegP')}</p><div class="acts"><button class="stil" data-lu="wipe"${bezig||stemB?' disabled':''}>${t('lsWeg')}</button></div>`:'';
   doe();stand();if(fk)[...document.querySelectorAll('[data-lu]')].find(b=>b.dataset.lu===fk[0]&&b.dataset.id===fk[1])?.focus({preventScroll:true})}
 /* het deel om te maken: eerst de stemmen, dan de keuze */
-function maak(){const rw=(id,s)=>{const f=vind(id+':'+taal()),nw=f&&hoeveel(id)-f.n;return`<label><input type="checkbox" name="ls" value="${id}"${lu.on.includes(id)?' checked':''}>${naam(id)}<small>${s}${f?' · '+t('lsHeb')+(nw>0?' · '+t('fresh',{n:nw}):''):''}</small></label>`};
-  $('lsn').innerHTML=`<h2>${t('lsNew')}</h2><div id="lsv"></div><fieldset class="pickc" id="lsk"><h3>${t('lsTo')}</h3>${rw('ban',t('lsGr'))}<h3>${t('words')}</h3>${THEMES.map(x=>rw(x.id,t('lsW',{n:hoeveel(x.id)}))).join('')}</fieldset><fieldset class="pickc"><label><input type="checkbox" id="lsx"${lu.ex?' checked':''}>${t('lsEx')}<small>${t('lsExP')}</small></label></fieldset><div class="mk"><p id="lsi"></p><progress id="lsp" max="1" value="0"></progress><p id="lsm" role="status"></p><div class="acts" id="lsd"></div></div>`}
-function doe(){const stem=lu.st,bz=bezig||stemB,g=[...lu.on].filter(x=>x==='ban'||hoeveel(x));$('lsv').innerHTML=stem?'':`<p><b>${t('stm')}</b></p><ol>${[1,2,3].map(i=>`<li>${t('stm'+i)}</li>`).join('')}</ol>`;
+function maak(){const rw=(id,s)=>{const f=vind(id+':'+taal()),nw=f&&hoeveel(id)-f.n;return`<label><input type="checkbox" name="ls" value="${id}"${lu.on.includes(id)?' checked':''}>${naam(id)}<small>${[s,f&&t('lsHeb'),nw>0&&t('fresh',{n:nw})].filter(Boolean).join(' · ')}</small></label>`};
+  const op=[...document.querySelectorAll('#lsk details[open]')].map(x=>+x.dataset.h);let niv='';
+  const deel=CHAPTERS.filter(c=>LT.some(x=>x.ch===c.n)).map(c=>{const l=LT.filter(x=>x.ch===c.n),v=t('lv'+(c.n<5?1:c.n<9?2:c.n<17?3:4)),k=v===niv?'':`<h4>${v}</h4>`;niv=v;return k+`<details data-h="${c.n}"${op.includes(c.n)?' open':''}><summary>${c.n}. ${kies(c.title)}<small id="lsg${c.n}"></small></summary><label><input type="checkbox" name="lsh" value="${c.n}"><b>${t('lsHeel')}</b></label>${l.map(x=>rw(lesid(x.id),'')).join('')}</details>`}).join('');
+  $('lsn').innerHTML=`<h2>${t('lsNew')}</h2><div id="lsv"></div><fieldset class="pickc" id="lsk"><h3>${t('lsTo')}</h3><h3>${t('gram')}</h3><p class="kl">${t('lsGr')}</p>${deel}<h3>${t('words')}</h3>${THEMES.map(x=>rw(x.id,t('lsW',{n:hoeveel(x.id)}))).join('')}</fieldset><fieldset class="pickc"><label><input type="checkbox" id="lsx"${lu.ex?' checked':''}>${t('lsEx')}<small>${t('lsExP')}</small></label></fieldset><div class="mk"><p id="lsi"></p><progress id="lsp" max="1" value="0"></progress><p id="lsm" role="status"></p><div class="acts" id="lsd"></div></div>`}
+/* hoeveel er gekozen is in elk onderdeel */
+const telt=()=>document.querySelectorAll('#lsk details').forEach(x=>{const l=[...x.querySelectorAll('[name=ls]')],n=l.filter(y=>y.checked).length,h=x.querySelector('[name=lsh]');h.checked=n===l.length;h.indeterminate=n>0&&n<l.length;$('lsg'+x.dataset.h).textContent=n?t('lsGek',{n,m:l.length}):''});
+function doe(){telt();const stem=lu.st,bz=bezig||stemB,g=[...lu.on].filter(bestaat);$('lsv').innerHTML=stem?'':`<p><b>${t('stm')}</b></p><ol>${[1,2,3].map(i=>`<li>${t('stm'+i)}</li>`).join('')}</ol>`;
   $('lsk').hidden=$('lsx').closest('fieldset').hidden=!stem;$('lsk').disabled=$('lsx').disabled=!!bezig;$('lsp').hidden=!bz;$('lsm').textContent=meld[0];$('lsm').className=meld[1];
   $('lsi').textContent=!stem?'':bezig?t('lsMakeP'):!g.length?t('lsSom0'):(lu.per?t('lsSom',{n:g.length,m:Math.max(1,Math.round(g.reduce((s,x)=>s+stukjes(x),0)*lu.per/60))})+'. ':'')+t('lsMakeP');$('lsi').innerHTML=$('lsi').textContent;
   $('lsd').innerHTML=bezig?`<button data-lu="stop">${t('lsStop')}</button>`:!stem?`<button class="main" data-lu="stem"${stemB?' disabled':''}>${t('stmB')}</button>`:`<button class="main" data-lu="maak"${g.length?'':' disabled'}>${t('lsMake')}</button>`}
 const nieuw=(x=orde[nu],p=hier())=>{save();bouw(x,p);teken()};
+async function wis(l){const x=orde[nu],p=hier(),v=l.includes(x);await tx('readwrite',s=>{let r;for(const id of l)r=s.delete(id);return r}).catch(()=>{});mp=mp.filter(f=>!l.includes(f.id));lu.q=lu.q.filter(y=>!l.includes(y));v?nieuw(undefined,0):nieuw(x,p);if(!bezig)ververs()}
 const DO={play:()=>{a.paused?speelAf():a.pause()},prev:()=>spring(-1),next:()=>spring(1),naar,sh:()=>{lu.sh=lu.sh?0:1;nieuw()},rep:()=>{const r=lu.rep;lu.rep=r===0?2:r===2?1:0;if(r===1||lu.rep===1)nieuw();else{a.loop=lu.rep>0;save();teken()}},
   up:id=>{const i=lu.q.indexOf(id),q=rij(),v=lu.q.indexOf(q[q.indexOf(id)-1]);[lu.q[i],lu.q[v]]=[lu.q[v],lu.q[i]];lu.sh?(save(),teken()):nieuw()},
   weg:id=>{const q=rij(),v=id===orde[nu],na=q[q.indexOf(id)+1]||q[0];lu.q=lu.q.filter(x=>x!==id);v?nieuw(na,0):nieuw()},bij:id=>{lu.q.push(id);nieuw()},alles:()=>{for(const f of[...mp].reverse())if(!lu.q.includes(f.id))lu.q.push(f.id);nieuw()},leeg:()=>{lu.q=[];nieuw()},
   geef:id=>{const f=vind(id);geef(new File([f.data],`Toldi ${titel(f).replace(/[^\p{L}\p{N}]+/gu,' ').trim()} ${f.lang}.mp3`,{type:'audio/mpeg'}))},
-  wis:async id=>{const v=id===orde[nu],p=hier(),x=orde[nu];await tx('readwrite',s=>s.delete(id)).catch(()=>{});mp=mp.filter(f=>f.id!==id);lu.q=lu.q.filter(x=>x!==id);v?nieuw(undefined,0):nieuw(x,p);if(!bezig)ververs()},
-  stem:haalStem,maak:()=>{wacht=[...lu.on].filter(x=>x==='ban'||hoeveel(x));volgende();wakker();teken()},stop:()=>{bezig=null;wacht=[];weg();wakker();zegt(t('lsStopt'));ververs()},wipe:()=>werker().postMessage({do:'wipe'})};
-document.addEventListener('change',e=>{if(e.target.name==='ls'){lu.on=[...document.querySelectorAll('[name=ls]:checked')].map(x=>x.value);save();doe()}else if(e.target.id==='lsx'){lu.ex=+e.target.checked;save();doe()}else if(e.target.id==='lsb')sleep=false});
+  wis:id=>wis([id]),sel:()=>{sel=new Set;teken()},selX:()=>{sel=null;teken()},selA:()=>{sel=new Set(sel.size===mp.length?[]:mp.map(f=>f.id));teken()},selD:()=>{const l=[...sel];sel=null;wis(l)},
+  stem:haalStem,maak:()=>{wacht=[...lu.on].filter(bestaat);volgende();wakker();teken()},stop:()=>{bezig=null;wacht=[];weg();wakker();zegt(t('lsStopt'));ververs()},wipe:()=>werker().postMessage({do:'wipe'})};
+document.addEventListener('change',e=>{if(e.target.name==='lsz'){e.target.checked?sel.add(e.target.value):sel.delete(e.target.value);zsel()}else if(e.target.name==='ls'||e.target.name==='lsh'){if(e.target.name==='lsh')e.target.closest('details').querySelectorAll('[name=ls]').forEach(x=>{x.checked=e.target.checked});lu.on=[...document.querySelectorAll('[name=ls]:checked')].map(x=>x.value);save();doe()}else if(e.target.id==='lsx'){lu.ex=+e.target.checked;save();doe()}else if(e.target.id==='lsb')sleep=false});
 document.addEventListener('input',e=>{if(e.target.id!=='lsb')return;sleep=true;const f=vind(orde[nu]);if(f)a.currentTime=van[nu]+Math.min(.998,e.target.value/1000)*lang(f)});
 return{pagina,doe:(x,id)=>DO[x]?.(id),regels,klaar}}
