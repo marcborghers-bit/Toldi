@@ -133,5 +133,10 @@ const VERBS={
 'dönteni':'dönt',
 'rajzolni':'rajzol',
 'ünnepelni':'ünnepel',
-'dohányozni':'dohányzik'
+'dohányozni':'dohányzik',
+'sütni':'süt',
+'esni':'esik',
+'költözni':'költözik',
+'hazudni':'hazudik',
+'mosolyogni':'mosolyog'
 };

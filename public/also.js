@@ -44,6 +44,7 @@ const ALSO={
 'kerékpár':['bicikli'],
 'repülő':['repülőgép'],
 'repülőtér':['reptér'],
+'kalauz':['jegyellenőr','ellenőr'],
 'diák':['tanuló'],
 'futball':['foci','labdarúgás'],
 'fénykép':['fotó'],
