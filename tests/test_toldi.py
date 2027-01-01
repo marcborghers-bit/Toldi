@@ -793,9 +793,9 @@ def luister(url, taal):
         les = g.evaluate("[LTX,LES]")
         assert all(len(x) == 6 and all(x) for x in les[0].values())
         assert all(isinstance(x, (int, float, str)) or len(x) == 6 and all(x) for l in les[1].values() for x in l)
-        # lessen.js: elk onderwerp van onderdeel 1 tot 8 heeft een les; elke regel staat in zes talen, met Hongaars apart
+        # lessen.js: elk onderwerp van de grammatica heeft een les; elke regel staat in zes talen, met Hongaars apart
         lessen, vast, zonder, onderw = g.evaluate("[LES,LESV,LESZ,CHAPTERS.flatMap(c=>c.topics.map(x=>[x.id,c.n]))]")
-        assert {x for x, n in onderw if n < 9} <= set(lessen) <= {x for x, _ in onderw} and set(zonder) <= set(lessen)
+        assert {x for x, _ in onderw} == set(lessen) and set(zonder) <= set(lessen)
         for naam, regels in [(k, v) for k, v in lessen.items() if k != "ban"] + [("vast", vast.values())]:
             for x in regels:
                 if x[0] == "@":
@@ -818,7 +818,7 @@ def luister(url, taal):
         klaar()
         assert g.inner_text("#lsm") == "De stemmen zijn klaar."
         # de grammatica per onderdeel: alles tegelijk aan en uit, en één onderwerp
-        assert g.locator("#lsk details").count() == 8 and not g.is_visible("[name=ls][value=ban]")
+        assert g.locator("#lsk details").count() == len({n for _, n in onderw}) and not g.is_visible("[name=ls][value=ban]")
         g.click("#lsk details[data-h='1'] summary")
         g.check("[name=lsh][value='1']")
         assert g.locator("#lsk details[data-h='1'] [name=ls]:checked").count() == 15 and g.inner_text("#lsg1") == "15 van 15 gekozen"
@@ -860,9 +860,10 @@ def luister(url, taal):
         assert not stand()["pauze"]
         g.click("[data-go=luister]")
         rij = titels()
-        g.locator("[data-lu=up]").first.click()
+        # klik in één keer: de lijst wordt opnieuw getekend als een volgend nummer begint, en dan valt een trage muisklik ernaast
+        g.locator("[data-lu=up]").first.dispatch_event("click")
         assert titels() == [rij[1], rij[0], rij[2]]
-        g.locator("#lsq [data-lu=weg]").first.click()
+        g.locator("#lsq [data-lu=weg]").first.dispatch_event("click")
         assert titels() == [rij[0], rij[2]]
         g.click("[data-lu=leeg]")
         assert stand()["pauze"] and not g.query_selector("#lsc") and g.locator("#lsl li").count() == 3
