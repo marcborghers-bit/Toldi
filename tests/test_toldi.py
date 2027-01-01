@@ -682,7 +682,7 @@ def feestdagen(url, taal):
 
 
 def poll(url, taal):
-    """Poll over een grotere Toldi: één keer, pas na drie dagen oefenen, nooit samen met een ander bericht; het antwoord gaat met de taal naar de dienst en wordt bewaard als dat niet lukt."""
+    """Poll over een grotere Toldi: tot er gekozen is, pas na drie dagen oefenen, nooit samen met een ander bericht; het antwoord gaat met de taal naar de dienst en wordt bewaard als dat niet lukt."""
     fouten, gemeld, status = [], [], [204]
     with sync_playwright() as p:
         b = p.chromium.launch()
@@ -701,6 +701,8 @@ def poll(url, taal):
         open_ = lambda: g.locator("#dlg.poll[open]").count() == 1
         zet(p={"20000": 3, "20001": 2})
         assert not open_() and "pl" not in lees(g)
+        zet(pl=1)  # gezien in een oudere versie: niet opnieuw vanzelf
+        assert not open_()
         zet(fb=0)  # eerst het andere bericht
         assert not open_() and g.is_visible("#dlg")
         g.reload()
@@ -708,7 +710,15 @@ def poll(url, taal):
         tekst = g.inner_text("#dlg")
         assert "MP3" in tekst.upper() and "5" in tekst and not re.search(r"_|undefined|\|", tekst), tekst
         assert g.evaluate("(()=>{const q=document.getElementById('dlg'),r=x=>x.getBoundingClientRect();return q.scrollTop===0&&q.scrollWidth===q.clientWidth&&[...q.querySelectorAll('button')].every(x=>r(x).bottom<=innerHeight&&r(x).height>=44&&x.scrollWidth<=x.clientWidth)})()")
-        g.mouse.click(2, 2)  # naast de poll tikken sluit ze niet
+        g.mouse.click(2, 2)  # naast de poll tikken sluit ze niet, Esc ook niet, en na herladen staat ze er opnieuw
+        for _ in range(3):
+            g.keyboard.press("Escape")
+            g.wait_for_timeout(50)
+            assert open_()
+        g.evaluate("document.getElementById('dlg').close()")
+        g.wait_for_timeout(50)
+        assert open_() and "pl" not in lees(g) and gemeld == []
+        g.reload()
         assert open_()
         status[0] = 500
         g.click("[data-go=pja]")
