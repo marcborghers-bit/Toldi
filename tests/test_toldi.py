@@ -67,6 +67,13 @@ STEM = """window.gezegd=[];window.stemmen=[];Object.defineProperty(window,'speec
 window.SpeechSynthesisUtterance=function(x){this.text=x};stemmen=[{lang:'nl-NL'},{lang:'hu-HU',localService:true}];"""
 
 
+# in plaats van de echte stemmen (145 MB): een piep per stukje tekst, in een echte MP3
+NEPSTEM = """importScripts('lame.js');onmessage=({data:m})=>{const z=x=>postMessage(x);if(m.do==='wipe')return z({at:'wiped'});
+z({at:'get',got:80e6,all:160e6});z({at:'start'});if(m.do==='load')return z({at:'ready'});const e=new lamejs.Mp3Encoder(1,44100,64),uit=[];
+for(let i=0;i<m.lines.length;i++){const p=new Int16Array(4410).map((_,k)=>typeof m.lines[i]==='number'?0:8000*Math.sin(k/16));for(let k=0;k<p.length;k+=1152)uit.push(new Uint8Array(e.encodeBuffer(p.subarray(k,k+1152))));z({at:'step',id:m.id,i:i+1,n:m.lines.length})}
+uit.push(new Uint8Array(e.flush()));z({at:'done',id:m.id,blob:new Blob(uit,{type:'audio/mpeg'}),took:1,n:10})}"""
+
+
 def venster(b, rondleiding=False, stem=True, nieuws=False, groep=False, nieuwjaar=False, feest=False, **opties):
     """Een nieuw toestel; de rondleiding van de eerste start en de berichten over wat nieuw is en over de Facebookgroep zijn al gezien, tenzij de test die zelf nakijkt."""
     c = b.new_context(**opties)
@@ -79,7 +86,7 @@ def venster(b, rondleiding=False, stem=True, nieuws=False, groep=False, nieuwjaa
     if not groep:
         c.add_init_script("{const x=JSON.parse(localStorage.toldi1||'{}');if(!x.fb)localStorage.toldi1=JSON.stringify({...x,fb:1})}")
     if not rondleiding and not nieuws:
-        c.add_init_script("{const x=JSON.parse(localStorage.toldi1||'{}');if(!(x.nw>3))localStorage.toldi1=JSON.stringify({...x,nw:4})}")
+        c.add_init_script("{const x=JSON.parse(localStorage.toldi1||'{}');if(!(x.nw>4))localStorage.toldi1=JSON.stringify({...x,nw:5})}")
     if not rondleiding:
         c.add_init_script("""{const x=JSON.parse(localStorage.toldi1||'{}');if(!x.level&&!x.tour)localStorage.toldi1=JSON.stringify({...x,tour:1})}""")
     return c
@@ -715,15 +722,116 @@ def herhaling(url, taal):
     return fouten
 
 
+def luister(url, taal):
+    """Luisteren: stemmen ophalen, MP3's maken en ze als één geheel afspelen, met wachtrij, shuffle en herhalen."""
+    fouten = []
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        c = venster(b, viewport={"width": 320, "height": 640}, locale="nl", service_workers="block")
+        c.route("**/stem/worker.js*", lambda r: r.fulfill(body=NEPSTEM, content_type="text/javascript"))
+        g = c.new_page()
+        g.on("pageerror", lambda e: fouten.append(str(e)))
+        g.goto(url)
+        begin = lambda taal: (g.evaluate("l=>{const d=JSON.parse(localStorage.toldi1);Object.assign(d,{lang:l,level:2,tour:1});localStorage.toldi1=JSON.stringify(d)}", taal), g.reload(), g.click("[data-go=luister]"))
+        stand = lambda: g.evaluate("(a=>({pauze:a.paused,tijd:a.currentTime,duur:a.duration,lus:a.loop}))(document.querySelector('body>audio'))")
+        klaar = lambda: g.wait_for_selector("#lsm.ok")
+        # elke tekst en elke gesproken regel in zes talen; wat de stem zegt, bevat geen haakjes, schuine strepen of _
+        les = g.evaluate("[LTX,LES]")
+        assert all(len(x) == 6 and all(x) for x in les[0].values())
+        assert all(isinstance(x, (int, float, str)) or len(x) == 6 and all(x) for l in les[1].values() for x in l)
+        for taal in TALEN:
+            begin(taal)
+            assert g.evaluate("document.documentElement.scrollWidth") <= 320, taal
+        begin("nl")
+        assert g.is_visible("[data-lu=stem]") and not g.is_visible("[name=ls]") and not g.is_visible("[data-lu=maak]")
+        assert "Hugging Face" in g.inner_text("#app")
+        g.click("[data-lu=stem]")
+        klaar()
+        assert g.inner_text("#lsm") == "De stemmen zijn klaar."
+        for x in ("ban", "kleur"):
+            g.check(f"[name=ls][value={x}]")
+        g.click("[data-lu=maak]")
+        g.wait_for_function("document.querySelectorAll('#lsq li').length===3")
+        klaar()
+        titels = lambda: [x.split("\n")[0] for x in g.locator("#lsq li .tt").all_inner_texts()]
+        assert sorted(titels()) == ["Familie", "In iets: -ban of -ben", "Kleuren"]
+        # de speler: één geheel, met vorige en volgende
+        g.click("[data-lu=play]")
+        g.wait_for_function("document.querySelector('body>audio').currentTime>.3")
+        eerst = stand()
+        duren = g.evaluate("[...document.querySelectorAll('#lsq small')].map(x=>x.textContent.split(':').reduce((a,b)=>60*a+ +b,0))")
+        assert not eerst["pauze"] and abs(eerst["duur"] - sum(duren)) < 3, (eerst, duren)
+        g.click(".kn [data-lu=next]")
+        g.wait_for_function("t=>document.querySelector('#lsc').textContent===t", arg=titels()[1])
+        assert stand()["tijd"] >= duren[0] - 1
+        # het ene loopt vanzelf over in het andere, zonder iets nieuws te starten
+        bron = g.evaluate("document.querySelector('body>audio').src")
+        g.evaluate("n=>{document.querySelector('body>audio').currentTime=n}", duren[0] + duren[1] - .8)
+        g.wait_for_function("t=>document.querySelector('#lsc').textContent===t", arg=titels()[2])
+        assert g.evaluate("document.querySelector('body>audio').src") == bron
+        g.click("[data-lu=rep]")  # alles
+        assert stand()["lus"] and g.inner_text("[data-lu=rep]") == "Herhaal alles"
+        g.click("[data-lu=rep]")  # alleen deze
+        g.wait_for_function("n=>Math.abs(document.querySelector('body>audio').duration-n)<1.5", arg=duren[2])
+        assert stand()["lus"] and g.inner_text("#lsc") == titels()[2]
+        g.click("[data-lu=sh]")
+        g.click("[data-lu=rep]")  # uit
+        g.wait_for_function("n=>Math.abs(document.querySelector('body>audio').duration-n)<3", arg=sum(duren))
+        assert not stand()["lus"] and g.inner_text("#lsc") == titels()[2] and not stand()["pauze"]
+        # spelen gaat door op een ander scherm; de wachtrij schikken en leegmaken
+        g.click("#home")
+        assert not stand()["pauze"]
+        g.click("[data-go=luister]")
+        rij = titels()
+        g.locator("[data-lu=up]").first.click()
+        assert titels() == [rij[1], rij[0], rij[2]]
+        g.locator("#lsq [data-lu=weg]").first.click()
+        assert titels() == [rij[0], rij[2]]
+        g.click("[data-lu=leeg]")
+        assert stand()["pauze"] and not g.query_selector("#lsc") and g.locator("#lsl li").count() == 3
+        g.click("[data-lu=alles]")
+        with g.expect_download() as d:
+            g.locator("[data-lu=geef]").first.click()
+        assert re.fullmatch(r"Toldi .+ nl\.mp3", d.value.suggested_filename), d.value.suggested_filename
+        # alles blijft na het herladen; verwijderen haalt ook uit de wachtrij, en in het bestand met de voortgang staat niets over dit toestel
+        g.reload()
+        g.click("[data-go=luister]")
+        g.wait_for_selector("#lsl li")
+        g.locator("[data-lu=wis]").first.click()
+        g.wait_for_function("document.querySelectorAll('#lsl li').length===2&&document.querySelectorAll('#lsq li').length===2")
+        g.click("#cog")
+        with g.expect_download() as d:
+            g.click("[data-go=out]")
+        assert "lu" not in json.loads(pathlib.Path(d.value.path()).read_text())
+        g.click("#home")
+        g.click("[data-go=luister]")
+        g.click("[data-lu=wipe]")
+        g.wait_for_selector("[data-lu=stem]")
+        # de echte worker: een bestand dat niet is wat het moet zijn, wordt geweigerd; zonder internet kun je opnieuw proberen
+        c.unroute("**/stem/worker.js*")
+        lijst = json.loads((PUB / "stem/lijst.json").read_text())
+        for inhoud, wat in ((lambda r: r.abort(), "Het ophalen is gestopt"), (lambda r: r.fulfill(body=b"x" * lijst[0]["size"], headers={"access-control-allow-origin": "*"}), "Dit lukt niet op dit toestel")):
+            c.route("https://huggingface.co/**", inhoud)
+            g.reload()
+            g.click("[data-go=luister]")
+            g.click("[data-lu=stem]")
+            g.wait_for_selector("#lsm.no")
+            assert g.inner_text("#lsm").startswith(wat) and g.is_enabled("[data-lu=stem]"), g.inner_text("#lsm")
+            c.unroute("https://huggingface.co/**")
+        c.close()
+        b.close()
+    return fouten
+
+
 def main():
     nummers = re.findall(r"toldi-v(\d+)", (PUB / "sw.js").read_text()) + re.findall(r"\.js\?v=(\d+)", (PUB / "index.html").read_text())
-    assert len(nummers) == 9 and len(set(nummers)) == 1, f"nummer in sw.js en index.html verschilt: {nummers}"
+    assert len(nummers) == 10 and len(set(nummers)) == 1, f"nummer in sw.js en index.html verschilt: {nummers}"
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Stil, directory=str(PUB)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{srv.server_address[1]}/"
     fouten = []
     pool = concurrent.futures.ProcessPoolExecutor(4, multiprocessing.get_context("spawn"))
-    taken = [(f.__name__, taal, pool.submit(f, url, taal)) for f in (grammatica, uitspraak, ook_juist, statistiek, nieuwjaar, feestdagen) for taal in TALEN] + [("herhaling", "nl", pool.submit(herhaling, url, "nl"))]
+    taken = [(f.__name__, taal, pool.submit(f, url, taal)) for f in (grammatica, uitspraak, ook_juist, statistiek, nieuwjaar, feestdagen) for taal in TALEN] + [(f.__name__, "nl", pool.submit(f, url, "nl")) for f in (herhaling, luister)]
     with sync_playwright() as p:
         b = p.chromium.launch()
         for taal in TALEN:
@@ -1103,7 +1211,7 @@ def main():
                 g.reload()
                 tekst = g.inner_text("#dlg")
                 assert all(x in tekst for x in ("9", "25", "4", "olvasnom kell", ["Halfgevorderd", "Intermédiaire", "Intermediate", "Mittelstufe", "Средний", "Srednji", "Средњи"][i])), tekst
-                assert g.locator("#dlg li").count() == 8 and g.evaluate("document.querySelector('#dlg').scrollTop") == 0
+                assert g.locator("#dlg li").count() == 9 and g.evaluate("document.querySelector('#dlg').scrollTop") == 0
                 assert g.evaluate("(x=>x.scrollWidth<=x.clientWidth)(document.querySelector('#dlg'))")
                 g.click(f"#dlg [data-go={knop}]")
                 assert not g.is_visible("#dlg") and g.is_visible("[data-set=level]") == (knop == "nwGo")
@@ -1122,11 +1230,12 @@ def main():
             assert not g.is_visible("#dlg") and lees(g)["nw"] == 1
             metwoorden(c, erbij)
             nieuw = [("Russisch en Servisch", "vertaling"), ("Russe et serbe", "traduction"), ("Russian and Serbian", "translation"), ("Russisch und Serbisch", "Übersetzung"), ("Русский и сербский", "перевода"), ("Ruski i srpski", "prevoda"), ("Руски и српски", "превода")][i]
+            menu = ["Luisteren", "Écouter", "Listen", "Hören", "Слушать", "Slušanje", "Слушање"][i]
             ook = ['kérdezni', 'kérni'] if taal in ('nl', 'fr', 'en') else ['krumpli', 'burgonya']
-            for nw, punten in ((3, 1), (2, 4), (1, 6)):
+            for nw, punten in ((4, 1), (3, 2), (2, 5), (1, 7)):
                 zet(nw, 0)
                 tekst = g.inner_text("#dlg")
-                assert all(x in tekst for x in ook) and all((x in tekst) == (nw < 3) for x in nieuw) and (nw == 3 or re.search(r"\b\d+\b", tekst)) and all((x in tekst) == (nw == 1) for x in hint) and "olvasnom kell" not in tekst, tekst
+                assert menu in tekst and all((x in tekst) == (nw < 4) for x in ook) and all((x in tekst) == (nw < 3) for x in nieuw) and (nw > 2 or re.search(r"\b\d+\b", tekst)) and all((x in tekst) == (nw == 1) for x in hint) and "olvasnom kell" not in tekst, tekst
                 assert g.locator("#dlg li").count() == punten and g.locator("#dlg .acts button").count() == 1
                 assert g.evaluate("(x=>x.scrollWidth<=x.clientWidth)(document.querySelector('#dlg'))"), taal
                 g.click("#dlg [data-go=close]")
