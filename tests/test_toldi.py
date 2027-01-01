@@ -804,6 +804,42 @@ def herhaling(url, taal):
     return fouten
 
 
+def spelers(url, taal):
+    """Een toestel dat oefent, meldt één keer per dag zijn taal, en of het die maand of voor het eerst oefent."""
+    fouten = []
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        c = venster(b, locale="nl", service_workers="block")
+        c.add_init_script("self.DIENST='https://dienst.test'")
+        g, gemeld, status = c.new_page(), [], [500]
+        g.on("pageerror", lambda e: fouten.append(str(e)))
+
+        def dienst(r):
+            if r.request.post_data.startswith("speler"):
+                gemeld.append(r.request.post_data)
+            r.fulfill(status=status[0], headers={"Access-Control-Allow-Origin": "*"})
+        c.route("https://dienst.test/tel", dienst)
+        # (tijd in Brussel, status van de dienst, taal, wat er gemeld wordt); 23.30 uur UTC is in Brussel al de volgende dag
+        for tijd, status[0], l, wat in (("2027-03-30T10:00:00Z", 500, "nl", "speler nl 3"), ("2027-03-30T11:00:00Z", 204, "nl", "speler nl 3"),
+                                        ("2027-03-30T12:00:00Z", 204, "fr", None), ("2027-03-30T23:30:00Z", 204, "sr-cyr", "speler sr 1"),
+                                        ("2027-03-31T12:00:00Z", 204, "sr", None), ("2027-04-01T08:00:00Z", 204, "de", "speler de 2")):
+            g.clock.set_fixed_time(tijd)
+            g.goto(url)
+            assert not gemeld  # alleen openen is nog geen oefening
+            g.evaluate("l=>localStorage.toldi1=JSON.stringify({...JSON.parse(localStorage.toldi1||'{}'),lang:l,level:1,pl:2})", next(x for x in g.evaluate("LANGS") if x.startswith(l[:2]) and (len(l) < 3 or x != "sr")))
+            g.reload()
+            for _ in range(2):  # een tweede oefening meldt niets meer
+                g.click("[data-go=all]")
+                g.wait_for_timeout(200)
+                g.click("#home")
+                if status[0] == 500:
+                    break
+            assert gemeld == ([wat] if wat else []), (tijd, gemeld)
+            gemeld.clear()
+        b.close()
+    return fouten
+
+
 def main():
     nummers = re.findall(r"toldi-v(\d+)", (PUB / "sw.js").read_text()) + re.findall(r"\.js\?v=(\d+)", (PUB / "index.html").read_text())
     assert len(nummers) == 9 and len(set(nummers)) == 1, f"nummer in sw.js en index.html verschilt: {nummers}"
@@ -812,7 +848,7 @@ def main():
     url = f"http://127.0.0.1:{srv.server_address[1]}/"
     fouten = []
     pool = concurrent.futures.ProcessPoolExecutor(4, multiprocessing.get_context("spawn"))
-    taken = [(f.__name__, taal, pool.submit(f, url, taal)) for f in (grammatica, uitspraak, ook_juist, statistiek, nieuwjaar, feestdagen, poll) for taal in TALEN] + [("herhaling", "nl", pool.submit(herhaling, url, "nl"))]
+    taken = [(f.__name__, taal, pool.submit(f, url, taal)) for f in (grammatica, uitspraak, ook_juist, statistiek, nieuwjaar, feestdagen, poll) for taal in TALEN] + [(f.__name__, "nl", pool.submit(f, url, "nl")) for f in (herhaling, spelers)]
     with sync_playwright() as p:
         b = p.chromium.launch()
         for taal in TALEN:
@@ -1373,7 +1409,8 @@ def main():
             g.on("pageerror", lambda e: fouten.append(str(e)))
 
             def dienst(r):
-                gemeld.append(r.request.post_data)
+                if not r.request.post_data.startswith("speler"):  # zie spelers()
+                    gemeld.append(r.request.post_data)
                 r.fulfill(status=status[0], headers={"Access-Control-Allow-Origin": "*"})
             c.route("https://dienst.test/tel", dienst)
             soort = "app" if app else "web"
