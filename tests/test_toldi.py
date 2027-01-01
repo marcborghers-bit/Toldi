@@ -728,9 +728,11 @@ def poll(url, taal):
         g.wait_for_timeout(200)
         assert gemeld[2:] == [f"poll nee {code}"], gemeld
         zet()
-        g.click("#dlg [data-go=close]")
+        g.click("#dlg [data-go=plater]")
+        assert not g.is_visible("#dlg")
+        g.wait_for_timeout(200)
         g.reload()
-        assert not g.is_visible("#dlg") and len(gemeld) == 3
+        assert not g.is_visible("#dlg") and gemeld[3:] == [f"poll later {code}"], gemeld
         b.close()
     return fouten
 
