@@ -122,11 +122,12 @@ def main(bestand=None):
         bron[i] = bron[i][:eind] + ",\n" + ",\n".join(rijen) + bron[i][eind:]
     tekst = "\n".join(bron)
     assert sum(len(o["zinnen"]) for o in lees(tekst.split("\n")).values()) == len(oud) + n
-    ook = ook.rstrip()
-    assert ook.endswith("]\n};") or ook.endswith("],\n};"), "also.js eindigt anders dan verwacht"
+    # ALSO is de eerste lijst in also.js; daarna komt nog ALSO_TAAL
+    eind = ook.index("\n};")
+    assert ook[:eind].rstrip(",").endswith("]"), "also.js ziet er anders uit dan dit script verwacht"
     (PUB / "grammar.js").write_text(tekst, encoding="utf-8")
     if extra:
-        (PUB / "also.js").write_text(ook[: -len("\n};")].rstrip(",") + ",\n" + ",\n".join(extra) + "\n};\n", encoding="utf-8")
+        (PUB / "also.js").write_text(ook[:eind].rstrip(",") + ",\n" + ",\n".join(extra) + ook[eind:], encoding="utf-8")
     # het nummer staat in sw.js en achter ?v= in index.html
     for naam, patroon in [("sw.js", r"(toldi-v)(\d+)"), ("index.html", r"(\.js\?v=)(\d+)")]:
         x = (PUB / naam).read_text(encoding="utf-8")
