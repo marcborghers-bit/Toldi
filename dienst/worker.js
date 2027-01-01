@@ -1,8 +1,8 @@
 /* Dagtellers van Toldi op Cloudflare. Bewaart alleen aantallen per dag: geen naam, nummer, IP-adres of toestel.
    /cijfers?code=… toont de aantallen; de code staat alleen in de databank, in de tabel instelling. */
 const SITE = 'https://marcborghers-bit.github.io', SOORTEN = ['web', 'app', 'beurt'];
-/* poll over een betaalde, grotere Toldi: 'poll ja nl', met ja, nee of later ('niet nu'), in de tabel tellers; Servisch telt als één taal */
-const TALEN = { nl: 'Dutch', fr: 'French', en: 'English', de: 'German', ru: 'Russian', sr: 'Serbian' }, POLL = /^poll (ja|nee|later) (nl|fr|en|de|ru|sr)$/;
+/* poll over een betaalde, grotere Toldi: 'poll ja nl', met ja, nee of later ('niet nu'), in de tabel tellers; Servisch telt als één taal. 'poll ja nl -fr': wie eerst 'niet nu' koos in het Frans, antwoordt nu ja in het Nederlands; die 'niet nu' gaat er weer af */
+const TALEN = { nl: 'Dutch', fr: 'French', en: 'English', de: 'German', ru: 'Russian', sr: 'Serbian' }, POLL = /^(poll (?:ja|nee|later) (?:nl|fr|en|de|ru|sr))(?: -(nl|fr|en|de|ru|sr))?$/;
 /* 'antw' met vijf aantallen: vragen, juist, waarvan woorden, waarvan woorden juist, 'weet ik niet' (kolom hints). De app stuurt dit één keer per oefening. */
 const ANTW = /^antw (\d{1,3}) (\d{1,3}) (\d{1,3}) (\d{1,3}) (\d{1,3})$/;
 const vandaag = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Brussels' }).format(new Date());
@@ -35,7 +35,7 @@ async function cijfers(env, code) {
 <h2>Answers</h2><table class="a"><thead><tr><th scope="col">Day</th><th scope="col">Ques&shy;tions</th><th scope="col">Correct</th><th scope="col">Words</th><th scope="col">Gram&shy;mar</th><th scope="col">Don’t know</th></tr></thead><tbody>${arij('Total' + (asom.dag ? ` since ${datum(asom.dag)}` : ''), asom)}${arijen}</tbody></table>
 <ul><li><b>Questions:</b> each question counts once per exercise, including in the placement test. A repeat after a mistake does not count again.</li><li><b>Correct:</b> number and percentage right first time, as on the scoreboard. A missing accent counts as not correct; an answer after a hint can be correct.</li><li><b>Words and Grammar:</b> the percentage right first time.</li><li><b>Don’t know:</b> questions given up without an answer. Hints are not counted.</li></ul>
 <h2>Poll: €5 a month for a bigger Toldi?</h2><table class="a"><thead><tr><th scope="col">Language</th><th scope="col">Yes</th><th scope="col">No</th><th scope="col">Not now</th><th scope="col">Total</th><th scope="col">% yes</th></tr></thead><tbody>${prij('All languages', Object.keys(TALEN))}${Object.entries(TALEN).map(([k, n]) => prij(n, [k])).join('')}</tbody></table>
-<ul><li>Shown once per device, after practising on at least three days. Closing it with Escape is not counted.</li><li><b>% yes:</b> the share of yes among yes and no; “Not now” is left out. “Not now” has been counted since version 47, on 1 January 2027.</li></ul>
+<ul><li>Shown once per device, after practising on at least three days. Closing it with Escape is not counted. Someone who chose “Not now” can still answer in the settings; their “Not now” is then replaced by the answer.</li><li><b>% yes:</b> the share of yes among yes and no; “Not now” is left out. “Not now” has been counted since version 47, on 1 January 2027.</li></ul>
 <p>These figures are estimates. Removing the app does not lower the count, and reinstalling it counts again. Practice sessions started offline are not counted; answers given offline are sent later.</p></html>`, { headers: kop });
 }
 
@@ -50,7 +50,8 @@ export default {
     if (+req.headers.get('Content-Length') > 30) return uit(413);
     const soort = await req.text();
     const m = ANTW.exec(soort);
-    if (!m && !SOORTEN.includes(soort) && !POLL.test(soort)) return uit(400);
+    const p = POLL.exec(soort);
+    if (!m && !p && !SOORTEN.includes(soort) || p?.[2] && p[1].startsWith('poll later')) return uit(400);
     // houdt één toestel tegen dat blijft sturen, zodat de gratis daglimiet voor alle apps samen overeind blijft; het IP-adres wordt niet bewaard
     if (!(await env.REM.limit({ key: req.headers.get('CF-Connecting-IP') ?? '' })).success) return uit(429);
     if (m) {
@@ -59,7 +60,9 @@ export default {
       await env.DB.prepare('INSERT INTO antwoorden VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (dag) DO UPDATE SET vragen = vragen + excluded.vragen, juist = juist + excluded.juist, woorden = woorden + excluded.woorden, woorden_juist = woorden_juist + excluded.woorden_juist, hints = hints + excluded.hints').bind(vandaag(), v, j, w, wj, h).run();
       return uit(204);
     }
-    await env.DB.prepare('INSERT INTO tellers (dag, soort, aantal) VALUES (?, ?, 1) ON CONFLICT (dag, soort) DO UPDATE SET aantal = aantal + 1').bind(vandaag(), soort).run();
+    const tel = (s, n) => env.DB.prepare('INSERT INTO tellers (dag, soort, aantal) VALUES (?, ?, ?) ON CONFLICT (dag, soort) DO UPDATE SET aantal = aantal + excluded.aantal').bind(vandaag(), s, n).run();
+    await tel(p ? p[1] : soort, 1);
+    if (p?.[2]) await tel('poll later ' + p[2], -1);
     return uit(204);
   },
 };
