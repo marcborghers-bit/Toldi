@@ -138,5 +138,9 @@ const VERBS={
 'esni':'esik',
 'költözni':'költözik',
 'hazudni':'hazudik',
-'mosolyogni':'mosolyog'
+'mosolyogni':'mosolyog',
+'repülni':'repül',
+'vágni':'vág',
+'félni':'fél',
+'gyűjteni':'gyűjt'
 };
