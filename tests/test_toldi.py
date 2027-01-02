@@ -79,7 +79,7 @@ def venster(b, rondleiding=False, stem=True, nieuws=False, groep=False, nieuwjaa
     if not groep:
         c.add_init_script("{const x=JSON.parse(localStorage.toldi1||'{}');if(!x.fb)localStorage.toldi1=JSON.stringify({...x,fb:1})}")
     if not rondleiding and not nieuws:
-        c.add_init_script("{const x=JSON.parse(localStorage.toldi1||'{}');if(!(x.nw>4))localStorage.toldi1=JSON.stringify({...x,nw:5})}")
+        c.add_init_script("{const x=JSON.parse(localStorage.toldi1||'{}');if(!(x.nw>5))localStorage.toldi1=JSON.stringify({...x,nw:6})}")
     if not rondleiding:
         c.add_init_script("""{const x=JSON.parse(localStorage.toldi1||'{}');if(!x.level&&!x.tour)localStorage.toldi1=JSON.stringify({...x,tour:1})}""")
     return c
@@ -970,6 +970,50 @@ window.ga=(x,min=0)=>{uit=x;bij+=min*6e4;document.dispatchEvent(new Event('visib
     return fouten
 
 
+def weergave(url, taal):
+    """Licht of donker: volgt het toestel tot er gekozen is, geldt meteen, blijft na een herlading en gaat mee in het bestand naar een nieuw toestel."""
+    licht, donker = "rgb(255, 255, 255)", "rgb(18, 32, 26)"
+    i, fouten = TALEN.index(taal), []
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        for toestel in ("light", "dark"):
+            g = venster(b, viewport={"width": 320, "height": 640}, locale=taal, color_scheme=toestel, service_workers="block").new_page()
+            g.on("pageerror", lambda e: fouten.append(str(e)))
+            g.goto(url)
+            beeld = lambda: g.evaluate("[getComputedStyle(document.body).backgroundColor,[...document.querySelectorAll('meta[name=theme-color]')].find(m=>matchMedia(m.media).matches).content]")
+            kleuren = {"light": [licht, "#fff"], "dark": [donker, "#12201a"]}
+            g.evaluate("l=>localStorage.toldi1=JSON.stringify({...JSON.parse(localStorage.toldi1),lang:l,level:2})", taal)
+            g.reload()
+            assert beeld() == kleuren[toestel]  # nog niets gekozen
+            g.click("#cog")
+            vak = g.locator("[data-set=kleur]")
+            assert vak.input_value() == "" and vak.locator("option").all_inner_texts()[1:] == [["Licht", "Donker"], ["Clair", "Sombre"], ["Light", "Dark"], ["Hell", "Dunkel"], ["Светлое", "Тёмное"], ["Svetao", "Taman"], ["Светао", "Таман"]][i]
+            for keuze in ("light", "dark"):
+                vak.select_option(keuze)
+                assert beeld() == kleuren[keuze] and g.is_visible("[data-set=kleur]")
+                g.reload()
+                assert beeld() == kleuren[keuze] and lees(g)["kleur"] == keuze
+                g.click("#cog")
+                assert vak.input_value() == keuze
+            assert g.evaluate("document.documentElement.scrollWidth") <= 320
+            vak.select_option("")
+            assert beeld() == kleuren[toestel]
+            g.reload()
+            assert beeld() == kleuren[toestel]
+        # g volgt een donker toestel: een bestand neemt de keuze mee naar een nieuw toestel, maar niet naar een toestel met eigen instellingen
+        bestand = {"toldi": 1, "level": 2, "lang": taal, "kleur": "light", "w": {}, "g": {}, "p": {}}
+        g.click("#cog")
+        laad(g, bestand)
+        assert beeld() == kleuren["dark"]
+        for keuze, verwacht in (("roze", "dark"), ("light", "light")):
+            g.evaluate("localStorage.toldi1='{\"tour\":1}'")
+            g.reload()
+            laad(g, {**bestand, "kleur": keuze})
+            assert beeld() == kleuren[verwacht]
+        b.close()
+    return fouten
+
+
 def main():
     nummers = re.findall(r"toldi-v(\d+)", (PUB / "sw.js").read_text()) + re.findall(r"\.js\?v=(\d+)", (PUB / "index.html").read_text())
     assert len(nummers) == 9 and len(set(nummers)) == 1, f"nummer in sw.js en index.html verschilt: {nummers}"
@@ -978,7 +1022,7 @@ def main():
     url = f"http://127.0.0.1:{srv.server_address[1]}/"
     fouten = []
     pool = concurrent.futures.ProcessPoolExecutor(4, multiprocessing.get_context("spawn"))
-    taken = [(f.__name__, taal, pool.submit(f, url, taal)) for f in (grammatica, uitspraak, ook_juist, statistiek, nieuwjaar, feestdagen, poll) for taal in TALEN] + [(f.__name__, "nl", pool.submit(f, url, "nl")) for f in (herhaling, spelers, bijwerken)]
+    taken = [(f.__name__, taal, pool.submit(f, url, taal)) for f in (grammatica, uitspraak, ook_juist, statistiek, nieuwjaar, feestdagen, poll, weergave) for taal in TALEN] + [(f.__name__, "nl", pool.submit(f, url, "nl")) for f in (herhaling, spelers, bijwerken)]
     with sync_playwright() as p:
         b = p.chromium.launch()
         for taal in TALEN:
@@ -1066,7 +1110,7 @@ def main():
             # instellingen: alles op één pagina en meteen bewaard
             assert not g.is_visible("#lang") and g.locator("#app .th").count() == 1 and "18" in g.inner_text(".day")
             g.click("#cog")
-            assert g.locator("[data-set]").count() == 3
+            assert g.locator("[data-set]").count() == 4
             # de niveautest stopt na het eerste blok van zes met minder dan vijf juiste antwoorden
             for blok in (0, 1, 2):
                 g.click("[data-go=test]")
@@ -1358,7 +1402,7 @@ def main():
                 g.reload()
                 tekst = g.inner_text("#dlg")
                 assert all(x in tekst for x in ("9", "25", "4", "olvasnom kell", ["Halfgevorderd", "Intermédiaire", "Intermediate", "Mittelstufe", "Средний", "Srednji", "Средњи"][i])), tekst
-                assert g.locator("#dlg li").count() == 9 and g.evaluate("document.querySelector('#dlg').scrollTop") == 0
+                assert g.locator("#dlg li").count() == 10 and g.evaluate("document.querySelector('#dlg').scrollTop") == 0
                 assert g.evaluate("(x=>x.scrollWidth<=x.clientWidth)(document.querySelector('#dlg'))")
                 g.click(f"#dlg [data-go={knop}]")
                 assert not g.is_visible("#dlg") and g.is_visible("[data-set=level]") == (knop == "nwGo")
@@ -1378,7 +1422,7 @@ def main():
             metwoorden(c, erbij)
             nieuw = [("Russisch en Servisch", "vertaling"), ("Russe et serbe", "traduction"), ("Russian and Serbian", "translation"), ("Russisch und Serbisch", "Übersetzung"), ("Русский и сербский", "перевода"), ("Ruski i srpski", "prevoda"), ("Руски и српски", "превода")][i]
             ook = ['kérdezni', 'kérni'] if taal in ('nl', 'fr', 'en') else ['krumpli', 'burgonya']
-            for nw, punten in ((4, 1), (3, 2), (2, 5), (1, 7)):
+            for nw, punten in ((5, 1), (4, 2), (3, 3), (2, 6), (1, 8)):
                 zet(nw, 0)
                 tekst = g.inner_text("#dlg")
                 assert "Toldi" in tekst and all((x in tekst) == (nw < 4) for x in ook) and all((x in tekst) == (nw < 3) for x in nieuw) and (nw > 2 or re.search(r"\b\d+\b", tekst)) and all((x in tekst) == (nw == 1) for x in hint) and "olvasnom kell" not in tekst, tekst
