@@ -56,6 +56,7 @@ aláírni:'valamit',
 elveszíteni:'valamit',
 dönteni:'valamiről',
 rajzolni:'valamit',
+ünnepelni:'valamit',
 kíváncsi:'valaki kíváncsi valamire'
 };
 const VERBS={
