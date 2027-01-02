@@ -6,7 +6,8 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#fff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#12201a" media="(prefers-color-scheme:dark)">
 <script>/* licht of donker (d.kleur: light, dark, of leeg: zoals het toestel), al voor het eerste beeld, zodat de pagina niet van kleur verspringt */
 function kleur(k){const r=document.documentElement,[l,n]=document.querySelectorAll('meta[name=theme-color]');if(k==='light'||k==='dark')r.dataset.theme=k;else delete r.dataset.theme;l.content=k==='dark'?'#12201a':'#fff';n.content=k==='light'?'#fff':'#12201a'}
-try{kleur(JSON.parse(localStorage.getItem('toldi1')).kleur)}catch{}</script>
+try{kleur(JSON.parse(localStorage.getItem('toldi1')).kleur)}catch{}
+</script>
 <style>
 @font-face{font-family:Alegreya;font-weight:800;font-display:block;src:url(alegreya-cyrillic-800-normal.woff2);unicode-range:U+0400-045F}
 @font-face{font-family:Alegreya;font-weight:800;font-display:block;src:url(alegreya-latin-ext-800-normal.woff2);unicode-range:U+0100-02FF}
